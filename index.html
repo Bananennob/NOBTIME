@@ -1061,7 +1061,17 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 
 
 /* v132: nichts darf seitlich überstehen */
-#v-learn,#lg{max-width:100%;overflow-x:hidden}#lg .lc{min-width:0}#lg .lc svg{max-width:100%}#lhint{overflow-wrap:anywhere}html,body{overflow-x:hidden}
+#v-learn,#lg{max-width:100%;overflow-x:clip}#lg .lc{min-width:0}#lg .lc svg{max-width:100%}#lhint{overflow-wrap:anywhere}
+
+/* v133 */
+#tcsh{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:4px 6px 10px}
+.nxc.tcwide{max-height:78vh!important}
+#time{padding-inline:.14em;overflow:visible}
+.dlev{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible!important}
+.dlev button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px!important;border-radius:14px!important;font-size:11px!important}
+.dlev svg{width:24px;height:24px}
+@media (min-width:560px){.dlev{grid-template-columns:repeat(6,1fr)}}
+#cmtabs{display:flex;gap:6px}#cmtabs .chip{flex:1 1 0;min-width:0;padding-inline:4px;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v131 Daily */
 .dlseg{display:flex;gap:6px;margin:4px 0 10px}.dlseg button{flex:1;padding:9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700;font-size:13px}.dlseg .on{background:var(--ac);border-color:var(--ac);color:#fff}
 .dlev{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}.dlev::-webkit-scrollbar{display:none}.dlev button{flex:none;padding:6px 12px;border-radius:999px;border:0;background:rgba(255,255,255,.07);color:var(--mut);font:inherit;font-size:12.5px}.dlev .on{background:color-mix(in srgb,var(--ac) 40%,transparent);color:#fff}
@@ -3859,6 +3869,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pbchat]');
 (function(){
 const q=s=>document.querySelector(s);
 /* ---------- Daily ---------- */
+function pzIco(e){const n={'222':2,'333':3,'444':4,'555':5,'666':6,'777':7}[e],Y='#ffd23f',W='rgba(255,255,255,.85)';
+ if(n){const g=20/n,r=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)r.push(`<rect x="${2+x*g+.5}" y="${2+y*g+.5}" width="${g-1}" height="${g-1}" rx="${Math.min(1.5,g/4)}" fill="${(x+y)%2?Y:W}"/>`);return`<svg viewBox="0 0 24 24">${r.join('')}</svg>`}
+ const P={pyr:'<path d="M12 3 22 20H2Z" fill="#47e891"/><path d="M12 3 7 11.5h10Z M7 11.5 2 20h10Z M17 11.5 12 20h10Z" fill="rgba(0,0,0,.18)"/>',skb:'<path d="M12 2 22 12 12 22 2 12Z" fill="#ff8a1f"/><path d="M12 7 17 12 12 17 7 12Z" fill="'+W+'"/>',mega:'<path d="M12 2 21.5 9 18 20.5H6L2.5 9Z" fill="#a66bff"/><path d="M12 7 16.8 10.5 15 16H9L7.2 10.5Z" fill="'+W+'"/>',clk:'<circle cx="12" cy="12" r="10" fill="#4d8dff"/><path d="M12 6v6l4 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',sq1:'<path d="M3 3h8v8L3 7Z M13 3h8v4l-8 4Z M3 13l8 0v8H3Z M13 13h8v8h-8Z" fill="#ff5fb8"/>'};
+ return`<svg viewBox="0 0 24 24">${P[e]||''}</svg>`}
 let DLF=localStorage.getItem('nt.dlf')||'fr',DLT=0;
 function dStreak(){const days=new Set();Object.values(CHR).forEach(r=>{if(r&&r.k=='d')days.add(r.per)});let n=0,d=chPer('d');if(!days.has(d))d--;while(days.has(d)){n++;d--}return n}
 function dBest(){let b=null;Object.values(CHR).forEach(r=>{if(r&&r.k=='d'&&r.pl&&(b==null||r.pl<b))b=r.pl});return b}
@@ -3873,7 +3887,7 @@ cmChal=function(){const k=CH.ck||'d',pz=CH.cpz||D.ses[D.cur].pz,per=chPer(k),dn=
  else hero=`<div class="dlh"><small>${nm} #${dn} · ${PZ[pz][0]}</small><b>${T(`Gleiche ${n} Scrambles für alle`,`Same ${n} scrambles for everyone`)}</b><p>${k=='d'?T('Ein Versuch pro Tag. Dein Ao5 kommt in die Tagesliste.','One attempt per day. Your Ao5 goes into the daily list.'):T('Eine Woche Zeit, die beste Runde zählt.','One week, your best run counts.')}</p><div class="dlcd">${cdHtml(k,per)}</div><button class="dlb" data-dl="go">${T(`${nm} starten`,`Start ${nm}`)}</button></div>`;
  const st=dStreak(),bp=dBest();
  return`<div class="dlseg"><button class="${k=='d'?'on':''}" data-cm="o-chk" data-v="d">Daily · Ao5</button><button class="${k=='w'?'on':''}" data-cm="o-chk" data-v="w">Weekly · Ao12</button></div>
- <div class="dlev">${Object.keys(PZ).map(e=>`<button class="${pz==e?'on':''}" data-cm="o-chpz" data-v="${e}">${PZ[e][0]}</button>`).join('')}</div>${hero}
+ <div class="dlev">${Object.keys(PZ).map(e=>`<button class="${pz==e?'on':''}" data-cm="o-chpz" data-v="${e}">${pzIco(e)}<span>${PZ[e][0]}</span></button>`).join('')}</div>${hero}
  ${k=='d'?`<div class="dlst"><div><span>${T('Daily-Serie','Daily streak')}</span><b>${st} ${st==1?T('Tag','day'):T('Tage','days')}</b></div><div><span>${T('Bester Platz','Best place')}</span><b>${bp?'#'+bp:'–'}</b></div></div>`:''}
  <div class="dlls"><div class="dlsg"><b>${T('Heute','Today')} · ${PZ[pz][0]}</b><span><button class="${DLF=='fr'?'on':''}" data-dl="fr">${T('Freunde','Friends')}</button><button class="${DLF=='all'?'on':''}" data-dl="all">${T('Alle','All')}</button></span></div><div id="chlb"><div class="cmm">${T('Lädt...','Loading...')}</div></div></div>
  ${LOG()?'':`<div class="cmm">${T('Melde dich an, damit dein Ergebnis in der Liste erscheint.','Sign in so your result shows up in the list.')}</div>`}`};
