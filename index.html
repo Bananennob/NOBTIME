@@ -976,7 +976,7 @@ body.edit #ewg{display:flex;flex-direction:column;gap:8px;position:fixed;left:12
 /* v121 Performance: kleine Karten ohne Live-Unschärfe (spart viel GPU beim Scrollen), beim Lösen gar keine */
 body:not(.lk-lg) #v-learn .lc,body:not(.lk-lg) #v-set .card,body:not(.lk-lg) #p2,body:not(.lk-lg) #pd,body:not(.lk-lg) #px,body:not(.lk-lg) .chip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.run *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#v-learn .lc{content-visibility:auto;contain-intrinsic-size:auto 135px}
+
 /* Timer-Farbe */
 .tcrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .tcs{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px;border:1.5px solid transparent;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:11px;cursor:pointer}
@@ -1059,6 +1059,9 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 @keyframes lfab{from{transform:translateY(12px);opacity:0}}
 #v-learn{padding-bottom:150px}
 
+
+/* v132: nichts darf seitlich überstehen */
+#v-learn,#lg{max-width:100%;overflow-x:hidden}#lg .lc{min-width:0}#lg .lc svg{max-width:100%}#lhint{overflow-wrap:anywhere}html,body{overflow-x:hidden}
 /* v131 Daily */
 .dlseg{display:flex;gap:6px;margin:4px 0 10px}.dlseg button{flex:1;padding:9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700;font-size:13px}.dlseg .on{background:var(--ac);border-color:var(--ac);color:#fff}
 .dlev{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}.dlev::-webkit-scrollbar{display:none}.dlev button{flex:none;padding:6px 12px;border-radius:999px;border:0;background:rgba(255,255,255,.07);color:var(--mut);font:inherit;font-size:12.5px}.dlev .on{background:color-mix(in srgb,var(--ac) 40%,transparent);color:#fff}
@@ -3844,6 +3847,8 @@ new MutationObserver(fab).observe(q('#v-learn'),{attributes:true,attributeFilter
 document.addEventListener('click',e=>{if(e.target.closest('[data-lt],#lsa,[data-zg],[data-zsh]'))setTimeout(fab,0)});
 try{deco()}catch(e){}
 
+/* iPhone: Safari-Erweiterung WebBLE stellt navigator.webble bereit */
+try{if(!navigator.bluetooth&&navigator.webble)Object.defineProperty(navigator,'bluetooth',{value:navigator.webble,configurable:true})}catch(e){}
 /* PB per Knopf in den Chat */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pbchat]');if(!b)return;const p=window.__pbPend;if(!p)return;b.disabled=true;api('POST','/api/pb',p).then(()=>{window.__pbPend=null;b.textContent=T('Gepostet','Posted')}).catch(()=>{b.disabled=false;b.textContent=T('Fehler, nochmal','Failed, retry')})});
 })();
