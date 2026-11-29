@@ -991,7 +991,7 @@ html body.tcx .tcpv b,html body.tcx #time#time,html body.tcx #sxtm#sxtm{backgrou
 #nthint{margin:6px auto 0;max-width:300px;text-align:center;font-size:13px;color:var(--mut);opacity:.9;animation:nthf .6s ease}
 @keyframes nthf{from{opacity:0;transform:translateY(4px)}}
 body.run #nthint{display:none}
-body.ntnew:not(.edit) #wid,body.ntnew:not(.edit) #v-timer .res{display:none!important}
+body.ntnew:not(.edit) #v-timer .res{display:none!important}
 #bgb{display:none!important}
 #ses{max-width:none!important;white-space:nowrap}
 #nste{display:none}
@@ -1016,7 +1016,6 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
  #wL,#wR{display:flex;flex-direction:column;gap:12px;align-self:center;min-width:0}
  #wL>.card,#wR>.card{width:100%!important;max-width:none!important;margin:0!important;flex:none!important;order:0!important;grid-row:auto!important;grid-column:auto!important}
  body.wide #wid{display:none!important}
- body.wide.ntnew #wL,body.wide.ntnew #wR{visibility:hidden}
  body.wide.run #wL,body.wide.run #wR,body.wide.run #v-timer>#scr{opacity:.12;transition:opacity .2s}
 }
 /* Trainer: Haken */
@@ -1042,7 +1041,7 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 .scs.sm{font-size:15px;font-weight:600;opacity:.85}
 /* v127 */
 #v-set>.card.ntold{display:none!important}
-#tccard.tcrowc{padding:0;display:block}
+#tccard .tcdot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 
 .nxc.tcwide .tcrow{grid-template-columns:repeat(4,1fr)}
 @media (min-width:560px){.nxc.tcwide .tcrow{grid-template-columns:repeat(6,1fr)}}
@@ -1062,6 +1061,7 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 #lfab[hidden]{display:none}
 @keyframes lfab{from{transform:translateY(12px);opacity:0}}
 #v-learn{padding-bottom:150px}
+#tccard{padding:14px}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -1280,7 +1280,7 @@ tm.addEventListener('pointerup',up);
 tm.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.code=='Space'&&!e.repeat&&view=='timer'){e.preventDefault();down()}});
 addEventListener('keyup',e=>{if(e.code=='Space'&&view=='timer')up()});
-const saveNow=()=>{clearTimeout(__svT);__svT=0;D.ses[D.cur].sv=solves;S('nt.d',{cur:D.cur,ses:D.ses.map(q=>({n:q.n,pz:q.pz,v:q.sv.map(x=>{const d=x.d?Math.round(x.d/1000):0;return x.s||x.rc||x.nt||x.tg?[x.t,x.p,d,x.s||'',x.rc||'',x.rm||'',x.nt||'',x.tg||'']:[x.t,x.p,d]})}))})};let __svT=0;const save=()=>{D.ses[D.cur].sv=solves;clearTimeout(__svT);__svT=setTimeout(function sv(){if(typeof st!='undefined'&&(st=='run'||st=='hold')){__svT=setTimeout(sv,800);return}saveNow()},400)};window.saveNow=saveNow;addEventListener('pagehide',()=>{if(__svT)saveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&__svT)saveNow()});
+const saveNow=()=>{clearTimeout(__svT);__svT=0;if(window.__noSave)return;D.ses[D.cur].sv=solves;S('nt.d',{cur:D.cur,ses:D.ses.map(q=>({n:q.n,pz:q.pz,v:q.sv.map(x=>{const d=x.d?Math.round(x.d/1000):0;return x.s||x.rc||x.nt||x.tg?[x.t,x.p,d,x.s||'',x.rc||'',x.rm||'',x.nt||'',x.tg||'']:[x.t,x.p,d]})}))})};let __svT=0;const save=()=>{D.ses[D.cur].sv=solves;clearTimeout(__svT);__svT=setTimeout(function sv(){if(typeof st!='undefined'&&(st=='run'||st=='hold')){__svT=setTimeout(sv,800);return}saveNow()},400)};window.saveNow=saveNow;addEventListener('pagehide',()=>{if(__svT)saveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&__svT)saveNow()});
 function last(fn){if(!solves.length||st=='run')return;fn(solves.at(-1));save();setT(solves.length?F(E(solves.at(-1))):'0.00');render()}
 $('#p2').onclick=()=>last(s=>s.p=s.p==1?0:1);
 $('#pd').onclick=()=>last(s=>s.p=s.p==2?0:2);
@@ -2737,7 +2737,7 @@ const sigNow=()=>(localStorage.getItem('nt.d')||'').length+':'+(localStorage.get
 async function syncPush(){if(!LOG())return;try{saveNow()}catch(e){}const z=await gz(JSON.stringify(snapObj())),parts=[];for(let i=0;i<z.length;i+=400000)parts.push(z.slice(i,i+400000));await api('PUT','/api/sync',{parts});localStorage.setItem('nt.sig',sigNow())}
 function mergeD(a,b){const mp=new Map(),ord=[];const add=q=>{const k=q.n+'|'+q.pz;let e=mp.get(k);if(!e){e={n:q.n,pz:q.pz,v:[],s:new Set()};mp.set(k,e);ord.push(e)}const oc={};(q.v||[]).forEach(x=>{let kk;if(x[2])kk=x[2]+'|'+x[0]+'|'+(x[1]||0);else{const b='n|'+x[0]+'|'+(x[1]||0)+'|'+(x[3]||'');oc[b]=(oc[b]||0)+1;kk=b+'|'+oc[b]}if(!e.s.has(kk)){e.s.add(kk);e.v.push(x)}})};((a&&a.ses)||[]).forEach(add);((b&&b.ses)||[]).forEach(add);ord.forEach(e=>e.v.sort((x,y)=>(x[2]||0)-(y[2]||0)));const R={cur:a&&a.cur<ord.length?a.cur:0,ses:ord.map(e=>({n:e.n,pz:e.pz,v:e.v}))};return window.ntCleanV?ntCleanV(R):R}
 async function syncPull(first){if(!LOG())return'off';try{saveNow()}catch(e){}const r=await api('GET','/api/sync');if(!r.parts||!r.parts.length){return'empty'}const o=JSON.parse(await ugz(r.parts.join('')));let loc=null;try{loc=JSON.parse(localStorage.getItem('nt.d')||'null')}catch(e){}let rem=null;try{rem=o.d?JSON.parse(o.d):null}catch(e){}
-const merged=mergeD(loc,rem),ms=JSON.stringify(merged);let ch=false;if(ms.length!=(localStorage.getItem('nt.d')||'').length||ms!=localStorage.getItem('nt.d')){localStorage.setItem('nt.d',ms);ch=true}
+const merged=mergeD(loc,rem),ms=JSON.stringify(merged);let ch=false;if(ms.length!=(localStorage.getItem('nt.d')||'').length||ms!=localStorage.getItem('nt.d')){window.__noSave=1;clearTimeout(__svT);localStorage.setItem('nt.d',ms);ch=true}
 if(first&&o.c){const nc=Object.assign({},o.c,{api:cfg.api,intro:cfg.intro});localStorage.setItem('nt.c',JSON.stringify(nc));ch=true}
 if(o.cr&&o.cr.length){const m=new Map();[...CR,...o.cr].forEach(x=>m.set(x.d+'|'+x.pz,x));const a=[...m.values()].sort((x,y)=>x.d-y.d).slice(-60);if(a.length!=CR.length){localStorage.setItem('nt.comp',JSON.stringify(a));ch=true}}
 if(first&&o.pf){const pf=Object.assign(pfDef(),o.pf);localStorage.setItem('nt.pf',JSON.stringify(pf));ch=true}
@@ -3775,7 +3775,7 @@ const SZ=[['.8','S'],['1','M'],['1.25','L'],['1.5','XL']];
 /* ---------- 1. Timer-Stil: eine Zeile in den Einstellungen, Popup mit Farbe, Schrift und Größe ---------- */
 function tcName(){if(cfg.tg=='solid'&&cfg.tc){const f=TCS.find(x=>x[0]==cfg.tc.toLowerCase());return f?f[1]:T('Eigene','Custom')}return cfg.tg=='aa'?T('Akzent-Verlauf','Accent gradient'):'Standard'}
 function tcRow(){const c=q('#tccard');if(!c)return;const sw=cfg.tg=='solid'&&cfg.tc?cfg.tc:cfg.tg=='aa'?'linear-gradient(var(--ac),var(--ac2))':'linear-gradient(#fff 25%,var(--ac))';
- c.className='card tcrowc';c.innerHTML=`<button class="prow" data-tcopen><em class="ic" style="background:${sw}"></em><span>${T('Timer-Stil','Timer style')}</span><b>${esc(tcName())}</b><i>&rsaquo;</i></button>`}
+ c.className='card';c.innerHTML=`<button class="prow" data-tcopen><em class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M18.5 6.5l1.5-1.5"/></svg></em><span>${T('Timer-Stil','Timer style')}</span><b><i class="tcdot" style="background:${sw}"></i>${esc(tcName())}</b><i>&rsaquo;</i></button>`}
 function tcBody(){const on=cfg.tg=='solid'&&cfg.tc?cfg.tc.toLowerCase():'';const cust=on&&!TCS.some(x=>x[0]==on);
  return`<div class="k">${T('Farbe','Color')}</div><div class="tcrow">
  <button class="tcs tcd${!on&&cfg.tg!='aa'?' on':''}" data-tcs="" ><i></i><span>Standard</span></button>
