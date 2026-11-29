@@ -1226,6 +1226,33 @@ body.inpopen #v-set>.inpcard{display:block!important;position:fixed;left:0;right
 .vcpv{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 12px;padding:10px 0 8px;border-radius:20px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 70%),rgba(255,255,255,.03)}
 .vcpv canvas{width:170px;height:170px;touch-action:none;cursor:grab}
 .vcpv span{font-size:11.5px;color:var(--mut)}
+/* v145 einfacher */
+body.nvlb #nav button{flex-direction:column;gap:1px;padding-top:6px;padding-bottom:5px}
+#nav .nvl{display:block;font-size:9.5px;font-weight:600;line-height:1;opacity:.75;letter-spacing:.01em;white-space:nowrap}
+#nav button.on .nvl{opacity:1}
+/* Puzzle-Knopf */
+.pzpick{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0 10px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.pzpick svg{width:20px;height:20px;flex:none}.pzpick span{flex:1;color:var(--mut)}.pzpick span b{color:var(--fg)}
+.pzpick i{width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);opacity:.7;transition:transform .2s}.pzpick i.up{transform:rotate(-135deg) translateY(-2px)}
+.pzl{display:none!important}
+.pzl.open{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:6px!important;margin:-4px 0 12px!important}
+/* Battle */
+.bt2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.bt2 button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;justify-content:flex-end;min-height:96px;padding:14px;border-radius:20px;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.bt2 b{font-size:16px;line-height:1.15}.bt2 span{font-size:11.5px;opacity:.85;line-height:1.3}
+.bt2a{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 45%,#7a2bff))}
+.bt2b{background:rgba(255,255,255,.08);border:1px solid var(--line)!important}
+.bt2a b,.bt2a span{color:var(--acT,#fff)}
+#rkw .rkc{transform:scale(.94);transform-origin:top center;margin-bottom:-4px}
+.vsx2{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin:4px 0 8px}.vsx2 b{font-size:14.5px}.vsx2 p{font-size:12px;color:var(--mut)}.vsx2 .chip{flex:none}.vsx2>div{flex:1}.vsx2 p{margin:2px 0 0}
+/* Stats */
+#v-stats.on{display:flex!important;flex-direction:column}
+#v-stats>*{order:9}
+/* Trainer */
+body.ltall #ltabs .chip.tic{width:auto;padding:0 13px 0 8px;gap:6px}
+body.ltall #ltabs .chip.tic span{display:inline!important;font-weight:600;font-size:13px}
+body.ltall #ltabs{flex-wrap:wrap!important;overflow:visible!important;gap:6px!important}
+#nav button:not([data-go]) .nvl{font-size:8.5px;letter-spacing:-.01em}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3283,7 +3310,7 @@ const VS={room:null,st:null,list:null,tm:0,solving:null,msg:'',busy:0,np:1};wind
 const vErr=e=>{const m=(e&&(e.error||e.message))||'';return m=='nocode'?T('Code nicht gefunden.','Code not found.'):m=='bad_name'?T('Name zu kurz.','Name too short.'):m=='wait'?T('Kurz warten, die Runde läuft erst seit ein paar Sekunden.','Wait a moment, the round just started.'):m=='nores'?T('Noch niemand hat gelöst.','Nobody has solved yet.'):m=='limit'?T('Zu viele Gruppen.','Too many groups.'):T('Das hat nicht geklappt.','That did not work.')};
 const evN2=pz=>PZ[pz]?PZ[pz][0]:pz;
 function vsListHtml(){const L=VS.list,pts=(L&&L.me)||0,TR=[[0,'Bronze'],[300,T('Silber','Silver')],[700,'Gold'],[1200,T('Platin','Platinum')],[2000,T('Diamant','Diamond')]];let ti=0;TR.forEach((t,i)=>{if(pts>=t[0])ti=i});const lo=TR[ti][0],hi=TR[ti+1]?TR[ti+1][0]:lo+1000,sub=Math.min(2,Math.floor((pts-lo)/((hi-lo)/3))),lvn=TR[ti][1]+' '+['I','II','III'][sub],pc=Math.min(100,Math.round((pts-lo)/(hi-lo)*100));
- return`<div class="vsx"><b>${T('Mit Freunden','With friends')}</b><p>${T('Privates Duell per Einladung oder Code, ohne Rangpunkte.','Private duel by invite or code, no rank points.')}</p><div class="row"><button class="w" data-vs="duel">${T('Freund einladen','Invite a friend')}</button><button class="d" data-vs="jfocus">${T('Code eingeben','Enter code')}</button></div></div>
+ return`<div class="vsx2"><div><b>${T('Code bekommen?','Got a code?')}</b><p>${T('Gib den Code von deinem Freund ein.','Enter the code from your friend.')}</p></div><button class="chip on" data-vs="jfocus">${T('Code eingeben','Enter code')}</button></div>
  <div class="vsjc" id="vsjw"${VS.jo?'':' hidden'}><input id="vsc" class="cmi" maxlength="8" placeholder="${T('Code, z. B. ABC123','Code, e.g. ABC123')}" autocapitalize="characters"><button class="chip on" data-vs="jc">${T('Beitreten','Join')}</button></div>
  <div class="cmm ${VS.msg?'bad':''}">${esc3(VS.msg)}</div>
  <div class="cmk">${T('Deine Duelle und Lobbys','Your duels and lobbies')}</div>${!L?'<div class="cmm">...</div>':L.mine.length?L.mine.map(r=>`<button class="vsr" data-vs="open" data-v="${r.id}"><span class="vsi">${sv(r.pub?I.globe:I.lock)}</span><span class="vst"><b>${esc3(r.name)}</b><em>${evN2(r.pz)} · ${r.n} ${T('Spieler','players')} · ${T('Runde','Round')} ${r.rd}</em></span><span class="vsp">${r.pts} ${T('Pkt','pts')}</span></button>`).join(''):`<div class="cmm">${T('Noch keine. Lade einen Freund ein oder tritt einer Lobby bei.','None yet. Invite a friend or join a lobby.')}</div>`}
@@ -4055,8 +4082,8 @@ window.rkTier=tier;window.rkEmb=emb;
 const pzOf=()=>RK.pz||D.ses[D.cur].pz;
 const ft=t=>t==null?'–':t===0?T('fertig','done'):t<0?'DNF':F(t);
 function rankCard(){const me=RK.me,rp=me?me.rp:0,t=tier(rp);return`<div class="rkc">${emb(rp)}<div class="rkt"><small>${T('Rang','Rank')} · Ranked 1v1</small><b>${t.n}</b><div class="rkbar"><i style="width:${t.pc}%;background:${t.c}"></i></div><small>${rp} RP${t.next?' · '+T(`noch ${t.next} bis zum nächsten Rang`,`${t.next} to next rank`):''}${me?` · ${me.w}${T('S','W')} ${me.l}${T('N','L')}`:''}</small></div></div>`}
-function lobbyHtml(){return`${rankCard()}<button class="rkgo" data-rkx="go"><b>Ranked 1v1</b><span>${T('Gegner in deiner Stärke finden','Find an opponent at your level')} · ${PZ[pzOf()][0]} · Best of 5</span></button>
- <div class="rkpz">${Object.keys(PZ).map(e=>`<button class="${pzOf()==e?'on':''}" data-rkpz="${e}">${PZ[e][0]}</button>`).join('')}</div>${RK.msg?`<div class="cmm bad">${esc(RK.msg)}</div>`:''}`}
+function lobbyHtml(){const po=window.__pzo&&__pzo.rk;return`<div class="bt2"><button class="bt2a" data-rkx="go"><b>${T('Ranked spielen','Play ranked')}</b><span>${T('Gegner in deiner Stärke','Opponent at your level')} · Best of 5</span></button><button class="bt2b" data-vs="duel"><b>${T('Freund herausfordern','Challenge a friend')}</b><span>${T('Privat, ohne Punkte','Private, no points')}</span></button></div>
+ <button class="pzpick" data-pzp="rk">${window.pzIco?pzIco(pzOf()):''}<span>${T('Puzzle','Puzzle')}: <b>${PZ[pzOf()][0]}</b></span><i class="${po?'up':''}"></i></button><div class="rkpz pzl${po?' open':''}">${Object.keys(PZ).map(e=>`<button class="${pzOf()==e?'on':''}" data-rkpz="${e}">${PZ[e][0]}</button>`).join('')}</div>${rankCard()}${RK.msg?`<div class="cmm bad">${esc(RK.msg)}</div>`:''}`}
 function searchHtml(){const s=Math.floor((Date.now()-RK.t0)/1000);return`<div class="rks"><div class="rkrad"></div><b>${T('Suche Gegner...','Finding opponent...')}</b><span>${tier(RK.me&&RK.me.rp).n} · ${PZ[pzOf()][0]} · <span id="rksec">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></span><span class="rkhint">${T('Lass die App offen. Sobald jemand gefunden ist, geht es los.','Keep the app open. The match starts as soon as someone is found.')}</span><button class="chip" data-rkx="cancel">${T('Abbrechen','Cancel')}</button></div>`}
 function matchHtml(){const S=RK.S;if(!S)return`<div class="cmm">...</div>`;const M=S.m,meA=M.a==S.me,me=S.us.find(u=>u.id==S.me)||{},op=S.us.find(u=>u.id!=S.me)||{},wm=meA?M.wa:M.wb,wo=meA?M.wb:M.wa;
  const rows=S.rounds.map(r=>{const a=meA?r.a:r.b,b=meA?r.b:r.a,fin=r.a!=null&&r.b!=null&&r.a!==0&&r.b!==0;const ta=a>0?a:Infinity,tb=b>0?b:Infinity;return`<div class="rkrow"><i>${r.rd}</i><span class="${fin&&ta<tb?'w':''}">${ft(a)}</span><span class="${fin&&tb<ta?'w':''}">${ft(b)}</span></div>`}).join('');
@@ -4075,7 +4102,7 @@ setInterval(()=>{if(!LOG()||q('#cm').hidden||CM.tab!='vs')return;if(RK.mode=='se
 setInterval(()=>{if(RK.mode=='search')paint()},1000);
 {const o=window.vsLoad;window.vsLoad=function(){const r=o&&o.apply(this,arguments);loadMe();return r}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rkx],[data-rkpz]');if(!b)return;e.preventDefault();
- if(b.dataset.rkpz){RK.pz=b.dataset.rkpz;paint();return}
+ if(b.dataset.rkpz){RK.pz=b.dataset.rkpz;if(window.__pzo)__pzo.rk=false;paint();return}
  const a=b.dataset.rkx;RK.msg='';
  if(a=='go'){RK.mode='search';RK.t0=Date.now();RK.S=null;RK.mid=null;paint();queueTick();return}
  if(a=='cancel'){RK.mode='idle';paint();api('POST','/api/rk/cancel',{}).catch(()=>{});return}
@@ -4419,6 +4446,31 @@ document.addEventListener('pointerup',()=>{pd=null});
 document.addEventListener('click',e=>{if(e.target.closest('[data-vc]')){setTimeout(()=>{if(PV)PV.__set=0;mount()},30)}else setTimeout(()=>{if(!PV||!PV.offsetParent)mount()},80)});
 new MutationObserver(()=>{if(!PV||!document.body.contains(PV)){const k=[...document.querySelectorAll('.skg')].find(x=>x.offsetParent);if(k)mount()}}).observe(document.body,{childList:true,subtree:true});
 {const o=sxOpen;sxOpen=function(){const r=o.apply(this,arguments);try{if(SC.st&&C3.r)c3Set(SC.st)}catch(e){}return r}}
+})();
+
+</script>
+<script>
+/* ===== v145: Alles einfacher ===== */
+(function(){
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+window.__pzo=window.__pzo||{};
+/* ---------- Navigation mit Namen ---------- */
+const NV={timer:T('Timer','Timer'),list:T('Zeiten','Times'),stats:'Stats',learn:T('Lernen','Learn'),set:T('Optionen','Settings')};
+function nav(){qa('#nav button').forEach(b=>{if(b.querySelector('.nvl'))return;const k=b.dataset.go;const l=NV[k]||(b.getAttribute('aria-label')||'').replace('Einstellungen',T('Optionen','Settings'));if(!l)return;const s=document.createElement('small');s.className='nvl';s.textContent=k?l:'Community';b.appendChild(s)});document.body.classList.add('nvlb')}
+nav();setTimeout(nav,1500);
+/* ---------- Puzzle-Auswahl als Knopf ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pzp]');if(!b)return;const k=b.dataset.pzp;__pzo[k]=!__pzo[k];const l=b.nextElementSibling;if(l&&l.classList.contains('pzl'))l.classList.toggle('open',__pzo[k]);const i=b.querySelector('i');i&&i.classList.toggle('up',__pzo[k])});
+/* Daily */
+{const o=cmChal;cmChal=function(){let h=o.apply(this,arguments);const k=h.indexOf('<div class="dlev">');if(k<0)return h;const pz=CH.cpz||D.ses[D.cur].pz,po=__pzo.dl;return h.slice(0,k)+`<button class="pzpick" data-pzp="dl">${window.pzIco?pzIco(pz):''}<span>${T('Puzzle','Puzzle')}: <b>${PZ[pz]?PZ[pz][0]:pz}</b></span><i class="${po?'up':''}"></i></button><div class="dlev pzl${po?' open':''}">`+h.slice(k+'<div class="dlev">'.length)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cm="o-chpz"]'))__pzo.dl=false},true);
+/* ---------- Stats: sinnvolle Reihenfolge, nichts versteckt ---------- */
+function stMark(){const v=q('#v-stats');if(!v)return;const set=(e,o)=>{if(e)e.style.order=o};set(q('#v-stats>h2'),0);set(q('#nst'),1);const tr=q('#tr');set(tr&&tr.closest('.card'),2);set(q('#fwk'),3);set(q('#coach'),4);set(q('#whm'),5)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-go="stats"]'))setTimeout(stMark,50)});setTimeout(stMark,800);
+/* ---------- Trainer: alle Sets mit Namen ---------- */
+document.body.classList.add('ltall');
+/* ---------- Startscreen: einfaches Layout ---------- */
+try{if(!WLS.some(x=>x.id=='simple'))WLS.unshift({id:'simple',n:T('Einfach','Simple'),rows:[['wr'],['wa','wg']]});wlRender()}catch(e){}
+if(!cfg.wsm){cfg.wsm=1;if(!cfg.wlay||cfg.wlay=='std'){try{wlApply('simple');S('nt.c',cfg);render()}catch(e){}}else S('nt.c',cfg)}
 })();
 
 </script>
