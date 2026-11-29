@@ -1031,6 +1031,15 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 .lvr span{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .lvr b{font-size:17px;line-height:1.45;font-family:ui-monospace,Menlo,monospace;word-break:break-word}
 .lvr em{font-style:normal;font-size:11.5px;color:var(--mut)}
+/* v126: Trainer-Raster auf breiten Bildschirmen kleiner und mit mehr Spalten */
+@media (min-width:700px){#lg{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))!important;gap:10px}#lg .lgh,#lg .zgh,#lg .zsh,#lg .zhint{grid-column:1/-1}#lg .lc b{font-size:12.5px}}
+@media (min-width:1200px){#lg{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}}
+/* Scramble antippen */
+#scr{cursor:pointer}
+.scs{font:700 22px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.02em;word-break:break-word;text-align:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.scp{margin:12px auto 0;max-width:340px}.scp svg{width:100%;height:auto;display:block}
+.scl{margin-top:14px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.scs.sm{font-size:15px;font-weight:600;opacity:.85}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3718,6 +3727,19 @@ function lvSel(){const b=q('#lvsel');if(!b)return;const on=cfg.lsel.includes(lt+
 document.addEventListener('click',e=>{if(e.target.id!='lvsel')return;const k=lt+':'+lci,a=cfg.lsel,j=a.indexOf(k);j<0?a.push(k):a.splice(j,1);S('nt.c',cfg);lvSel();const c=q(`#lg .lc[data-ci="${lci}"]`);c&&c.classList.toggle('sel',j<0);lUpd()});
 try{lDeco()}catch(e){}
 {const g=q('#lg');if(g)new MutationObserver(()=>{if(lt!='plan'&&g.querySelector('.lc[data-ci]:not(:has(.lck))'))lDeco()}).observe(g,{childList:true})}
+
+/* ---------- Scramble antippen: groß ansehen, vorherigen Scramble und Übungsfall zeigen ---------- */
+{let pd=null;const sc=q('#scr');
+ if(sc){sc.addEventListener('pointerdown',()=>{pd={idle:st=='idle'&&!inspecting,t:performance.now()}},true);
+  sc.addEventListener('click',e=>{if(!pd||!pd.idle||performance.now()-pd.t>350||st!='idle'||inspecting||document.body.classList.contains('edit')){pd=null;return}pd=null;scSheet()})}
+ function scSheet(){if(!window.sheetOpen)return;const last=solves.length?solves[solves.length-1]:null,pc=PR&&PR.cur;
+  const h=`<div class="nxh"><b>${T('Scramble','Scramble')}</b><span>${esc((PZ[D.ses[D.cur].pz]||['3x3'])[0])}</span></div>
+  <div class="scs">${esc(cur)}</div><div class="scp">${(()=>{try{return pv(cur)}catch(e){return''}})()}</div>
+  ${pc?`<div class="scl">${T('Aktueller Fall','Current case')}</div><div class="scs sm" id="scpc">${T('Versteckt, damit du ihn erkennst','Hidden so you can recognise it')}</div><div class="chips" style="margin-top:8px"><button class="chip" data-scpc>${T('Fall zeigen','Show case')}</button></div>`:''}
+  ${last&&last.s?`<div class="scl">${T('Vorheriger Scramble','Previous scramble')} · ${F(E(last))}</div><div class="scs sm">${esc(last.s)}</div>`:''}
+  <div class="chips" style="margin-top:12px"><button class="chip on" data-nbx>${T('Schließen','Close')}</button></div>`;sheetOpen(h)}
+ document.addEventListener('click',e=>{if(!e.target.closest('[data-scpc]'))return;const pc=PR&&PR.cur,x=q('#scpc');if(pc&&x)x.textContent=pc.n+' · '+pc.a;e.target.closest('[data-scpc]').remove()});
+ window.scSheet=scSheet}
 })();
 
 </script>
