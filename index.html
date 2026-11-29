@@ -1222,6 +1222,10 @@ body.inpopen #v-set>.inpcard{display:block!important;position:fixed;left:0;right
 @keyframes inpup{from{transform:translateY(40px);opacity:0}}
 .inph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.inph b{font-size:18px}
 .inpcard .inph+.k{display:none}
+/* v144 Cube-Vorschau */
+.vcpv{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 12px;padding:10px 0 8px;border-radius:20px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 70%),rgba(255,255,255,.03)}
+.vcpv canvas{width:170px;height:170px;touch-action:none;cursor:grab}
+.vcpv span{font-size:11.5px;color:var(--mut)}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3370,7 +3374,7 @@ window.c3Skin=function(){if(!C3.r)return;let k=cfg.sk||'glow';if(k=='pastel')k='
   e.stopPropagation();e.preventDefault();const gi=C3.g.quaternion.clone().invert();const nW=hit.face.normal.clone().transformDirection(hit.object.matrixWorld).applyQuaternion(gi);const n=[nW.x,nW.y,nW.z],na=n.map(Math.abs),ax=na.indexOf(Math.max(...na));const pl=C3.g.worldToLocal(hit.point.clone());S={x:e.clientX,y:e.clientY,ax,ns:Math.sign(n[ax]),p:[pl.x*2,pl.y*2,pl.z*2],pw:hit.point.clone(),cv,id:e.pointerId}},true);
  window.addEventListener('pointermove',e=>{if(!S||e.pointerId!==S.id)return;const dx=e.clientX-S.x,dy=e.clientY-S.y;if(dx*dx+dy*dy<170)return;const s=S;S=null;
   const tans=[0,1,2].filter(i=>i!=s.ax);let best=null;tans.forEach(j=>{const tl=new THREE.Vector3();tl.setComponent(j,.5);const w1=C3.g.localToWorld(new THREE.Vector3(s.p[0]/2,s.p[1]/2,s.p[2]/2)),w2=C3.g.localToWorld(new THREE.Vector3(s.p[0]/2,s.p[1]/2,s.p[2]/2).add(tl));const a=toScr(w1,s.cv),b=toScr(w2,s.cv);let vx=b[0]-a[0],vy=b[1]-a[1];const L=Math.hypot(vx,vy)||1;vx/=L;vy/=L;const d=(dx*vx+dy*vy)/Math.hypot(dx,dy);if(!best||Math.abs(d)>Math.abs(best.d))best={j,d}});
-  if(!best||Math.abs(best.d)<.45)return;const a=[0,1,2].find(i=>i!=s.ax&&i!=best.j),lay=Math.round(s.p[a]/2)*2;if(lay==0)return;const T3=[0,0,0];T3[best.j]=Math.sign(best.d);const p0=s.p.map(v=>Math.round(v));
+  if(!best||Math.abs(best.d)<.45)return;const a=[0,1,2].find(i=>i!=s.ax&&i!=best.j),lay=Math.round(s.p[a]/2)*2;if(lay==0){window.__vrot&&__vrot(s,e);return}const T3=[0,0,0];T3[best.j]=Math.sign(best.d);const p0=s.p.map(v=>Math.round(v));
   let k=null;[1,-1].forEach(kk=>{const p2=rot(p0.slice(),a,kk),dd=(p2[0]-p0[0])*T3[0]+(p2[1]-p0[1])*T3[1]+(p2[2]-p0[2])*T3[2];if(dd>0&&k==null)k=kk});if(k==null)return;
   const L1=[['R','L'],['U','D'],['F','B']][a][lay>0?0:1],sgn=lay>0?1:-1,prime=(k==(sgn>0?1:-1));try{scMove(L1+(prime?"'":''))}catch(er){}},true);
  window.addEventListener('pointerup',()=>{S=null},true);
@@ -4370,6 +4374,51 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-inpop
 /* Einfache Ansicht: Zeile statt Karte */
 const KM=window.__smkFix=()=>{card.classList.remove('smk');row.classList.add('smk');row.style.setProperty('--so',5)};
 document.addEventListener('click',e=>{if(e.target.closest('[data-go="set"]'))setTimeout(KM,60)});setTimeout(KM,700);
+})();
+
+</script>
+<script>
+/* ===== v144: Virtual Cube: Logo dreht mit, Ansicht drehen, Skin-Vorschau ===== */
+(function(){
+const q=s=>document.querySelector(s);
+/* ---------- Logo dreht mit der weissen Seite ---------- */
+let KT=0,KA=0;const dU=m=>m&&m[0]=='U'?(m[1]=='2'?2:m[1]=="'"?-1:1):0;
+const norm=k=>((k%4)+4)%4;
+function logoRot(k){try{const t=C3.logoMat&&C3.logoMat.map;if(!t)return;t.center.set(.5,.5);t.rotation=-norm(k)*Math.PI/2;t.updateMatrix&&t.updateMatrix()}catch(e){}}
+{const o=scMove;scMove=function(m){const was=SC.st;const r=o.apply(this,arguments);if(typeof m=='string'&&m.length<=2)KT+=dU(m);return r}}
+{const o=c3Anim;c3Anim=function(st0,m,done,DU){const sc=SX.open&&q('#rc3w')&&q('#rc3w').parentNode.id=='sxc';return o.call(this,st0,m,()=>{if(sc)KA+=dU(m);done&&done()},DU)}}
+{const o=c3Set;c3Set=function(st){const r=o.apply(this,arguments);try{const sc=SX.open&&q('#rc3w')&&q('#rc3w').parentNode.id=='sxc';if(sc&&st===SC.st&&!SC.busy)KA=KT;logoRot(sc?KA:0);c3R()}catch(e){}return r}}
+{const o=sxReset;sxReset=function(){KT=KA=0;return o.apply(this,arguments)}}
+{const o=c3Skin;c3Skin=function(){const r=o.apply(this,arguments);logoRot(KA);return r}}
+/* ---------- Ansicht drehen: Mitte wischen oder zwei Finger ---------- */
+let R=null;
+window.__vrot=(s,e)=>{R={x:e.clientX,y:e.clientY,id:e.pointerId};C3.drag=true;C3.vx=C3.vy=0};
+const P=new Map();
+addEventListener('pointerdown',e=>{if(e.target.id!='rc3')return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==2&&SX.open){const a=[...P.values()];R={x:(a[0][0]+a[1][0])/2,y:(a[0][1]+a[1][1])/2,two:true};C3.drag=true;C3.vx=C3.vy=0;e.stopImmediatePropagation()}},true);
+addEventListener('pointermove',e=>{if(P.has(e.pointerId))P.set(e.pointerId,[e.clientX,e.clientY]);if(!R)return;let x,y;if(R.two){if(P.size<2)return;const a=[...P.values()];x=(a[0][0]+a[1][0])/2;y=(a[0][1]+a[1][1])/2}else{if(e.pointerId!==R.id)return;x=e.clientX;y=e.clientY}const dx=(x-R.x)*.011,dy=(y-R.y)*.011;R.x=x;R.y=y;C3.vx=dx;C3.vy=dy;c3Rot(dx,dy)},true);
+const end=e=>{P.delete(e.pointerId);if(R&&(R.two?P.size<2:e.pointerId===R.id)){R=null;C3.drag=false;c3Loop()}};
+addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+/* Hinweistext anpassen */
+{const o=sxStatus;sxStatus=function(){const r=o.apply(this,arguments);try{const t=q('#vhint');if(t&&!t.hidden&&cfg.vsw!==false){const b=t.querySelector('button');t.innerHTML=T('Am Rand wischen dreht die Reihe. In der Mitte, neben dem Würfel oder mit zwei Fingern wischen dreht den ganzen Würfel.','Swipe an outer row to turn it. Swipe the middle, next to the cube or with two fingers to rotate the whole cube.')+' ';if(b)t.appendChild(b)}}catch(e){}return r}}
+/* ---------- Vorschau beim Skin-Auswaehlen ---------- */
+let PV=null,ang=0,raf=0,pd=null;
+function pvFrame(){raf=0;const c=PV&&document.body.contains(PV)?PV:null;if(!c){PV=null;return}
+ if(!c3Build())return;if(!pd)ang+=.012;
+ const busy=SX.open;if(busy){raf=requestAnimationFrame(pvFrame);return}
+ try{if(!c.__set){c3Set(scFresh());logoRot(0);c.__set=1}
+  const qq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),c.__pt==null?.5:c.__pt).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ang));
+  C3.g.quaternion.copy(qq);C3.r.render(C3.sc,C3.cam);const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(C3.r.domElement,0,0,c.width,c.height)}catch(e){}
+ raf=requestAnimationFrame(pvFrame)}
+function mount(){const k=[...document.querySelectorAll('.skg')].find(x=>x.offsetParent);if(!k)return;let w=k.parentNode.querySelector('.vcpv');if(!w){w=document.createElement('div');w.className='vcpv';w.innerHTML=`<canvas width="360" height="360"></canvas><span>${T('Vorschau · zum Drehen ziehen','Preview · drag to rotate')}</span>`;k.before(w)}
+ const c=w.querySelector('canvas');if(PV!==c){PV=c;c.__set=0}
+ if(typeof THREE=='undefined'){try{ntThree()}catch(e){}setTimeout(mount,400);return}
+ if(!raf)raf=requestAnimationFrame(pvFrame)}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.vcpv canvas');if(!c)return;pd=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!pd||!PV)return;ang+=(e.clientX-pd[0])*.012;PV.__pt=Math.max(-1.3,Math.min(1.3,(PV.__pt==null?.5:PV.__pt)+(e.clientY-pd[1])*.012));pd=[e.clientX,e.clientY]});
+document.addEventListener('pointerup',()=>{pd=null});
+document.addEventListener('click',e=>{if(e.target.closest('[data-vc]')){setTimeout(()=>{if(PV)PV.__set=0;mount()},30)}else setTimeout(()=>{if(!PV||!PV.offsetParent)mount()},80)});
+new MutationObserver(()=>{if(!PV||!document.body.contains(PV)){const k=[...document.querySelectorAll('.skg')].find(x=>x.offsetParent);if(k)mount()}}).observe(document.body,{childList:true,subtree:true});
+{const o=sxOpen;sxOpen=function(){const r=o.apply(this,arguments);try{if(SC.st&&C3.r)c3Set(SC.st)}catch(e){}return r}}
 })();
 
 </script>
