@@ -1059,6 +1059,27 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 @keyframes lfab{from{transform:translateY(12px);opacity:0}}
 #v-learn{padding-bottom:150px}
 
+/* v131 Daily */
+.dlseg{display:flex;gap:6px;margin:4px 0 10px}.dlseg button{flex:1;padding:9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;font-weight:700;font-size:13px}.dlseg .on{background:var(--ac);border-color:var(--ac);color:#fff}
+.dlev{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}.dlev::-webkit-scrollbar{display:none}.dlev button{flex:none;padding:6px 12px;border-radius:999px;border:0;background:rgba(255,255,255,.07);color:var(--mut);font:inherit;font-size:12.5px}.dlev .on{background:color-mix(in srgb,var(--ac) 40%,transparent);color:#fff}
+.dlh{border-radius:22px;padding:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 45%,transparent),color-mix(in srgb,var(--ac2) 30%,transparent));border:1px solid color-mix(in srgb,var(--ac) 60%,transparent);display:flex;flex-direction:column;gap:6px}
+.dlh.ok{background:linear-gradient(135deg,rgba(71,232,145,.3),rgba(47,179,160,.18));border-color:rgba(71,232,145,.5)}
+.dlh small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}.dlh b{font-size:22px;line-height:1.2}.dlh p{margin:0;font-size:13px;opacity:.85}
+.dlcd{display:flex;gap:6px;margin:6px 0 2px}.dlcd div{flex:1;text-align:center;padding:8px 0;border-radius:12px;background:rgba(0,0,0,.25)}.dlcd b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.dlcd span{font-size:10px;opacity:.75}
+.dlb{margin-top:8px;padding:13px;border:0;border-radius:999px;background:#fff;color:#14205a;font:800 15px var(--ff,system-ui);cursor:pointer}
+.dl5{display:flex;gap:6px;margin-top:4px}.dl5 i{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.2)}.dl5 i.d{background:#47e891}
+.dlr{display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums}
+.dlst{display:flex;gap:8px;margin:12px 0}.dlst>div{flex:1;padding:12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.dlst span{display:block;font-size:11.5px;color:var(--mut)}.dlst b{font-size:18px}
+.dlls{margin-top:6px}.dlsg{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.dlsg b{font-size:14px}.dlsg span{display:flex;gap:4px}.dlsg span button{padding:5px 11px;border-radius:999px;border:0;background:rgba(255,255,255,.07);color:var(--mut);font:inherit;font-size:12px}.dlsg span .on{background:#fff;color:#111}
+.dlrow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:14px;background:rgba(255,255,255,.04);color:inherit;font:inherit;margin-bottom:6px;text-align:left}.dlrow i{font-style:normal;width:20px;color:var(--mut);font-size:13px}.dlrow span{flex:1;min-width:0}.dlrow b{font-variant-numeric:tabular-nums}.dlrow.me{background:color-mix(in srgb,var(--ac) 22%,transparent)}
+/* VS */
+.vsx{border-radius:22px;padding:16px;background:linear-gradient(135deg,rgba(255,77,109,.38),rgba(255,138,31,.26));border:1px solid rgba(255,138,31,.55);display:flex;flex-direction:column;gap:6px}
+.vsx b{font-size:22px}.vsx p{margin:0;font-size:13px;opacity:.9}.vsx .row{display:flex;gap:8px;margin-top:8px}.vsx .row button{flex:1;padding:12px;border:0;border-radius:999px;font:800 14px var(--ff,system-ui);cursor:pointer}.vsx .row .w{background:#fff;color:#5a1a1a}.vsx .row .d{background:rgba(0,0,0,.3);color:#fff}
+.vslv{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.vslv span{display:block;font-size:11.5px;color:var(--mut)}.vslv b{font-size:18px}.vslv .bar{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}.vslv .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a1f,#ff4d6d)}.vslv em{font-style:normal;font-size:12px;color:var(--mut)}
+.vsdet{margin-top:10px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:4px 12px}.vsdet summary{padding:10px 0;font-weight:700;cursor:pointer;list-style:none}.vsdet summary::-webkit-details-marker{display:none}
+.vsjc{display:flex;gap:6px;margin-top:8px}.vsjc input{flex:1;min-width:0}
+/* PB im Chat mit Scramble */
+.pbc .sc{font-size:11px;opacity:.75;margin-top:3px;word-break:break-word}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -2789,7 +2810,7 @@ const cmpR=rowsC.map(([l,a,b,d])=>{const A=a==null?(d==1?1e12:-1):a,B=b==null?(d
 return`<div class="chips"><button class="chip" data-cm="o-fb">${T('Zurück','Back')}</button><button class="chip on" data-cm="o-dm" data-v="${f.id}">${T('Nachricht','Message')}</button></div>${pfHead(o)}${showcase(o)}<div class="cmk">${T('Vergleich','Compare')}: ${T('Du','You')} / ${esc(o.name||'?')}</div><div class="fdc"><div class="cmp">${cmpR}</div></div><div class="cmk">${bds.length} ${T('Badges','badges')}</div><div class="bdg">${bds.map(b=>`<div class="bd">${bdIc(b.ic,TC[b.t])}${esc(bdN(b))}</div>`).join('')}</div><div class="chips"><button class="chip" data-cm="o-rm" data-v="${f.id}" style="${CM.del==f.id?'color:var(--bad)':''}">${CM.del==f.id?T('Wirklich entfernen?','Really remove?'):T('Freund entfernen','Remove friend')}</button></div>`}
 function cmAcctOn(){if(CM.em==null&&LOG()){CM.em='';api('GET','/api/email').then(j=>{CM.em=j.em||'';if(CM.sub=='acct')cmRender()}).catch(()=>{})}return`<div class="chips"><button class="chip" data-cm="me">${T('Zurück','Back')}</button></div><div class="pfb" style="padding:14px"><div class="pfn">@${esc(ME.u)}</div><div class="cmm">${T('Angemeldet. Deine Daten werden automatisch synchronisiert.','Signed in. Your data syncs automatically.')}</div></div><div class="chips"><button class="chip on" data-cm="o-sync">${T('Jetzt synchronisieren','Sync now')}</button><button class="chip" data-cm="o-out">${T('Abmelden','Log out')}</button></div><div class="cmm">${T('"Jetzt synchronisieren" holt auch Einstellungen und Profil vom Server.','"Sync now" also pulls settings and profile from the server.')}</div><div class="cmk">${T('E-Mail','Email')}</div><input class="cmi" id="em" type="email" maxlength="80" placeholder="${T('E-Mail (optional)','Email (optional)')}" value="${esc(CM.em||'')}" autocomplete="email" autocapitalize="off" spellcheck="false"><button class="chip" data-cm="o-em" style="align-self:flex-start">${T('E-Mail speichern','Save email')}</button><div class="cmm">${T('Nur du und der Admin sehen sie. Sie wird nie anderen Nutzern gezeigt.','Only you and the admin can see it. It is never shown to other users.')}</div><div class="cmk">${T('Passwort ändern','Change password')}</div><input class="cmi" id="op" type="password" placeholder="${T('Aktuelles Passwort','Current password')}"><input class="cmi" id="np" type="password" placeholder="${T('Neues Passwort','New password')}"><button class="cmbig" data-cm="o-chpw">${T('Passwort ändern','Change password')}</button><div class="cmk">${T('Konto löschen','Delete account')}</div><input class="cmi" id="dp" type="password" placeholder="${T('Passwort zur Bestätigung','Password to confirm')}"><button class="chip" data-cm="o-del" style="color:var(--bad);align-self:flex-start">${T('Konto endgültig löschen','Delete account permanently')}</button><div class="cmm">${T('Server: ','Server: ')}${esc(apiBase())} <button class="cmlnk" data-cm="o-url2">${T('ändern','change')}</button></div>`}
 /* Haupt-Render */
-function cmRender(){const tabs=[['chat',T('Chat','Chat')],['vs','VS'],['fr',T('Freunde','Friends')],['me',T('Profil','Profile')],['bd',T('Badges','Badges')],['rk',T('Ranking','Ranking')],['ch','Challenge'],...(ME&&ME.adm?[['ad','Admin']]:[])];$('#cmtabs').innerHTML=tabs.map(([k,l])=>`<button class="chip${CM.tab==k?' on':''}" data-cm="tab" data-v="${k}">${l}</button>`).join('');$('#cmt').textContent=T('Community','Community');$('#cmq').textContent=T('Schließen','Close');cmHeadR();chStop();
+function cmRender(){if(CM.tab=='rk'||CM.tab=='ff')CM.tab='ch';if(CM.tab=='bd')CM.tab='me';const tabs=[['chat',T('Chat','Chat')],['ch','Daily'],['vs','VS'],['fr',T('Freunde','Friends')],['me',T('Profil','Profile')],...(ME&&ME.adm?[['ad','Admin']]:[])];$('#cmtabs').innerHTML=tabs.map(([k,l])=>`<button class="chip${CM.tab==k?' on':''}" data-cm="tab" data-v="${k}">${l}</button>`).join('');$('#cmt').textContent=T('Community','Community');$('#cmq').textContent=T('Schließen','Close');cmHeadR();chStop();
 if(CM.tab=='ff')CM.tab='rk';const sc=$('#cmb').scrollTop;let body,t=CM.tab;
 if(CM.rc)body=cmRcScreen();else if(CM.au)body=ONL()?cmAuthOn():(CM.am=CM.au,cmAuth());
 else if(t=='chat')body=ONL()?cmChat():cmConnect();
@@ -2899,12 +2920,12 @@ const FRG={rainbow:['#ff5f6d','#ffc371','#47e891','#4db8ff','#b36bff','#ff5f6d']
 function frDraw(fr,d,k){if(!fr)return'';const m=/^g:(\w+)/.exec(fr);if(!m)return`<path d="${d}" fill="none" stroke="${fr}" stroke-width="5"/>`;const cs=FRG[m[1]]||FRG.rainbow;return`<defs><linearGradient id="${k}f" x1="0" y1="0" x2="1" y2="1">${cs.map((c,i)=>`<stop offset="${(i/(cs.length-1)).toFixed(2)}" stop-color="${c}"/>`).join('')}<animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="${m[1]=='fire'?'2s':'5s'}" repeatCount="indefinite"/></linearGradient></defs>${m[1]=='neon'?`<path d="${d}" fill="none" stroke="url(#${k}f)" stroke-width="13" opacity=".28"/>`:''}<path d="${d}" fill="none" stroke="url(#${k}f)" stroke-width="7"/>`}
 /* PB announce */
 function pbBest(pz,ex){let b=null,n=0;D.ses.forEach(q=>{if(q.pz!=pz)return;(q.sv||[]).forEach(s=>{if(s===ex)return;const v=E(s);n++;if(isFinite(v)&&(b==null||v<b))b=v})});return{b,n}}
-function pbHook(){if(!LOG()||PF.pbo)return;const s=solves.at(-1);if(!s)return;const v=E(s);if(!isFinite(v))return;const pz=D.ses[D.cur].pz,r=pbBest(pz,s);if(r.n>=5&&(r.b==null||v<r.b))window.__pbPend={t:v,z:pz,ty:'single'}}
+function pbHook(){if(!LOG()||PF.pbo)return;const s=solves.at(-1);if(!s)return;const v=E(s);if(!isFinite(v))return;const pz=D.ses[D.cur].pz,r=pbBest(pz,s);if(r.n>=5&&(r.b==null||v<r.b))window.__pbPend={t:v,z:pz,ty:'single',s:String(s.s||'').slice(0,400)}}
 {const _c=celebrate;celebrate=function(){const r=_c.apply(this,arguments);try{pbHook()}catch(e){}return r}}
 /* chat rows with stickers, PB cards, reactions */
 function chRow(m){const o=uObj(m.uid),me=ME&&m.uid==ME.id,a=m.att;let body='';if(m.txt)body+=`<div class="cht">${esc(m.txt)}</div>`;
 if(a&&a.k=='stk')body+=`<img class="stkm" src="${stkUrl(a.s)}" alt="">`;
-else if(a&&a.k=='pb')body+=`<div class="pbc"><img src="${stkUrl('pb')}" alt=""><div><b>${F(a.t)}</b><span>${T('Neuer PB','New PB')} &middot; ${esc(evN(a.z))}</span></div></div>`;
+else if(a&&a.k=='pb')body+=`<div class="pbc"><img src="${stkUrl('pb')}" alt=""><div><b>${F(a.t)}</b><span>${T('Neuer PB','New PB')} &middot; ${esc(evN(a.z))}</span>${a.s?`<div class="sc">${esc(a.s)}</div>`:''}</div></div>`;
 else if(a)body+=`<div class="cha"><b>${a.t==null?'DNF':F(a.t)}${a.p==1?' (+2)':''}</b> <span>${esc(evN(a.z))}</span><div class="sc">${esc(a.s||'')}</div>${a.s?`<button class="chip" data-cm="o-use" data-s="${esc(a.s)}" data-z="${esc(a.z)}">${T('Scramble nutzen','Use scramble')}</button>`:''}</div>`;
 return`<div class="chm${me?' me':''}"><button class="chav" data-cm="o-user" data-v="${m.uid}">${avSvg(o,34)}</button><div class="chb"><div class="chn"><button data-cm="o-user" data-v="${m.uid}">${nameHtml(o)}</button>${lvPill(o)}<i>${hhmm(m.ts)}</i>${ME&&ME.adm?`<button class="chx" data-cm="o-dmsg" data-v="${m.id}">x</button>${me?'':`<button class="chx" data-cm="o-bnc" data-v="${m.uid}">ban</button>`}`:''}</div>${body}<div class="rxr" data-m="${m.id}">${rxHtml(m.id,CH.rx&&CH.rx.rx[m.id],CH.rx&&CH.rx.my[m.id])}</div></div></div>`}
 function rxHtml(id,r,my){r=r||{};my=my||[];return Object.keys(r).filter(k=>STKP[k]!=null||k.startsWith('e:')).map(k=>`<button class="rx${my.includes(k)?' on':''}" data-cm="o-rx" data-m="${id}" data-k="${k}">${k.startsWith('e:')?`<span class="rxe">${esc(k.slice(2))}</span>`:`<img src="${stkUrl(k)}" alt="">`}<b>${r[k]}</b></button>`).join('')+`<button class="rx add" data-cm="o-rxp" data-v="${id}" aria-label="React">+</button>`}
@@ -3115,16 +3136,16 @@ window.nxOpen=nxOpen;
 const VS={room:null,st:null,list:null,tm:0,solving:null,msg:'',busy:0,np:1};window.VS=VS;
 const vErr=e=>{const m=(e&&(e.error||e.message))||'';return m=='nocode'?T('Code nicht gefunden.','Code not found.'):m=='bad_name'?T('Name zu kurz.','Name too short.'):m=='wait'?T('Kurz warten, die Runde läuft erst seit ein paar Sekunden.','Wait a moment, the round just started.'):m=='nores'?T('Noch niemand hat gelöst.','Nobody has solved yet.'):m=='limit'?T('Zu viele Gruppen.','Too many groups.'):T('Das hat nicht geklappt.','That did not work.')};
 const evN2=pz=>PZ[pz]?PZ[pz][0]:pz;
-function vsListHtml(){const L=VS.list;const top=(L&&L.top||[]);
- return`<div class="vsh">${sv(I.bolt)}<div><b>VS</b><span>${T('Gruppen-Battles ohne Limit. Jede Runde gleicher Scramble, Punkte für jeden geschlagenen Gegner.','Group battles without limits. Same scramble every round, points for every opponent you beat.')}</span></div></div>
- ${L?`<div class="vsme">${sv(I.trophy)}<span>${T('Deine VS-Punkte','Your VS points')}</span><b>${L.me||0}</b></div>`:''}
- <div class="cmk">${T('Neue Gruppe','New group')}</div><div class="vsnew"><input id="vsn" maxlength="28" placeholder="${T('Gruppenname','Group name')}"><div class="chips"><button class="chip${VS.np?' on':''}" data-vs="np" data-v="1">${sv(I.globe)}${T('Öffentlich','Public')}</button><button class="chip${VS.np?'':' on'}" data-vs="np" data-v="0">${sv(I.lock)}${T('Privat','Private')}</button><button class="chip on" data-vs="mk">${sv(I.plus)}${T('Erstellen','Create')}</button></div></div>
- <div class="cmk">${T('Mit Code beitreten','Join with code')}</div><div class="cmf"><input id="vsc" maxlength="8" placeholder="ABC123" autocapitalize="characters"><button class="chip on" data-vs="jc">${T('Beitreten','Join')}</button></div>
+function vsListHtml(){const L=VS.list,pts=(L&&L.me)||0,TR=[[0,'Bronze'],[300,T('Silber','Silver')],[700,'Gold'],[1200,T('Platin','Platinum')],[2000,T('Diamant','Diamond')]];let ti=0;TR.forEach((t,i)=>{if(pts>=t[0])ti=i});const lo=TR[ti][0],hi=TR[ti+1]?TR[ti+1][0]:lo+1000,sub=Math.min(2,Math.floor((pts-lo)/((hi-lo)/3))),lvn=TR[ti][1]+' '+['I','II','III'][sub],pc=Math.min(100,Math.round((pts-lo)/(hi-lo)*100));
+ return`<div class="vsx"><b>${T('1v1 Duell','1v1 duel')}</b><p>${T('Gleicher Scramble für beide, wer schneller ist, holt den Punkt.','Same scramble for both, the faster one gets the point.')}</p><div class="row"><button class="w" data-vs="duel">${T('Freund einladen','Invite a friend')}</button><button class="d" data-vs="jfocus">${T('Code eingeben','Enter code')}</button></div></div>
+ <div class="vslv"><div><span>${T('VS-Level','VS level')}</span><b>${lvn}</b></div><div class="bar"><i style="width:${pc}%"></i></div><em>${pts} ${T('Pkt','pts')}</em></div>
+ <div class="vsjc" id="vsjw"><input id="vsc" class="cmi" maxlength="8" placeholder="${T('Code, z. B. ABC123','Code, e.g. ABC123')}" autocapitalize="characters"><button class="chip on" data-vs="jc">${T('Beitreten','Join')}</button></div>
  <div class="cmm ${VS.msg?'bad':''}">${esc3(VS.msg)}</div>
- <div class="cmk">${T('Deine Gruppen','Your groups')}</div>${!L?'<div class="cmm">...</div>':L.mine.length?L.mine.map(r=>`<button class="vsr" data-vs="open" data-v="${r.id}"><span class="vsi">${sv(r.pub?I.globe:I.lock)}</span><span class="vst"><b>${esc3(r.name)}</b><em>${evN2(r.pz)} · ${r.n} ${T('Mitglieder','members')} · ${T('Runde','Round')} ${r.rd}</em></span><span class="vsp">${r.pts} ${T('Pkt','pts')}</span></button>`).join(''):`<div class="cmm">${T('Noch keine. Erstelle eine oder tritt einer bei.','None yet. Create one or join one.')}</div>`}
- <div class="cmk">${T('Öffentliche Gruppen','Public groups')}</div>${L&&L.pub.length?L.pub.map(r=>`<div class="vsr"><span class="vsi">${sv(I.globe)}</span><span class="vst"><b>${esc3(r.name)}</b><em>${evN2(r.pz)} · ${r.n} ${T('Mitglieder','members')}</em></span><button class="chip on" data-vs="jp" data-v="${r.id}">${T('Beitreten','Join')}</button></div>`).join(''):`<div class="cmm">${L?T('Gerade keine.','None right now.'):'...'}</div>`}
- ${top.length?`<div class="cmk">${T('Top-Spieler','Top players')}</div><div class="vstop">${top.map((u,i)=>`<div><span>${i+1}</span><b>${esc3(u.u)}</b><em>${u.p} ${T('Pkt','pts')}</em></div>`).join('')}</div>`:''}
- <div class="cmk">${T('Direkt 1 gegen 1','Direct 1 vs 1')}</div><div class="chips"><button class="chip" data-vs="p2p">${T('1v1 per Code (ohne Konto)','1v1 by code (no account)')}</button></div>`}
+ <div class="cmk">${T('Deine Duelle und Gruppen','Your duels and groups')}</div>${!L?'<div class="cmm">...</div>':L.mine.length?L.mine.map(r=>`<button class="vsr" data-vs="open" data-v="${r.id}"><span class="vsi">${sv(r.pub?I.globe:I.lock)}</span><span class="vst"><b>${esc3(r.name)}</b><em>${evN2(r.pz)} · ${r.n} ${T('Spieler','players')} · ${T('Runde','Round')} ${r.rd}</em></span><span class="vsp">${r.pts} ${T('Pkt','pts')}</span></button>`).join(''):`<div class="cmm">${T('Noch keine. Lade einen Freund ein oder tritt einer Gruppe bei.','None yet. Invite a friend or join a group.')}</div>`}
+ <details class="vsdet"${VS.gopen?' open':''}><summary>${T('Gruppen-Battle erstellen','Create a group battle')}</summary><div class="vsnew"><input id="vsn" class="cmi" maxlength="28" placeholder="${T('Gruppenname','Group name')}"><div class="chips"><button class="chip${VS.np?' on':''}" data-vs="np" data-v="1">${sv(I.globe)}${T('Öffentlich','Public')}</button><button class="chip${VS.np?'':' on'}" data-vs="np" data-v="0">${sv(I.lock)}${T('Privat','Private')}</button><button class="chip on" data-vs="mk">${sv(I.plus)}${T('Erstellen','Create')}</button></div></div></details>
+ <div class="cmk">${T('Offene Gruppen','Open groups')}</div>${L&&L.pub.length?L.pub.map(r=>`<div class="vsr"><span class="vsi">${sv(I.globe)}</span><span class="vst"><b>${esc3(r.name)}</b><em>${evN2(r.pz)} · ${r.n} ${T('Spieler','players')}</em></span><button class="chip on" data-vs="jp" data-v="${r.id}">${T('Beitreten','Join')}</button></div>`).join(''):`<div class="cmm">${L?T('Gerade keine.','None right now.'):'...'}</div>`}
+ <div class="chips" style="margin-top:14px"><button class="chip" data-vs="p2p">${T('1v1 offline per Code (ohne Konto)','1v1 offline by code (no account)')}</button></div>`}
+
 function vsRoomHtml(){const S=VS.st;if(!S)return'<div class="cmm">...</div>';const R=S.room,mine=S.cur.find(x=>x.id==(ME&&ME.id)||x.uid==(ME&&ME.id)),done=S.cur.length,act=S.mem.filter(m=>m.on).length;const sub=new Set(S.cur.map(x=>x.uid));
  const last=S.last.slice().sort((a,b)=>(a.t<0?1e12:a.t)-(b.t<0?1e12:b.t)),nL=last.length;
  return`<div class="vsbar"><button class="chip" data-vs="back">${sv(I.back)}${T('Gruppen','Groups')}</button><span></span>${R.code?`<button class="chip" data-vs="share">${sv(I.share)}${R.code}</button>`:''}</div>
@@ -3142,7 +3163,9 @@ async function vsFetch(){if(!LOG())return;try{if(VS.room){const s=await api('GET
 window.vsLoad=function(){clearTimeout(VS.tm);const tick=async()=>{if(q('#cm').hidden||CM.tab!='vs')return;await vsFetch();VS.tm=setTimeout(tick,VS.room?2500:9000)};tick()};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-vs]');if(!b)return;const a=b.dataset.vs,v=b.dataset.v;VS.msg='';
  try{
- if(a=='np'){VS.np=v=='1';vsPaint();return}
+ if(a=='np'){VS.np=v=='1';VS.gopen=1;vsPaint();return}
+ if(a=='jfocus'){const i=q('#vsc');if(i){i.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>i.focus(),250)}return}
+ if(a=='duel'){const r=await api('POST','/api/vs/create',{name:T('Duell von ','Duel by ')+(ME&&ME.u||''),pub:false,pz:D.ses[D.cur].pz});VS.room=r.id;VS.st=null;vsLoad();return}
  if(a=='p2p'){$('#cm').hidden=true;try{btOpen('menu')}catch(er){}return}
  if(a=='mk'){const n=(q('#vsn')||{}).value||'';const r=await api('POST','/api/vs/create',{name:n.trim(),pub:VS.np,pz:D.ses[D.cur].pz});VS.room=r.id;VS.st=null;vsLoad();return}
  if(a=='jc'){const c=((q('#vsc')||{}).value||'').trim();if(!c)return;const r=await api('POST','/api/vs/join',{code:c});VS.room=r.id;VS.st=null;vsLoad();return}
@@ -3823,6 +3846,49 @@ try{deco()}catch(e){}
 
 /* PB per Knopf in den Chat */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pbchat]');if(!b)return;const p=window.__pbPend;if(!p)return;b.disabled=true;api('POST','/api/pb',p).then(()=>{window.__pbPend=null;b.textContent=T('Gepostet','Posted')}).catch(()=>{b.disabled=false;b.textContent=T('Fehler, nochmal','Failed, retry')})});
+})();
+
+</script>
+<script>
+/* ===== v131: Community neu: Chat · Daily · VS · Freunde · Profil ===== */
+(function(){
+const q=s=>document.querySelector(s);
+/* ---------- Daily ---------- */
+let DLF=localStorage.getItem('nt.dlf')||'fr',DLT=0;
+function dStreak(){const days=new Set();Object.values(CHR).forEach(r=>{if(r&&r.k=='d')days.add(r.per)});let n=0,d=chPer('d');if(!days.has(d))d--;while(days.has(d)){n++;d--}return n}
+function dBest(){let b=null;Object.values(CHR).forEach(r=>{if(r&&r.k=='d'&&r.pl&&(b==null||r.pl<b))b=r.pl});return b}
+function cdHtml(k,per){const ms=Math.max(0,chEnd(k,per)-Date.now()),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3),d=Math.floor(h/24),p=n=>String(n).padStart(2,'0');
+ const u=d?[[d,T('Tage','days')],[h%24,T('Std','hrs')],[m,'Min']]:[[h,T('Std','hrs')],[m,'Min'],[s,T('Sek','sec')]];return u.map(([v,l])=>`<div><b>${p(v)}</b><span>${l}</span></div>`).join('')}
+cmChal=function(){const k=CH.ck||'d',pz=CH.cpz||D.ses[D.cur].pz,per=chPer(k),dn=per-chPer(k,Date.UTC(2026,0,1))+1,key=chKey(k,pz,per),r=CHR[key],run=CHL&&CHL.k==k&&CHL.pz==pz&&CHL.per==per,nm=k=='d'?'Daily':'Weekly',n=k=='d'?5:12;
+ let hero;
+ if(run){const sv=(D.ses[CHL.i]||{}).sv||[],done=Math.min(sv.length,n);
+  hero=`<div class="dlh"><small>${nm} #${dn} · ${PZ[pz][0]} · Solve ${done+1} ${T('von','of')} ${n}</small><b>${T('Läuft','In progress')}</b><div class="dl5">${Array.from({length:n},(_,i)=>`<i class="${i<done?'d':''}"></i>`).join('')}</div><div class="dlr">${Array.from({length:Math.min(n,5)},(_,i)=>`<span>${sv[i]?F(E(sv[i])):'–'}</span>`).join('')}</div><button class="dlb" data-dl="go">${T('Weiter','Continue')}</button></div>`}
+ else if(r){hero=`<div class="dlh ok"><small>${nm} #${dn} · ${PZ[pz][0]} · ${T('Fertig','Done')}</small><b>${T(`Dein ${k=='d'?'Ao5':'Ao12'}`,`Your ${k=='d'?'Ao5':'Ao12'}`)}: ${r.v<0?'DNF':F(r.v)}</b><p>${r.t.map(x=>x<0?'DNF':F(x)).join(' · ')}</p><p id="dlpl">${r.pl?T(`Platz ${r.pl}`,`Place ${r.pl}`):''}</p>
+  <div class="dlcd">${cdHtml(k,per)}</div><p style="margin:0">${k=='d'?T('bis zum nächsten Daily','until the next Daily'):T('bis zum nächsten Weekly','until the next Weekly')}</p>${k=='w'?`<button class="dlb" data-dl="go">${T('Nochmal versuchen','Try again')}</button>`:''}</div>`}
+ else hero=`<div class="dlh"><small>${nm} #${dn} · ${PZ[pz][0]}</small><b>${T(`Gleiche ${n} Scrambles für alle`,`Same ${n} scrambles for everyone`)}</b><p>${k=='d'?T('Ein Versuch pro Tag. Dein Ao5 kommt in die Tagesliste.','One attempt per day. Your Ao5 goes into the daily list.'):T('Eine Woche Zeit, die beste Runde zählt.','One week, your best run counts.')}</p><div class="dlcd">${cdHtml(k,per)}</div><button class="dlb" data-dl="go">${T(`${nm} starten`,`Start ${nm}`)}</button></div>`;
+ const st=dStreak(),bp=dBest();
+ return`<div class="dlseg"><button class="${k=='d'?'on':''}" data-cm="o-chk" data-v="d">Daily · Ao5</button><button class="${k=='w'?'on':''}" data-cm="o-chk" data-v="w">Weekly · Ao12</button></div>
+ <div class="dlev">${Object.keys(PZ).map(e=>`<button class="${pz==e?'on':''}" data-cm="o-chpz" data-v="${e}">${PZ[e][0]}</button>`).join('')}</div>${hero}
+ ${k=='d'?`<div class="dlst"><div><span>${T('Daily-Serie','Daily streak')}</span><b>${st} ${st==1?T('Tag','day'):T('Tage','days')}</b></div><div><span>${T('Bester Platz','Best place')}</span><b>${bp?'#'+bp:'–'}</b></div></div>`:''}
+ <div class="dlls"><div class="dlsg"><b>${T('Heute','Today')} · ${PZ[pz][0]}</b><span><button class="${DLF=='fr'?'on':''}" data-dl="fr">${T('Freunde','Friends')}</button><button class="${DLF=='all'?'on':''}" data-dl="all">${T('Alle','All')}</button></span></div><div id="chlb"><div class="cmm">${T('Lädt...','Loading...')}</div></div></div>
+ ${LOG()?'':`<div class="cmm">${T('Melde dich an, damit dein Ergebnis in der Liste erscheint.','Sign in so your result shows up in the list.')}</div>`}`};
+chalLoad=async function(){const el=q('#chlb');if(!el)return;if(!ONL()){el.innerHTML=`<div class="cmm">${T('Braucht eine Verbindung zum Server.','Needs a connection to the server.')}</div>`;return}
+ const k=CH.ck||'d',pz=CH.cpz||D.ses[D.cur].pz,per=chPer(k),key=chKey(k,pz,per);
+ try{if(CHR[key]&&!CHR[key].sub&&LOG())await chSubmit(key);if(LOG()&&!FRO.length)try{await frLoad()}catch(e){}
+  const j=await api('GET','/api/chal?k='+k+'&pz='+encodeURIComponent(pz)+'&per='+per);j.list.forEach(x=>UC[x.id]={...x,t:Date.now(),img:(UC[x.id]||{}).img});await ucFetch(j.list.map(x=>x.id));
+  const e2=q('#chlb');if(!e2||CH.ck!=k||(CH.cpz||D.ses[D.cur].pz)!=pz)return;
+  const fs=new Set(FRO.map(f=>f.id));if(ME)fs.add(ME.id);const all=j.list,fr=all.filter(x=>fs.has(x.id));
+  const r=CHR[key];if(r&&ME){const ia=all.findIndex(x=>x.id==ME.id),ifr=fr.findIndex(x=>x.id==ME.id);if(ia>=0){r.pl=ia+1;S('nt.ch',CHR);const p=q('#dlpl');if(p)p.textContent=T(`Platz ${ifr+1} von ${fr.length} Freunden · Platz ${ia+1} von ${all.length} insgesamt`,`Place ${ifr+1} of ${fr.length} friends · place ${ia+1} of ${all.length} overall`)}}
+  const L=DLF=='fr'?fr:all;
+  e2.innerHTML=L.slice(0,50).map((x,i)=>{const own=ME&&x.id==ME.id;return`<div class="rkw"><button class="dlrow${own?' me':''}" data-cm="o-chx" data-v="${i}"><i>${i+1}</i>${avSvg(uObj(x.id),30)}<span>${nameHtml(uObj(x.id))}</span><b>${x.v<0?'DNF':F(x.v)}</b></button><div class="rkd" id="chd${i}" hidden><div class="pfs">${x.t.map(v=>v<0?'DNF':F(v)).join(' · ')}</div></div></div>`}).join('')
+   ||`<div class="cmm">${DLF=='fr'?(FRO.length?T('Von deinen Freunden hat heute noch keiner gespielt.','None of your friends played today yet.'):T('Du hast noch keine Freunde hinzugefügt. Schau bei „Alle“ oder füge Freunde hinzu.','You have not added friends yet. Check “All” or add friends.')):T('Noch niemand. Sei der Erste!','Nobody yet. Be the first!')}</div>`}
+ catch(e){const r=q('#chlb');if(r)r.innerHTML=`<div class="cmm bad">${errTx(e)}</div>`}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;const a=b.dataset.dl;
+ if(a=='fr'||a=='all'){DLF=a;localStorage.setItem('nt.dlf',a);cmRender();return}
+ if(a=='go'){const k=CH.ck||'d',pz=CH.cpz||D.ses[D.cur].pz;if(CHL&&CHL.k==k&&CHL.pz==pz){try{goSes(CHL.i)}catch(er){}q('#cm').hidden=true;q('#cpb').hidden=false;chBanner();q('[data-go=timer]').click()}else chlStart(k,pz)}});
+setInterval(()=>{if(q('#cm')&&!q('#cm').hidden&&CM.tab=='ch'){const c=q('.dlcd');if(c){const k=CH.ck||'d';c.innerHTML=cdHtml(k,chPer(k))}}},1000);
+/* ---------- Badges ins Profil ---------- */
+{const o=cmMe;cmMe=function(){const h=o.apply(this,arguments);if(CM.sub)return h;let b='';try{b=cmBadges()}catch(e){}return h+`<div class="cmk" style="margin-top:22px">Badges</div>`+b}}
 })();
 
 </script>
