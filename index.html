@@ -1004,6 +1004,33 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 #ltabs .chip{flex-direction:column;gap:3px;padding:7px 9px 6px;min-width:56px;font-size:10.5px;line-height:1.1}
 #ltabs .chip span{display:block!important}
 #ltabs .chip svg{width:22px;height:22px}
+/* v125 breites Layout */
+@media (min-width:900px) and (min-height:520px){
+ body.wide #v-timer.on{display:grid!important;grid-template-columns:minmax(240px,330px) minmax(0,1fr) minmax(240px,330px)!important;grid-template-rows:auto auto auto minmax(0,1fr)!important;grid-template-areas:none!important;column-gap:36px!important;row-gap:16px!important;max-width:1480px;margin:0 auto;align-items:center}
+ body.wide #v-timer>*{grid-area:auto!important}
+ body.wide #v-timer>.top,body.wide #v-timer>#cpb,body.wide #v-timer>#btb,body.wide #v-timer>#prb{grid-column:1/-1!important}
+ body.wide #v-timer>#scr{grid-column:1/-1!important;justify-self:center;width:min(100%,980px)!important;max-width:none!important}
+ body.wide #v-timer #st{font-size:clamp(18px,1.55vw,26px)!important;line-height:1.5}
+ body.wide #v-timer>.stage{grid-column:2!important;grid-row:4!important;align-self:center;min-height:0}
+ body.wide #wL{grid-column:1!important;grid-row:4!important}body.wide #wR{grid-column:3!important;grid-row:4!important}
+ #wL,#wR{display:flex;flex-direction:column;gap:12px;align-self:center;min-width:0}
+ #wL>.card,#wR>.card{width:100%!important;max-width:none!important;margin:0!important;flex:none!important;order:0!important;grid-row:auto!important;grid-column:auto!important}
+ body.wide #wid{display:none!important}
+ body.wide.ntnew #wL,body.wide.ntnew #wR{visibility:hidden}
+ body.wide.run #wL,body.wide.run #wR,body.wide.run #v-timer>#scr{opacity:.12;transition:opacity .2s}
+}
+/* Trainer: Haken */
+#lg .lc{position:relative}
+.lck{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);padding:0;cursor:pointer;z-index:2}
+.lck::after{content:'';position:absolute;left:8px;top:4px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);opacity:0}
+.lc.sel .lck{background:var(--ac);border-color:var(--ac)}.lc.sel .lck::after{opacity:1}
+.lc.sel{box-shadow:0 0 0 2px var(--ac) inset}
+#lhint{display:block;margin:4px 2px 8px;font-size:12.5px;color:var(--mut)}
+/* Fall-Details */
+.lvr{display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);text-align:left}
+.lvr span{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.lvr b{font-size:17px;line-height:1.45;font-family:ui-monospace,Menlo,monospace;word-break:break-word}
+.lvr em{font-style:normal;font-size:11.5px;color:var(--mut)}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3659,4 +3686,39 @@ try{nUpd()}catch(e){}
 
 </script>
 <script>(function(){let d=0;const go=()=>{if(d)return;d=1;const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";s.async=true;document.head.appendChild(s)};window.ntThree=go;const b=(window.cfg&&cfg.bg)||"";if(/^(ocean|saturn|planet)$/.test(b))go();else if(document.readyState=="complete")setTimeout(go,1500);else addEventListener("load",()=>setTimeout(go,1500))})();</script>
+<script>
+/* ===== v125: Breites Layout (PC/Tablet/quer) + Trainer: Auswählen per Haken, Setup und Algorithmus ===== */
+(function(){
+const q=s=>document.querySelector(s);
+/* ---------- Breites Layout ---------- */
+const MQ=matchMedia('(min-width:900px) and (min-height:520px)'),LEFT=['wa','wg','wp'],RIGHT=['wl','wt','wr'];
+function wideLay(){const v=q('#v-timer'),st=v&&v.querySelector(':scope>.stage'),wid=q('#wid');if(!v||!st||!wid)return;const on=MQ.matches;document.body.classList.toggle('wide',on);
+ let L=q('#wL'),R=q('#wR');
+ if(on){if(!L){L=document.createElement('div');L.id='wL';R=document.createElement('div');R.id='wR';v.insertBefore(L,st);st.after(R)}
+  LEFT.forEach(id=>{const e=q('#'+id);if(e&&e.parentNode!==L)L.appendChild(e)});RIGHT.forEach(id=>{const e=q('#'+id);if(e&&e.parentNode!==R)R.appendChild(e)})}
+ else if(L){[...LEFT,...RIGHT].forEach(id=>{const e=q('#'+id);if(e&&e.parentNode!==wid)wid.appendChild(e)});L.remove();R.remove();try{ordApply();gridApply()}catch(e){}}}
+MQ.addEventListener?MQ.addEventListener('change',wideLay):MQ.addListener(wideLay);wideLay();
+{const o=edOn;edOn=function(){if(MQ.matches)return;return o.apply(this,arguments)}}
+
+/* ---------- Trainer: Haken zum Auswählen ---------- */
+const selN=()=>cfg.lsel.filter(k=>k.startsWith(lt+':')).length;
+function lUpd(){const n=selN(),p=q('#lpr');if(p)p.textContent=n?T(`Üben (${n})`,`Practice (${n})`):T('Üben','Practice');const h=q('#lhint');if(h)h.textContent=n?T(`${n} ausgewählt`,`${n} selected`):T('Tippe auf den Kreis, um Fälle auszuwählen','Tap the circle to select cases')}
+function lDeco(){document.querySelectorAll('#lg .lc[data-ci]').forEach(c=>{if(c.querySelector('.lck'))return;const b=document.createElement('button');b.className='lck';b.dataset.lck=c.dataset.ci;b.setAttribute('aria-label',T('Auswählen','Select'));c.appendChild(b)});lUpd()}
+{const o=lrender;lrender=function(){const r=o.apply(this,arguments);try{if(lt!='plan')lDeco()}catch(e){}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lck]');if(!b)return;e.stopPropagation();e.preventDefault();const k=lt+':'+b.dataset.lck,a=cfg.lsel,j=a.indexOf(k);j<0?a.push(k):a.splice(j,1);S('nt.c',cfg);const c=b.closest('.lc');c&&c.classList.toggle('sel',j<0);lUpd();navigator.vibrate&&cfg.vib&&navigator.vibrate(8)},true);
+{const s=q('#lsm');if(s)s.hidden=true;const a=q('#lsa');if(a)a.textContent=T('Alle wählen','Select all')}
+{const o=window.prStart;}
+
+/* ---------- Fall-Details: Setup + Algorithmus ---------- */
+{const lvs=q('#lvs'),lvn=q('#lvn'),lvx=q('#lvx');if(lvs)lvs.textContent=T('Lösung zeigen','Show solution');if(lvn)lvn.textContent=T('Nächster','Next');if(lvx)lvx.textContent=T('Schließen','Close');
+ if(lvx&&!q('#lvsel')){const b=document.createElement('button');b.className='chip';b.id='lvsel';lvx.before(b)}}
+function lvSel(){const b=q('#lvsel');if(!b)return;const on=cfg.lsel.includes(lt+':'+lci);b.textContent=on?T('Ausgewählt','Selected'):T('Auswählen','Select');b.classList.toggle('on',on)}
+{const o=lopen;lopen=function(i,hide){const r=o.apply(this,arguments);try{const c=LD[lt][i];let su='';try{su=invA(nor(c.a))}catch(er){su=''}
+ q('#lva').innerHTML=`${su?`<div class="lvr"><span>${T('Setup','Setup')}</span><b>${esc(su)}</b><em>${T('Vom gelösten Würfel aus drehen, Gelb oben und Grün vorne.','Do this from a solved cube, yellow top and green front.')}</em></div>`:''}<div class="lvr"><span>${T('Algorithmus','Algorithm')}</span><b>${hide?'?':esc(c.a)}</b></div>`;lvSel()}catch(er){}return r}}
+document.addEventListener('click',e=>{if(e.target.id!='lvsel')return;const k=lt+':'+lci,a=cfg.lsel,j=a.indexOf(k);j<0?a.push(k):a.splice(j,1);S('nt.c',cfg);lvSel();const c=q(`#lg .lc[data-ci="${lci}"]`);c&&c.classList.toggle('sel',j<0);lUpd()});
+try{lDeco()}catch(e){}
+{const g=q('#lg');if(g)new MutationObserver(()=>{if(lt!='plan'&&g.querySelector('.lc[data-ci]:not(:has(.lck))'))lDeco()}).observe(g,{childList:true})}
+})();
+
+</script>
 </body></html>
