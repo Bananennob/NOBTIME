@@ -1127,6 +1127,10 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 #rkw,#rkw *{font-family:var(--ff,'Space Grotesk',system-ui,sans-serif)}#rkw .rkscr{font-family:ui-monospace,Menlo,monospace}
 #cmtabs .chip{font-size:13px!important;padding-inline:2px!important;letter-spacing:-.01em}
 .rw3{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:10px!important}.rw3>span.k:first-child{min-width:4ch;font-size:12px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+/* v139 neue Hintergründe */
+.bgt.nw{position:relative}.bgt.nw::before{content:'NEU';position:absolute;top:5px;left:5px;z-index:2;font:800 9px/1 system-ui;letter-spacing:.06em;padding:3px 5px;border-radius:6px;background:var(--ac);color:#fff}
+html[lang=en] .bgt.nw::before{content:'NEW'}
+#bgst .bgt.nw{overflow:hidden}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -4024,6 +4028,64 @@ window.impCsv=impCsv;
  const b=q('#impb');if(b)b.textContent=T('Datei importieren','Import file');
  const c=b&&b.closest('.card');if(c&&!c.querySelector('.impx')){const d=document.createElement('div');d.className='k sub impx';d.textContent=T('csTimer (.txt/.json), Twisty Timer, CubeTime und andere Timer als CSV. Jede Datei kommt in eine eigene Session.','csTimer (.txt/.json), Twisty Timer, CubeTime and other timers as CSV. Each file goes into its own session.');b.closest('.chips').after(d)}
  setTimeout(()=>{const r=c&&c.querySelector('.prow span');if(r)r.textContent=T('Zeiten importieren','Import times')},50)}
+})();
+
+</script>
+<script>
+/* ===== v139: Neue Hintergründe ===== */
+(function(){
+const q=s=>document.querySelector(s);
+const SH={
+cuberain:`void main(){vec2 u=gl_FragCoord.xy/R.y;vec3 c=vec3(.006,.008,.022)+.05*mix(a,b,u.y);
+for(int L=0;L<3;L++){float l=float(L);float sc=5.5+l*6.;vec2 p=u*sc;p.y+=t*(.5-.12*l);p.x+=sin(p.y*.3+l)*.15;vec2 id=floor(p);float r=h(id+vec2(l*17.3,l*3.1));if(r<.62)continue;
+ vec2 f=fract(p)-.5;f=rot(t*(r-.8)*1.4+r*6.28)*f;float s=.27*(.55+.45*h(id*2.7));vec2 d=abs(f)-vec2(s);float bx=length(max(d,0.))+min(max(d.x,d.y),0.)-.05;
+ float k=floor(h(id*3.1+l)*6.);vec3 col=k<1.?vec3(.95,.96,1.):k<2.?vec3(1.,.82,.15):k<3.?vec3(.95,.22,.25):k<4.?vec3(1.,.5,.12):k<5.?vec3(.2,.85,.45):vec3(.25,.5,1.);
+ float dep=1.-l*.34;c+=col*smoothstep(.015,0.,bx)*.32*dep*dep;c+=col*smoothstep(.015,0.,abs(bx))*.35*dep;c+=col*exp(-max(bx,0.)*14.)*.1*dep;}
+c=1.-exp(-c*1.2);gl_FragColor=vec4(c,1.);}`,
+holo:`void main(){vec2 u=gl_FragCoord.xy/R.y;float f=fb(u*1.1+vec2(t*.03,-t*.025));float g=fb(u*2.2+f*1.5-t*.03);float th=f*3.2+g*1.4+u.x*.35+t*.05;
+vec3 ir=.5+.5*cos(6.2832*(th+vec3(0.,.33,.67)));float band=.5+.5*cos(th*9.);vec3 c=mix(vec3(.02,.02,.045),ir*.75,.25+.55*smoothstep(.3,.8,g)*band);c+=ir*pow(band,8.)*.18;
+vec2 sp=u*60.;vec2 id=floor(sp);float r=h(id);if(r>.988){float tw=pow(.5+.5*sin(t*3.+r*90.),8.);c+=vec3(1.)*tw*smoothstep(.3,0.,length(fract(sp)-.5));}
+gl_FragColor=vec4(c*.5,1.);}`,
+ink:`void main(){vec2 u=gl_FragCoord.xy/R.y*1.4;vec2 q=vec2(fb(u+vec2(0.,t*.03)),fb(u+vec2(5.2,1.3)-t*.025));vec2 r=vec2(fb(u+3.5*q+vec2(1.7,9.2)+t*.05),fb(u+3.5*q+vec2(8.3,2.8)-t*.04));float v=fb(u+3.*r);
+vec3 col=mix(a,b,clamp(q.x*1.4-.2,0.,1.));float ink=smoothstep(.42,.62,v);vec3 c=vec3(.01,.012,.022);c+=col*ink*.55;c+=mix(col,vec3(1.),.4)*smoothstep(.02,0.,abs(v-.55))*.35;c+=col*pow(r.y,4.)*.25;
+gl_FragColor=vec4(c,1.);}`,
+chrome:`void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y;vec2 w=vec2(fb(u*.7+t*.03),fb(u*.7+5.-t*.025));vec2 qq=u+w*1.6;float s=sin(qq.x*2.6+qq.y*1.7+t*.2);float s2=sin(qq.y*3.1-qq.x*1.2-t*.15);float nn=.5+.5*(s*.65+s2*.35);
+vec3 sky=mix(vec3(.02,.025,.04),vec3(.6,.66,.78),smoothstep(.35,1.,nn));vec3 c=sky*sky*1.2;c+=mix(a,b,.5+.5*s2)*.3*pow(1.-abs(nn*2.-1.),3.);c+=vec3(1.)*pow(nn,30.)*.55;c*=.7;gl_FragColor=vec4(c,1.);}`,
+stars:`void main(){vec2 u=gl_FragCoord.xy/R.y;vec3 c=vec3(.004,.006,.016);float y0=.55+.22*(u.x-.4);float bd=exp(-pow(u.y-y0,2.)*14.);c+=mix(a,b,fb(u*2.5+t*.01))*bd*.22*(.4+fb(u*5.+vec2(t*.02,0.)));c+=vec3(.35,.25,.5)*bd*bd*.08*fb(u*9.);
+for(int L=0;L<3;L++){float l=float(L);vec2 p=u*(38.+l*34.)+vec2(t*(.25+l*.18),0.);vec2 id=floor(p);float r=h(id+l*7.);if(r>.9){vec2 f=fract(p)-.5-(vec2(h(id*1.3),h(id*2.1))-.5)*.6;float tw=.55+.45*sin(t*(1.5+r*5.)+r*60.);c+=mix(vec3(.75,.82,1.),vec3(1.,.85,.7),h(id*5.))*tw*smoothstep(.16/(1.+l*.6),0.,length(f))*(1.25-l*.35);}}
+for(int S=0;S<2;S++){float k=float(S);float st=fract(t*.09+k*.5);vec2 s0=vec2((1.25-st*1.9)*R.x/R.y,.98-st*.55+k*.1);vec2 dv=normalize(vec2(-1.,-.32));vec2 rel=u-s0;float al=dot(rel,dv);float pd=length(rel-dv*clamp(al,-.22,0.));c+=vec3(.9,.95,1.)*exp(-pd*260.)*smoothstep(-.22,0.,al)*smoothstep(0.,.1,st)*smoothstep(.75,.5,st);}
+gl_FragColor=vec4(c,1.);}`,
+glass:`void main(){vec2 u=gl_FragCoord.xy/R.y;vec2 g=u*3.2+vec2(t*.04,0.);vec2 id=floor(g);vec2 f=fract(g)-.5;float o=h(id);f.y+=sin(t*.7+o*6.28)*.06;f.x+=cos(t*.5+o*4.)*.03;vec2 qd=abs(f)-.33;float bx=length(max(qd,0.))+min(max(qd.x,qd.y),0.)-.08;
+float ins=smoothstep(.01,-.01,bx);vec2 rf=u+f*.18*ins;float m1=fb(rf*1.3+t*.04);vec3 bg=mix(a,b,m1)*smoothstep(.25,.85,fb(rf*2.1-t*.03))*.55+.012;
+vec3 c=mix(bg*.35,bg*1.15+.012,ins);c+=vec3(.8,.88,1.)*smoothstep(.02,0.,abs(bx))*.18;c+=vec3(1.)*ins*pow(max(0.,-f.x-f.y-.1),2.)*.18;gl_FragColor=vec4(c,1.);}`,
+isocubes:`void main(){vec2 p=(gl_FragCoord.xy*2.-R)/R.y*4.2;p.y+=t*.12;vec2 rr=vec2(1.7320508,1.);vec2 h1=rr*.5;vec2 a1=mod(p,rr)-h1;vec2 b1=mod(p-h1,rr)-h1;vec2 g=dot(a1,a1)<dot(b1,b1)?a1:b1;vec2 id=p-g;
+float an=atan(g.y,g.x);float face=an>.5236&&an<2.618?0.:(an>=2.618||an<-1.5708)?1.:2.;float sh=face<.5?1.:face<1.5?.62:.4;
+float w=pow(.5+.5*sin(length(id)*.42-t*1.4+h(floor(id*2.))*1.5),4.);vec3 base=mix(a,b,h(floor(id*3.)));vec3 c=base*sh*(.3+.7*w)+vec3(.015,.02,.04);
+vec2 ag=abs(g);float hx=max(dot(ag,vec2(.5,.8660254)),ag.y);float ed=smoothstep(.02,0.,abs(hx-.5))+smoothstep(.015,0.,abs(g.x))*step(g.y,0.)+smoothstep(.015,0.,abs(dot(g,vec2(.8660254,.5))))*step(0.,g.y-0.*g.x)*step(0.,g.x)+smoothstep(.015,0.,abs(dot(g,vec2(-.8660254,.5))))*step(g.x,0.)*step(0.,g.y);
+c=mix(c,c*.35,clamp(ed,0.,1.));c+=base*w*.12;gl_FragColor=vec4(c,1.);}`,
+smoke:`void main(){vec2 u=gl_FragCoord.xy/R.y;vec2 p=u*1.8;vec2 qq=vec2(fb(p+vec2(0.,-t*.07)),fb(p+vec2(5.2,-t*.05)));float v=fb(p*1.4+qq*2.2+vec2(t*.03,-t*.09));v=pow(clamp(v*1.25,0.,1.),2.2)*1.7;
+vec3 c=vec3(.012,.013,.022)+mix(a,b,qq.y)*v*.42+vec3(.95)*pow(v,4.)*.12;c*=.55+.6*u.y/(R.y/R.y);gl_FragColor=vec4(c,1.);}`,
+ribbons:`void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y;vec3 c=vec3(.006,.008,.02);for(int i=0;i<6;i++){float k=float(i);float y=sin(u.x*(1.1+k*.18)+t*(.35+k*.07)+k*1.7)*.32+sin(u.x*2.7-t*.5+k)*.08+(k-2.5)*.1;float d=abs(u.y-y);vec3 col=mix(a,b,k/5.);c+=col*(.0024/(d*d+.0008))*.012+col*exp(-d*30.)*.12;}
+c=1.-exp(-c*1.3);gl_FragColor=vec4(c,1.);}`
+};
+const NM={cuberain:'Cube Rain',holo:'Holo Foil',ink:'Ink',chrome:'Liquid Chrome',stars:T('Sternenhimmel','Starry Night'),glass:T('Glas','Glass'),isocubes:'Iso Cubes',smoke:T('Rauch','Smoke'),ribbons:'Neon Ribbons'};
+Object.assign(FSH,SH);Object.keys(NM).forEach(k=>{BN[k]=NM[k];BGV[k]='assets/bg/'+k+'.jpg'});
+const ST={
+st_iso:['Iso',"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cg fill='none' stroke='rgba(255,255,255,.07)'%3E%3Cpath d='M28 0v32.3L0 48.5M28 32.3l28 16.2M0 48.5v-32L28 0l28 16.4v32.1M0 48.5l28 16.2 28-16.2M28 64.7V97'/%3E%3C/g%3E%3C/svg%3E\") 0 0/56px 97px,linear-gradient(160deg,#121a33,#090c17)"],
+st_hexs:['Hex',"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72.7'%3E%3Cpath d='M21 0l21 12.1v24.2L21 48.5 0 36.4V12.1zM21 48.5v24.2' fill='none' stroke='rgba(120,170,255,.09)'/%3E%3C/svg%3E\") 0 0/42px 72.7px,radial-gradient(ellipse at 50% 30%,#10224a,#060913 70%)"],
+st_aur:['Aurora',"radial-gradient(ellipse 80% 50% at 20% 15%,rgba(47,214,181,.38),transparent 60%),radial-gradient(ellipse 70% 45% at 85% 30%,rgba(106,61,240,.42),transparent 60%),radial-gradient(ellipse 90% 60% at 50% 100%,rgba(255,77,154,.22),transparent 60%),#05060d"],
+st_holo:['Holo',"conic-gradient(from 210deg at 70% 20%,rgba(255,154,213,.28),rgba(154,213,255,.28),rgba(180,255,176,.22),rgba(255,226,154,.22),rgba(255,154,213,.28)),radial-gradient(ellipse at 30% 80%,#1b1430,#07070d 70%)"],
+st_dusk:['Dusk',"radial-gradient(ellipse 90% 55% at 50% 105%,rgba(255,138,61,.45),transparent 60%),radial-gradient(ellipse 80% 60% at 50% 40%,rgba(166,107,255,.28),transparent 70%),linear-gradient(#0a0616,#150a24)"],
+st_ice:['Ice',"radial-gradient(ellipse 70% 50% at 80% 10%,rgba(124,196,255,.35),transparent 60%),radial-gradient(ellipse 60% 50% at 10% 70%,rgba(47,212,255,.18),transparent 60%),linear-gradient(170deg,#0b1a2c,#060b14)"],
+st_blue:['Blueprint',"linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/20px 20px,#0d2350"],
+st_velvet:['Velvet',"radial-gradient(ellipse at 50% 20%,#4a0f22,#1a050c 55%,#080204)"],
+st_mint:['Mint',"radial-gradient(ellipse 80% 60% at 30% 20%,rgba(54,201,138,.32),transparent 60%),radial-gradient(ellipse 70% 50% at 90% 90%,rgba(77,163,255,.22),transparent 60%),#06100d"]};
+Object.assign(STB,ST);Object.keys(ST).forEach(k=>BN[k]=ST[k][0]);
+try{Object.assign(BHS,{st_iso:225,st_hexs:220,st_aur:260,st_holo:300,st_dusk:280,st_ice:205,st_blue:220,st_velvet:345,st_mint:155})}catch(e){}
+function addBtns(){const g=q('#bgg');if(g&&!g.querySelector('[data-v="cuberain"]')){const off=g.querySelector('[data-v="off"]');Object.keys(NM).reverse().forEach(k=>{const b=document.createElement('button');b.className='bgt nw';b.dataset.k='bg';b.dataset.v=k;b.setAttribute('aria-label',k);b.innerHTML=`<img alt="" loading="lazy" src="${BGV[k]}"><span class="bgn">${NM[k]}</span>`;g.insertBefore(b,g.firstChild)})}
+ const s=q('#bgst');if(s&&!s.querySelector('[data-v="st_iso"]')){Object.keys(ST).reverse().forEach(k=>{const b=document.createElement('button');b.className='bgt nw';b.dataset.k='bg';b.dataset.v=k;b.setAttribute('aria-label',k);b.innerHTML=`<i style="display:block;position:absolute;inset:0;background:${ST[k][1].replace(/"/g,"'")}"></i><span class="bgn">${ST[k][0]}</span>`;s.insertBefore(b,s.firstChild)})}}
+addBtns();setTimeout(addBtns,500);
+try{apply()}catch(e){}
 })();
 
 </script>
