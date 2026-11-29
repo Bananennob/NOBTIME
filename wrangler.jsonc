@@ -2,7 +2,7 @@
   "name": "nobtime",
   "main": "server/worker.js",
   "compatibility_date": "2025-01-01",
-  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*", "/.well-known/*"] },
   "vars": { "ADMINS": "" },
   "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }]

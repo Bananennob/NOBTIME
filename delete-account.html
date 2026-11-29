@@ -1,0 +1,18 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOBTIME · Konto löschen / Delete account</title>
+<style>body{margin:0;background:#0b0e12;color:#e9edf5;font:15px/1.6 system-ui,-apple-system,sans-serif}main{max-width:520px;margin:0 auto;padding:28px 18px 60px}h1{font-size:24px}.mu{color:#9aa3b5;font-size:14px}input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px 14px;border-radius:12px;border:1px solid #2a3342;background:#141a23;color:inherit;font:inherit}button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:999px;background:#ff5a5a;color:#fff;font:700 15px system-ui}#m{margin-top:14px;min-height:22px}.ok{color:#47e891}.bad{color:#ff7a7a}</style></head><body><main>
+<h1>NOBTIME-Konto löschen</h1>
+<p class="mu">Gib Benutzername und Passwort ein. Dein Konto, Profil, synchronisierte Zeiten, Freunde, Nachrichten und Ranglisten-Einträge werden sofort und endgültig vom Server gelöscht. Zeiten, die nur auf deinem Gerät liegen, bleiben dort.</p>
+<p class="mu">Enter your username and password. Your account, profile, synced times, friends, messages and leaderboard entries are deleted from the server immediately and permanently. Times stored only on your device stay there.</p>
+<input id="u" placeholder="Benutzername / Username" autocomplete="username"><input id="p" type="password" placeholder="Passwort / Password" autocomplete="current-password">
+<button id="go">Konto endgültig löschen / Delete account</button><div id="m"></div>
+<p class="mu">Passwort vergessen? In der App unter Community &gt; Anmelden &gt; Passwort zurücksetzen. / Forgot your password? Reset it in the app.</p>
+<script>
+const m=document.getElementById('m'),b=document.getElementById('go');let sure=false;
+b.onclick=async()=>{const u=document.getElementById('u').value.trim(),p=document.getElementById('p').value;if(!u||!p){m.className='bad';m.textContent='Bitte beides ausfüllen. / Please fill in both.';return}
+ if(!sure){sure=true;b.textContent='Wirklich löschen? / Really delete?';return}
+ b.disabled=true;m.className='';m.textContent='…';
+ try{let r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u,p})});let j=await r.json();if(!r.ok||!j.token)throw new Error('login');
+  r=await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+j.token},body:JSON.stringify({p})});if(!r.ok)throw new Error('del');
+  m.className='ok';m.textContent='Dein Konto wurde gelöscht. / Your account has been deleted.';b.hidden=true}
+ catch(e){m.className='bad';m.textContent=e.message=='login'?'Benutzername oder Passwort falsch. / Wrong username or password.':'Löschen fehlgeschlagen, bitte später nochmal. / Deletion failed, please try again later.';b.disabled=false;sure=false;b.textContent='Konto endgültig löschen / Delete account'}};
+</script></main></body></html>
