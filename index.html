@@ -3989,4 +3989,41 @@ function banner(){let b=q('#rkb');if(!RK.solving){if(b)b.remove();return}if(!b){
 })();
 
 </script>
+<script>
+/* ===== v137: Import aus anderen Timern (CSV/TXT) ===== */
+(function(){
+const q=s=>document.querySelector(s);
+const PZM=[[/^(2|222|2x2)/i,'222'],[/^(3|333|3x3)(?!.*(oh|bld|bf|fm))/i,'333'],[/^(4|444|4x4)/i,'444'],[/^(5|555|5x5)/i,'555'],[/^(6|666|6x6)/i,'666'],[/^(7|777|7x7)/i,'777'],[/pyra/i,'pyr'],[/skewb|skb/i,'skb'],[/mega|minx/i,'mega'],[/clock|clk/i,'clk'],[/sq|square/i,'sq1']];
+const pzOf=s=>{s=String(s||'').trim();for(const[r,z]of PZM)if(r.test(s))return z;return null};
+function splitLine(l,d){const out=[];let cur='',qt=false;for(let i=0;i<l.length;i++){const c=l[i];if(c=='"'){if(qt&&l[i+1]=='"'){cur+='"';i++}else qt=!qt}else if(c==d&&!qt){out.push(cur);cur=''}else cur+=c}out.push(cur);return out.map(x=>x.trim())}
+function parseT(v){v=String(v||'').trim();if(!v)return null;let p=0;const lo=v.toLowerCase();if(/^dnf/.test(lo)){const m=v.match(/\(([^)]+)\)/);const t=m?parseT(m[1]):null;return{t:t?t.t:0,p:2}}if(/^dns/.test(lo))return null;
+ if(/\+$/.test(v)){p=1;v=v.slice(0,-1)}v=v.replace(',','.');const m=v.match(/^(?:(\d+):)?(?:(\d+):)?(\d+(?:\.\d+)?)$/);if(!m)return null;let s=parseFloat(m[3]);if(m[2]!=null)s+=60*parseInt(m[2])+3600*parseInt(m[1]);else if(m[1]!=null)s+=60*parseInt(m[1]);if(!(s>0&&s<36000))return null;
+ let t=Math.round(s*1000);if(p==1)t-=2000;if(t<=0)return null;return{t,p}}
+function parseD(v){v=String(v||'').trim();if(!v)return undefined;if(/^\d{12,14}$/.test(v))return +v;if(/^\d{9,11}$/.test(v))return +v*1000;const d=Date.parse(v.replace(' ','T'));return isNaN(d)?undefined:d}
+function impCsv(txt,name){const lines=String(txt||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return T('Datei ist leer','File is empty');
+ const d=[';','\t',','].map(c=>[c,(lines[0].match(new RegExp(c=='\t'?'\t':'\\'+c,'g'))||[]).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ let H=splitLine(lines[0],d).map(h=>h.toLowerCase()),hasH=H.some(h=>/time|zeit|scramble|date|datum|penalty|puzzle|no\.?$/.test(h)),rows=lines.slice(hasH?1:0).map(l=>splitLine(l,d));
+ if(!hasH)H=[];const col=re=>H.findIndex(h=>re.test(h));
+ let ci={t:col(/^time\(millis\)|^time|^zeit|^value|^result/),ms:col(/millis|\(ms\)|_ms/),s:col(/scramble/),d:col(/^date|^datum|timestamp|^time ?stamp/),p:col(/penalt|strafe/),z:col(/puzzle|event|^type/),c:col(/comment|kommentar|note/)};
+ if(ci.t<0){const sample=rows.slice(0,20);let best=-1,bn=0;for(let k=0;k<(sample[0]||[]).length;k++){const n=sample.filter(r=>parseT(r[k])).length;if(n>bn){bn=n;best=k}}ci.t=best}
+ if(ci.t<0)return T('Keine Zeiten in der Datei gefunden','No times found in the file');
+ const isMs=ci.ms>=0&&ci.ms==ci.t||/millis|\(ms\)/.test(H[ci.t]||'');const by={};let n=0,skip=0;
+ rows.forEach(r=>{let o;const raw=r[ci.t];if(isMs){const v=+raw;if(!(v>0)){skip++;return}o={t:Math.round(v),p:0}}else{o=parseT(raw);if(!o){skip++;return}}
+  if(ci.p>=0){const pv=String(r[ci.p]||'').trim().toLowerCase();if(pv=='2'||pv=='dnf')o.p=2;else if(pv=='1'||pv=='+2'||pv=='2000')o.p=Math.max(o.p,1)}
+  const s={t:o.t,p:o.p};const dd=ci.d>=0?parseD(r[ci.d]):undefined;if(dd)s.d=dd;if(ci.s>=0&&r[ci.s])s.s=r[ci.s].slice(0,1200);if(ci.c>=0&&r[ci.c])s.nt=r[ci.c].slice(0,200);
+  const z=(ci.z>=0&&pzOf(r[ci.z]))||D.ses[D.cur].pz;(by[z]=by[z]||[]).push(s);n++});
+ if(!n)return T('Keine Zeiten in der Datei gefunden','No times found in the file');
+ const nm=(name||'Import').replace(/\.[a-z0-9]+$/i,'').slice(0,24);
+ Object.keys(by).forEach(z=>{const sv=by[z];if(sv.length&&sv.every(x=>x.d))sv.sort((a,b)=>a.d-b.d);D.ses.push({n:'Import '+nm+(Object.keys(by).length>1?' '+(PZ[z]||[z])[0]:''),pz:z,sv})});
+ try{saveNow()}catch(e){save()}try{window.ntCleanSes&&ntCleanSes()}catch(e){}try{render()}catch(e){}
+ return T(`${n} Zeiten importiert`,`${n} solves imported`)+(Object.keys(by).length>1?T(` in ${Object.keys(by).length} Sessions`,` into ${Object.keys(by).length} sessions`):'')+(skip?T(` · ${skip} Zeilen übersprungen`,` · ${skip} lines skipped`):'')}
+window.impCsv=impCsv;
+{const o=impCs;impCs=function(txt){const t=String(txt||'').trim();if(t.startsWith('{')||t.startsWith('['))return o.apply(this,arguments);return impCsv(txt,window.__impName)}}
+{const f=q('#impf');if(f){f.accept='.txt,.json,.csv,.tsv,text/plain,text/csv,application/json';f.addEventListener('change',e=>{const x=e.target.files&&e.target.files[0];window.__impName=x?x.name:''},true)}
+ const b=q('#impb');if(b)b.textContent=T('Datei importieren','Import file');
+ const c=b&&b.closest('.card');if(c&&!c.querySelector('.impx')){const d=document.createElement('div');d.className='k sub impx';d.textContent=T('csTimer (.txt/.json), Twisty Timer, CubeTime und andere Timer als CSV. Jede Datei kommt in eine eigene Session.','csTimer (.txt/.json), Twisty Timer, CubeTime and other timers as CSV. Each file goes into its own session.');b.closest('.chips').after(d)}
+ setTimeout(()=>{const r=c&&c.querySelector('.prow span');if(r)r.textContent=T('Zeiten importieren','Import times')},50)}
+})();
+
+</script>
 </body></html>
