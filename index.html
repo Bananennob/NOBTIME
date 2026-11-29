@@ -1040,6 +1040,28 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 .scp{margin:12px auto 0;max-width:340px}.scp svg{width:100%;height:auto;display:block}
 .scl{margin-top:14px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .scs.sm{font-size:15px;font-weight:600;opacity:.85}
+/* v127 */
+#v-set>.card.ntold{display:none!important}
+#tccard.tcrowc{padding:0;display:block}
+
+.nxc.tcwide .tcrow{grid-template-columns:repeat(4,1fr)}
+@media (min-width:560px){.nxc.tcwide .tcrow{grid-template-columns:repeat(6,1fr)}}
+/* langer Scramble: kein Scrollen mehr, Karte wächst mit */
+#scr{max-height:none!important;overflow:visible!important}
+#st{overflow-wrap:anywhere}
+/* Vorschau-Frage */
+.pvq{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pvq button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}
+.pvq button:first-child{border-color:var(--ac)}
+.pvq b{font-size:13px;text-align:center}.pvq small{font-size:11px;color:var(--ac)}
+.pvart{width:86px;height:auto}.pvart .a1{fill:rgba(255,255,255,.12)}.pvart .a2{fill:rgba(255,255,255,.55)}.pvart .a3 rect{fill:#ffd23f}
+/* Trainer */
+#lg .lc .lck{pointer-events:none}
+.lci{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:italic 700 13px/24px Georgia,serif;padding:0;cursor:pointer;z-index:2}
+#lfab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:6;padding:14px 22px;border:0;border-radius:999px;background:var(--ac);color:#fff;font:800 15px var(--ff,system-ui);box-shadow:0 10px 28px rgba(0,0,0,.45);cursor:pointer;animation:lfab .25s ease}
+#lfab[hidden]{display:none}
+@keyframes lfab{from{transform:translateY(12px);opacity:0}}
+#v-learn{padding-bottom:150px}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3740,6 +3762,67 @@ try{lDeco()}catch(e){}
   <div class="chips" style="margin-top:12px"><button class="chip on" data-nbx>${T('Schließen','Close')}</button></div>`;sheetOpen(h)}
  document.addEventListener('click',e=>{if(!e.target.closest('[data-scpc]'))return;const pc=PR&&PR.cur,x=q('#scpc');if(pc&&x)x.textContent=pc.n+' · '+pc.a;e.target.closest('[data-scpc]').remove()});
  window.scSheet=scSheet}
+})();
+
+</script>
+<script>
+/* ===== v127: Timer-Stil als Popup, Scramble-Vorschau als Widget, langer Scramble, einfacher Trainer ===== */
+(function(){
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+const TCS=[['#ffffff',T('Weiß','White')],['#4d8dff',T('Blau','Blue')],['#35d0ff','Cyan'],['#47e891',T('Grün','Green')],['#ffd23f',T('Gelb','Yellow')],['#ff8a1f','Orange'],['#ff4d4d',T('Rot','Red')],['#ff5fb8','Pink'],['#a66bff',T('Lila','Purple')],['#111111',T('Schwarz','Black')]];
+const FNT=[['sg','Space Grotesk'],['or','Orbitron'],['jb','JetBrains Mono'],['bn','Bebas Neue'],['so','Sora']];
+const SZ=[['.8','S'],['1','M'],['1.25','L'],['1.5','XL']];
+/* ---------- 1. Timer-Stil: eine Zeile in den Einstellungen, Popup mit Farbe, Schrift und Größe ---------- */
+function tcName(){if(cfg.tg=='solid'&&cfg.tc){const f=TCS.find(x=>x[0]==cfg.tc.toLowerCase());return f?f[1]:T('Eigene','Custom')}return cfg.tg=='aa'?T('Akzent-Verlauf','Accent gradient'):'Standard'}
+function tcRow(){const c=q('#tccard');if(!c)return;const sw=cfg.tg=='solid'&&cfg.tc?cfg.tc:cfg.tg=='aa'?'linear-gradient(var(--ac),var(--ac2))':'linear-gradient(#fff 25%,var(--ac))';
+ c.className='card tcrowc';c.innerHTML=`<button class="prow" data-tcopen><em class="ic" style="background:${sw}"></em><span>${T('Timer-Stil','Timer style')}</span><b>${esc(tcName())}</b><i>&rsaquo;</i></button>`}
+function tcBody(){const on=cfg.tg=='solid'&&cfg.tc?cfg.tc.toLowerCase():'';const cust=on&&!TCS.some(x=>x[0]==on);
+ return`<div class="k">${T('Farbe','Color')}</div><div class="tcrow">
+ <button class="tcs tcd${!on&&cfg.tg!='aa'?' on':''}" data-tcs="" ><i></i><span>Standard</span></button>
+ <button class="tcs${cfg.tg=='aa'&&!on?' on':''}" data-tcg="aa"><i style="background:linear-gradient(var(--ac),var(--ac2))"></i><span>${T('Akzent','Accent')}</span></button>
+ ${TCS.map(([h,n])=>`<button class="tcs${on==h?' on':''}" data-tcs="${h}"><i style="background:${h}"></i><span>${n}</span></button>`).join('')}
+ <label class="tcs tcc${cust?' on':''}"><i style="background:${cust?on:'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i><span>${T('Eigene','Custom')}</span><input type="color" id="ctc2" value="${cfg.tc||'#ffffff'}"></label></div>
+ <div class="k" style="margin-top:14px">${T('Schrift','Font')}</div><div class="chips">${FNT.map(([k,n])=>`<button class="chip${(cfg.tf||'sg')==k?' on':''}" data-tcf="${k}" style="font-family:'${n}'">${n}</button>`).join('')}</div>
+ <div class="k" style="margin-top:14px">${T('Größe','Size')}</div><div class="chips">${SZ.map(([v,n])=>`<button class="chip${String(cfg.ts||'1')==v?' on':''}" data-tcz="${v}">${n}</button>`).join('')}</div>
+ <div class="tcpv"><b>12.364</b></div>`}
+function tcOpen(){if(!window.sheetOpen)return;sheetOpen(`<div class="lksh-h"><div><b>${T('Timer-Stil','Timer style')}</b></div><button class="chip on" data-nbx>${T('Fertig','Done')}</button></div><div id="tcsh">${tcBody()}</div>`,'lkwide tcwide')}
+function tcRef(){const b=q('#tcsh');if(b)b.innerHTML=tcBody();tcRow()}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-tcopen]')){tcOpen();return}
+ const s=t.closest('[data-tcs]');if(s){setTimeout(tcRef,0);return}
+ const g=t.closest('[data-tcg]');if(g){cfg.tg=g.dataset.tcg;cfg.tc='';apply();tcRef();return}
+ const f=t.closest('[data-tcf]');if(f){cfg.tf=f.dataset.tcf;apply();tcRef();return}
+ const z=t.closest('[data-tcz]');if(z){cfg.ts=z.dataset.tcz;apply();tcRef();return}});
+document.addEventListener('input',e=>{if(e.target.id=='ctc2')setTimeout(tcRow,0)});
+{const o=apply;apply=function(){const r=o.apply(this,arguments);try{tcRow()}catch(e){}return r}}
+/* alte, versteckte Zeit-Stil-Karte ausblenden */
+qa('#v-set>.card').forEach(c=>{if(c.querySelector('#ctc'))c.classList.add('ntold')});
+tcRow();
+
+/* ---------- 2. Scramble-Vorschau als Widget, bleibt beim Layoutwechsel ---------- */
+if(!cfg.pvq&&!localStorage.getItem('nt.onb')){cfg.pvp='wid';try{apply()}catch(e){}}
+{const o=wlApply;wlApply=function(){const keep=cfg.pvp;const r=o.apply(this,arguments);if(keep&&cfg.pvp!==keep){cfg.pvp=keep;apply();try{if(keep=='wid'){if(cfg.pos&&cfg.pos.wp==null)cfg.pos.wp=firstFree('wp');if(!cfg.ord.includes('wp'))cfg.ord.push('wp')}ordApply();gridApply()}catch(e){}S('nt.c',cfg);try{render()}catch(e){}}return r}}
+function pvArt(w){return`<svg viewBox="0 0 80 110" class="pvart"><rect x="6" y="6" width="68" height="${w?20:20}" rx="5" class="a1"/>${w?'':'<g class="a3"><rect x="56" y="10" width="4" height="4"/><rect x="60" y="14" width="4" height="4"/><rect x="52" y="14" width="4" height="4"/><rect x="56" y="14" width="4" height="4"/><rect x="64" y="14" width="4" height="4"/><rect x="56" y="18" width="4" height="4"/></g>'}<rect x="18" y="38" width="44" height="14" rx="3" class="a2"/><rect x="6" y="64" width="${w?32:68}" height="38" rx="5" class="a1"/>${w?'<rect x="42" y="64" width="32" height="38" rx="5" class="a1"/><g class="a3"><rect x="54" y="74" width="5" height="5"/><rect x="59" y="79" width="5" height="5"/><rect x="49" y="79" width="5" height="5"/><rect x="54" y="79" width="5" height="5"/><rect x="64" y="79" width="5" height="5"/><rect x="54" y="84" width="5" height="5"/></g>':''}</svg>`}
+function pvAsk(){if(!window.sheetOpen)return;sheetOpen(`<div class="obd"><i></i><i></i><i></i><i class="on"></i></div><div class="nxh"><b>${T('Scramble-Vorschau','Scramble preview')}</b><span>${T('Wo soll der kleine Würfel mit dem Scramble sein?','Where should the small cube with the scramble go?')}</span></div>
+ <div class="pvq"><button data-pvq="wid">${pvArt(1)}<b>${T('Als Widget unten','As a widget below')}</b><small>${T('Beliebt','Popular')}</small></button><button data-pvq="bar">${pvArt(0)}<b>${T('Oben in der Scramble-Leiste','In the scramble bar on top')}</b></button></div>
+ <div class="k sub" style="text-align:center;margin-top:8px">${T('Kannst du jederzeit in den Einstellungen ändern.','You can change this anytime in Settings.')}</div>`,'ob')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pvq]');if(!b)return;cfg.pvp=b.dataset.pvq;cfg.pvq=1;apply();try{if(cfg.pos&&cfg.pvp=='wid'&&cfg.pos.wp==null)cfg.pos.wp=firstFree('wp');ordApply();gridApply()}catch(er){}S('nt.c',cfg);try{render()}catch(er){}sheetClose()});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-nx="ob-th"]')||cfg.pvq)return;setTimeout(()=>{if(!q('#nx'))pvAsk();else setTimeout(()=>{if(!q('#nx'))pvAsk()},600)},450)},true);
+
+/* ---------- 3. Trainer: Fall antippen = auswählen, Info-Knopf für Details, Start unten rechts ---------- */
+try{lsm=true}catch(e){}
+{const s=q('#lsm');if(s)s.hidden=true;const p=q('#lpr');if(p)p.hidden=true}
+function fab(){let f=q('#lfab');if(!f){f=document.createElement('button');f.id='lfab';document.body.appendChild(f);f.addEventListener('click',()=>{try{prStart()}catch(e){}})}
+ const n=cfg.lsel.filter(k=>k.startsWith(lt+':')).length,show=n>0&&q('#v-learn.on')&&lt!='plan'&&lt!='metro'&&lt!='cross';f.hidden=!show;f.textContent=T(`Üben starten (${n})`,`Start practicing (${n})`);
+ const a=q('#lsa');if(a){const all=LD[lt]&&LD[lt].length&&LD[lt].every((_,i)=>cfg.lsel.includes(lt+':'+i));a.textContent=all?T('Keine wählen','Select none'):T('Alle wählen','Select all')}
+ const h=q('#lhint');if(h&&LD[lt])h.textContent=n?T(`${n} ausgewählt · tippe auf einen Fall zum An- und Abwählen`,`${n} selected · tap a case to select or unselect`):T('Tippe auf die Fälle, die du üben willst. Das i zeigt Setup und Algorithmus.','Tap the cases you want to practice. The i shows setup and algorithm.')}
+function deco(){qa('#lg .lc[data-ci]').forEach(c=>{if(!c.querySelector('.lci')){const b=document.createElement('button');b.className='lci';b.dataset.lci=c.dataset.ci;b.textContent='i';b.setAttribute('aria-label',T('Details','Details'));c.appendChild(b)}});fab()}
+{const g=q('#lg');if(g)new MutationObserver(()=>{if(g.querySelector('.lc[data-ci]:not(:has(.lci))'))deco();else fab()}).observe(g,{childList:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lci]');if(!b)return;e.stopPropagation();e.preventDefault();lqm=false;lopen(+b.dataset.lci,false)},true);
+document.addEventListener('click',e=>{if(e.target.closest('#lg .lc[data-ci]'))setTimeout(fab,0)});
+{const o=lrender;lrender=function(){const r=o.apply(this,arguments);try{lsm=true;deco()}catch(e){}return r}}
+new MutationObserver(fab).observe(q('#v-learn'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('click',e=>{if(e.target.closest('[data-lt],#lsa,[data-zg],[data-zsh]'))setTimeout(fab,0)});
+try{deco()}catch(e){}
 })();
 
 </script>
