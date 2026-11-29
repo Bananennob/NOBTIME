@@ -977,6 +977,16 @@ body.edit #ewg{display:flex;flex-direction:column;gap:8px;position:fixed;left:12
 body:not(.lk-lg) #v-learn .lc,body:not(.lk-lg) #v-set .card,body:not(.lk-lg) #p2,body:not(.lk-lg) #pd,body:not(.lk-lg) #px,body:not(.lk-lg) .chip{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.run *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #v-learn .lc{content-visibility:auto;contain-intrinsic-size:auto 135px}
+/* Timer-Farbe */
+.tcrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.tcs{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px;border:1.5px solid transparent;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:11px;cursor:pointer}
+.tcs i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.tcs.tcd i{background:linear-gradient(#fff 25%,var(--ac))}
+.tcs.on{border-color:var(--ac);background:rgba(255,255,255,.1)}
+.tcs input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.tcpv{margin-top:12px;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);text-align:center}
+.tcpv b{font-weight:700;font-size:40px;font-family:var(--ft),system-ui,sans-serif;letter-spacing:-.02em;background:linear-gradient(var(--tg1,#fff) 25%,var(--tg2,var(--ac)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html body.tcx .tcpv b,html body.tcx #time#time,html body.tcx #sxtm#sxtm{background:none!important;-webkit-text-fill-color:var(--tcx)!important;color:var(--tcx)!important;text-shadow:none!important}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3592,6 +3602,19 @@ try{render()}catch(e){}
 /* ---------- 4. Performance: Statistik-Ansicht erst beim Öffnen rechnen ---------- */
 {const vs=q('#v-stats');if(vs){const run=()=>{if(!window.__lzD||!vs.classList.contains('on'))return;window.__lzD=0;try{stx()}catch(e){}try{window.stRender&&stRender()}catch(e){}try{window.coachRender&&coachRender()}catch(e){}};
  new MutationObserver(()=>requestAnimationFrame(run)).observe(vs,{attributes:true,attributeFilter:['class']});}}
+
+/* ---------- 5. Timer-Farbe: sichtbar, mit Farbfeldern, gilt in jedem Theme ---------- */
+{const TCS=[['#ffffff',T('Weiß','White')],['#4d8dff',T('Blau','Blue')],['#35d0ff','Cyan'],['#47e891',T('Grün','Green')],['#ffd23f',T('Gelb','Yellow')],['#ff8a1f','Orange'],['#ff4d4d',T('Rot','Red')],['#ff5fb8','Pink'],['#a66bff',T('Lila','Purple')],['#111111',T('Schwarz','Black')]];
+ function tcApply(){const on=cfg.tg=='solid'&&!!cfg.tc;document.body.classList.toggle('tcx',on);document.documentElement.style.setProperty('--tcx',cfg.tc||'#ffffff');const c=q('#tccard');if(c)tcRender()}
+ function tcRender(){const c=q('#tccard');if(!c)return;const on=cfg.tg=='solid'&&cfg.tc?cfg.tc.toLowerCase():'';
+  c.innerHTML=`<div class="k">${T('Timer-Farbe','Timer color')}</div><div class="k sub">${T('Farbe der Zeit auf dem Timer, z. B. 12.364','Color of the time on the timer, e.g. 12.364')}</div>
+  <div class="tcrow"><button class="tcs tcd${on?'':' on'}" data-tcs="" aria-label="${T('Standard','Default')}"><i></i><span>${T('Standard','Default')}</span></button>${TCS.map(([h,n])=>`<button class="tcs${on==h?' on':''}" data-tcs="${h}" aria-label="${n}"><i style="background:${h}"></i><span>${n}</span></button>`).join('')}
+  <label class="tcs tcc${on&&!TCS.some(x=>x[0]==on)?' on':''}"><i style="background:${on&&!TCS.some(x=>x[0]==on)?on:'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"></i><span>${T('Eigene','Custom')}</span><input type="color" id="ctc2" value="${cfg.tc||'#ffffff'}"></label></div>
+  <div class="tcpv"><b>12.364</b></div>`}
+ const set=q('#v-set');if(set&&!q('#tccard')){const c=document.createElement('div');c.className='card';c.id='tccard';c.dataset.g='a';c.dataset.hn='Timer-Farbe';const lk=q('#lkcard');lk&&lk.parentNode==set?lk.after(c):set.insertBefore(c,set.querySelector(':scope>.card'));c.hidden=!(q('#stabs .chip.on')&&q('#stabs .chip.on').dataset.t=='a');tcRender()}
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-tcs]');if(!b)return;const h=b.dataset.tcs;if(h){cfg.tc=h;cfg.tg='solid'}else{cfg.tc='';cfg.tg='wa'}apply();try{render()}catch(er){}});
+ document.addEventListener('input',e=>{if(e.target.id!='ctc2')return;cfg.tc=e.target.value;cfg.tg='solid';apply()});
+ {const o=apply;apply=function(){const r=o.apply(this,arguments);try{tcApply()}catch(er){}return r}}tcApply()}
 })();
 
 </script>
