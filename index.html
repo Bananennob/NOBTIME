@@ -1001,9 +1001,6 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 #nste .nstb{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}#nste .nstb i{display:block;height:100%;background:var(--ac);border-radius:8px}
 #nste .cmbig{margin-top:6px}
 #cmq{display:none!important}
-#ltabs .chip{flex-direction:column;gap:3px;padding:7px 9px 6px;min-width:56px;font-size:10.5px;line-height:1.1}
-#ltabs .chip span{display:block!important}
-#ltabs .chip svg{width:22px;height:22px}
 /* v125 breites Layout */
 @media (min-width:900px) and (min-height:520px){
  body.wide #v-timer.on{display:grid!important;grid-template-columns:minmax(240px,330px) minmax(0,1fr) minmax(240px,330px)!important;grid-template-rows:auto auto auto minmax(0,1fr)!important;grid-template-areas:none!important;column-gap:36px!important;row-gap:16px!important;max-width:1480px;margin:0 auto;align-items:center}
@@ -1061,7 +1058,7 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 #lfab[hidden]{display:none}
 @keyframes lfab{from{transform:translateY(12px);opacity:0}}
 #v-learn{padding-bottom:150px}
-#tccard{padding:14px}
+
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -2902,7 +2899,7 @@ const FRG={rainbow:['#ff5f6d','#ffc371','#47e891','#4db8ff','#b36bff','#ff5f6d']
 function frDraw(fr,d,k){if(!fr)return'';const m=/^g:(\w+)/.exec(fr);if(!m)return`<path d="${d}" fill="none" stroke="${fr}" stroke-width="5"/>`;const cs=FRG[m[1]]||FRG.rainbow;return`<defs><linearGradient id="${k}f" x1="0" y1="0" x2="1" y2="1">${cs.map((c,i)=>`<stop offset="${(i/(cs.length-1)).toFixed(2)}" stop-color="${c}"/>`).join('')}<animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="${m[1]=='fire'?'2s':'5s'}" repeatCount="indefinite"/></linearGradient></defs>${m[1]=='neon'?`<path d="${d}" fill="none" stroke="url(#${k}f)" stroke-width="13" opacity=".28"/>`:''}<path d="${d}" fill="none" stroke="url(#${k}f)" stroke-width="7"/>`}
 /* PB announce */
 function pbBest(pz,ex){let b=null,n=0;D.ses.forEach(q=>{if(q.pz!=pz)return;(q.sv||[]).forEach(s=>{if(s===ex)return;const v=E(s);n++;if(isFinite(v)&&(b==null||v<b))b=v})});return{b,n}}
-function pbHook(){if(!LOG()||PF.pbo)return;const s=solves.at(-1);if(!s)return;const v=E(s);if(!isFinite(v))return;const pz=D.ses[D.cur].pz,r=pbBest(pz,s);if(r.n>=5&&(r.b==null||v<r.b))api('POST','/api/pb',{t:v,z:pz,ty:'single'}).catch(()=>{})}
+function pbHook(){if(!LOG()||PF.pbo)return;const s=solves.at(-1);if(!s)return;const v=E(s);if(!isFinite(v))return;const pz=D.ses[D.cur].pz,r=pbBest(pz,s);if(r.n>=5&&(r.b==null||v<r.b))window.__pbPend={t:v,z:pz,ty:'single'}}
 {const _c=celebrate;celebrate=function(){const r=_c.apply(this,arguments);try{pbHook()}catch(e){}return r}}
 /* chat rows with stickers, PB cards, reactions */
 function chRow(m){const o=uObj(m.uid),me=ME&&m.uid==ME.id,a=m.att;let body='';if(m.txt)body+=`<div class="cht">${esc(m.txt)}</div>`;
@@ -3030,7 +3027,7 @@ const user=()=>{try{return ME&&ME.u?'@'+ME.u:''}catch(e){return''}};
 
 /* ---------- PB-Moment ---------- */
 {const o=celebrate;celebrate=function(){const last=solves.at(-1),e=last?E(last):Infinity,pm=pbPrev(),isPB=isFinite(e)&&isFinite(pm)&&e<pm;const r=o.apply(this,arguments);if(isPB)setTimeout(()=>pbToast(last),1300);return r}}
-function pbToast(s){let t=q('#pbt');if(t)t.remove();t=document.createElement('div');t.id='pbt';t.innerHTML=`<div><b>${T('Neuer PB','New PB')}</b><span>${F(E(s))} · ${esc2(evName())}</span></div><button class="chip" data-nx="pbs">${ico('share')}${T('Teilen','Share')}</button><button class="pbx" data-nx="pbx" aria-label="${T('Schließen','Close')}">${ico('x')}</button>`;t._s=s;document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(pbToast.tm);pbToast.tm=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),400)},9000)}
+function pbToast(s){let t=q('#pbt');if(t)t.remove();t=document.createElement('div');t.id='pbt';t.innerHTML=`<div><b>${T('Neuer PB','New PB')}</b><span>${F(E(s))} · ${esc2(evName())}</span></div>${window.__pbPend&&LOG()?`<button class="chip on" data-pbchat>${T('In den Chat','Post to chat')}</button>`:''}<button class="chip" data-nx="pbs">${ico('share')}${T('Teilen','Share')}</button><button class="pbx" data-nx="pbx" aria-label="${T('Schließen','Close')}">${ico('x')}</button>`;t._s=s;document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));clearTimeout(pbToast.tm);pbToast.tm=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),400)},9000)}
 
 /* ---------- Session-Zusammenfassung ---------- */
 function sumData(){const last=solves.at(-1);if(!last||!last.d)return null;const bl=blocks(solves);const b=bl[bl.length-1];if(!b||b.length<5)return{skip:1,last};const v=b.map(E),f=fin(v),best=f.length?Math.min(...f):null;
@@ -3775,7 +3772,7 @@ const SZ=[['.8','S'],['1','M'],['1.25','L'],['1.5','XL']];
 /* ---------- 1. Timer-Stil: eine Zeile in den Einstellungen, Popup mit Farbe, Schrift und Größe ---------- */
 function tcName(){if(cfg.tg=='solid'&&cfg.tc){const f=TCS.find(x=>x[0]==cfg.tc.toLowerCase());return f?f[1]:T('Eigene','Custom')}return cfg.tg=='aa'?T('Akzent-Verlauf','Accent gradient'):'Standard'}
 function tcRow(){const c=q('#tccard');if(!c)return;const sw=cfg.tg=='solid'&&cfg.tc?cfg.tc:cfg.tg=='aa'?'linear-gradient(var(--ac),var(--ac2))':'linear-gradient(#fff 25%,var(--ac))';
- c.className='card';c.innerHTML=`<button class="prow" data-tcopen><em class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M18.5 6.5l1.5-1.5"/></svg></em><span>${T('Timer-Stil','Timer style')}</span><b><i class="tcdot" style="background:${sw}"></i>${esc(tcName())}</b><i>&rsaquo;</i></button>`}
+ c.className='card popcard';c.innerHTML=`<button class="prow" data-tcopen><em class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M18.5 6.5l1.5-1.5"/></svg></em><span>${T('Timer-Stil','Timer style')}</span><b><i class="tcdot" style="background:${sw}"></i>${esc(tcName())}</b><i>&rsaquo;</i></button>`}
 function tcBody(){const on=cfg.tg=='solid'&&cfg.tc?cfg.tc.toLowerCase():'';const cust=on&&!TCS.some(x=>x[0]==on);
  return`<div class="k">${T('Farbe','Color')}</div><div class="tcrow">
  <button class="tcs tcd${!on&&cfg.tg!='aa'?' on':''}" data-tcs="" ><i></i><span>Standard</span></button>
@@ -3823,6 +3820,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#lg .lc[data-ci]'))se
 new MutationObserver(fab).observe(q('#v-learn'),{attributes:true,attributeFilter:['class']});
 document.addEventListener('click',e=>{if(e.target.closest('[data-lt],#lsa,[data-zg],[data-zsh]'))setTimeout(fab,0)});
 try{deco()}catch(e){}
+
+/* PB per Knopf in den Chat */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pbchat]');if(!b)return;const p=window.__pbPend;if(!p)return;b.disabled=true;api('POST','/api/pb',p).then(()=>{window.__pbPend=null;b.textContent=T('Gepostet','Posted')}).catch(()=>{b.disabled=false;b.textContent=T('Fehler, nochmal','Failed, retry')})});
 })();
 
 </script>
