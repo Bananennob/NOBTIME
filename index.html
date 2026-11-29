@@ -1213,6 +1213,15 @@ body.smp #smore{display:block;order:50;margin-top:6px}
 .smbtn{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:2px 10px;padding:16px 18px;border-radius:20px;border:1px dashed color-mix(in srgb,var(--ac) 45%,var(--line));background:color-mix(in srgb,var(--ac) 8%,transparent);color:var(--fg);font:inherit;cursor:pointer}
 .smbtn b{font-size:15.5px}.smbtn span{grid-column:1;font-size:12.5px;color:var(--mut)}.smbtn i{grid-row:1/3;grid-column:2;font-style:normal;font-size:22px;color:var(--mut)}
 body:not(.smp) #sless{display:block;margin:0 0 8px}
+/* v143 Eingabe-Pop-up */
+#v-set>.inpcard{display:none!important}
+#inpbd{position:fixed;inset:0;z-index:68;background:rgba(0,0,0,.5);display:none}
+body.inpopen #inpbd{display:block}
+body.inpopen #v-set>.inpcard{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:69;margin:0!important;max-height:82vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:26px 26px 0 0!important;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 22px)!important;background:rgba(14,17,26,.97)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);animation:inpup .25s ease-out}
+@media (min-width:700px){body.inpopen #v-set>.inpcard{left:50%;right:auto;width:520px;transform:translateX(-50%);bottom:50%;transform:translate(-50%,50%);border-radius:26px!important;animation:none}}
+@keyframes inpup{from{transform:translateY(40px);opacity:0}}
+.inph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.inph b{font-size:18px}
+.inpcard .inph+.k{display:none}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -4344,6 +4353,23 @@ function smp(){document.body.classList.toggle('smp',!cfg.adv)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-smt]');if(!b)return;cfg.adv=b.dataset.smt=='1';S('nt.c',cfg);smp();q('#v-set').scrollTop=0;scrollTo(0,0);if(cfg.adv){const a=q('#stabs [data-t]');a&&a.click()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-go="set"]'))setTimeout(mark,30)});
 setTimeout(mark,600);smp();
+})();
+/* ===== v143: Eingabe als Pop-up ===== */
+(function(){
+const q=s=>document.querySelector(s);
+const card=q('#v-set .inpcard');if(!card)return;
+const NM=()=>({timer:T('Timer','Timer'),type:T('Tippen','Typing'),smart:'Smart Cube',gtm:T('BT-Timer','BT timer')}[cfg.inp||'timer']||T('Timer','Timer'));
+const row=document.createElement('div');row.className='card popcard';row.id='inprow';row.dataset.g='t';
+const paintRow=()=>{row.innerHTML=`<button class="prow" data-inpopen><em class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></em><span>${T('Eingabe','Input')}</span><b>${NM()}</b><i>›</i></button>`};
+paintRow();card.before(row);
+const bd=document.createElement('div');bd.id='inpbd';document.body.appendChild(bd);
+const head=()=>{if(!card.querySelector('.inph'))card.insertAdjacentHTML('afterbegin',`<div class="inph"><b>${T('Eingabe','Input')}</b><button class="chip on" data-inpx>${T('Fertig','Done')}</button></div>`)};
+new MutationObserver(()=>{head();paintRow()}).observe(card,{childList:true});head();
+const open=v=>{document.body.classList.toggle('inpopen',v);if(v){head();card.scrollTop=0}};
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-inpopen]')){open(true);return}if(t.closest('[data-inpx]')||t.id=='inpbd'){open(false);paintRow()}});
+/* Einfache Ansicht: Zeile statt Karte */
+const KM=window.__smkFix=()=>{card.classList.remove('smk');row.classList.add('smk');row.style.setProperty('--so',5)};
+document.addEventListener('click',e=>{if(e.target.closest('[data-go="set"]'))setTimeout(KM,60)});setTimeout(KM,700);
 })();
 
 </script>
