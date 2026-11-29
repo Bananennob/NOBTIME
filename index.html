@@ -1191,6 +1191,28 @@ body.lkon #bgv{display:none!important}
 .bgt .bmtag{position:absolute;left:6px;top:6px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff}
 .bgt .bmx{position:absolute;right:5px;top:5px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6)}
 .bgt .bmx::before,.bgt .bmx::after{content:'';position:absolute;left:6px;top:10px;width:10px;height:2px;background:#fff;border-radius:1px;transform:rotate(45deg)}.bgt .bmx::after{transform:rotate(-45deg)}
+/* v142 */
+.dlseg .on,.cxtabs .on,.cmadm.on,#lfab{color:var(--acT,#fff)!important}
+body.btr #time{color:#ff4d5e!important}body.btg #time{color:#3ddc84!important}
+#btchip{position:relative;z-index:4;display:flex;margin:14px auto 0;width:max-content;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ac) 50%,var(--line));background:color-mix(in srgb,var(--ac) 16%,rgba(10,12,18,.7));color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#btchip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#btchip.on{border-color:rgba(61,220,132,.5);background:rgba(61,220,132,.12);font-size:12px;padding:7px 12px;opacity:.8}
+body.run #btchip{display:none}
+.inpcard .inpg{grid-template-columns:repeat(4,1fr)!important}
+.inpcard .inpt span{font-size:12px}
+/* einfache Einstellungen */
+#sless,#shead{display:none}
+body.smp #v-set.on{display:flex!important;flex-direction:column}
+body.smp #v-set>h2{order:0}
+body.smp #shead{display:block;order:1;margin:-4px 2px 12px;color:var(--mut);font-size:13.5px;line-height:1.4}
+body.smp #stabs,body.smp #v-set>.nse{display:none!important}
+body.smp #v-set>.card{display:none!important}
+body.smp #v-set>.card.smk{display:block!important;order:var(--so)}
+#smore{display:none}
+body.smp #smore{display:block;order:50;margin-top:6px}
+.smbtn{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:2px 10px;padding:16px 18px;border-radius:20px;border:1px dashed color-mix(in srgb,var(--ac) 45%,var(--line));background:color-mix(in srgb,var(--ac) 8%,transparent);color:var(--fg);font:inherit;cursor:pointer}
+.smbtn b{font-size:15.5px}.smbtn span{grid-column:1;font-size:12.5px;color:var(--mut)}.smbtn i{grid-row:1/3;grid-column:2;font-style:normal;font-size:22px;color:var(--mut)}
+body:not(.smp) #sless{display:block;margin:0 0 8px}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -4267,6 +4289,61 @@ document.addEventListener('click',e=>{const t=e.target;
 /* Alte Einzelbilder uebernehmen */
 (async()=>{try{const old=localStorage.getItem('nt.bi');if(old&&!ML.length){const b=await (await fetch(old)).blob();const id='m0';await put(id,b);const im=await loadImg(old);ML=[{id,t:'i',th:thumbOf(im,im.width,im.height)}];saveML();if(cfg.bg=='img'){cfg.bim=id;S('nt.c',cfg)}}if(ML.length)localStorage.removeItem('nt.bi')}catch(e){}grid();if(cfg.bg=='img'&&cfg.bim)show()})();
 {const t=q('[data-bts="i"]');if(t)t.textContent=T('Eigene','Custom')}
+})();
+
+</script>
+<script>
+/* ===== v142: Bluetooth-Timer, einfache Einstellungen, Kontrast ===== */
+(function(){
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+/* ---------- Textfarbe auf Akzentfarbe ---------- */
+function acT(){try{const c=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim();let r,g,b;if(c[0]=='#'){const h=c.length==4?c.slice(1).split('').map(x=>x+x).join(''):c.slice(1,7);r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16)}else{const m=c.match(/[\d.]+/g);if(!m)return;[r,g,b]=m.map(Number)}const L=(.299*r+.587*g+.114*b)/255;document.documentElement.style.setProperty('--acT',L>.62?'#10131c':'#fff')}catch(e){}}
+{const o=apply;apply=function(){const r=o.apply(this,arguments);acT();return r}}acT();
+/* ---------- Bluetooth-Timer (GAN Smart Timer / Halo) ---------- */
+const SV='0000fff0-0000-1000-8000-00805f9b34fb',CH='0000fff5-0000-1000-8000-00805f9b34fb';
+const BT=window.BTM={dev:null,on:false,msg:''};
+const bl=()=>navigator.bluetooth||null;
+function cls(c){const b=document.body.classList;b.remove('btr','btg');if(c)b.add(c)}
+function onEv(e){const d=e.target.value;if(!d||d.byteLength<4||d.getUint8(0)!=0xFE)return;const s=d.getUint8(3);
+ if(s==6){if(st!='run')cls('btr')}
+ else if(s==1){if(st!='run')cls('btg')}
+ else if(s==2){cls(null)}
+ else if(s==3){cls(null);if(st!='run'){try{go()}catch(er){}}}
+ else if(s==4){cls(null);if(st=='run'&&d.byteLength>=8){const ms=d.getUint8(4)*60000+d.getUint8(5)*1000+d.getUint16(6,true);t0=performance.now()-ms;try{stop()}catch(er){}}}
+ else if(s==5||s==7){cls(null)}
+ else if(s==0){lost()}}
+function lost(){BT.on=false;cls(null);paint();chip()}
+async function connect(){const B=bl();if(!B){BT.msg=T('Dein Browser kann kein Bluetooth. Auf dem iPhone: öffne NOBTIME in der kostenlosen App "Bluefy". Auf Android und PC: Chrome nehmen.','Your browser has no Bluetooth. On iPhone: open NOBTIME in the free "Bluefy" app. On Android and PC: use Chrome.');paint();chip();return}
+ BT.msg=T('Wähle deinen Timer im Fenster aus ...','Pick your timer in the window ...');paint();
+ try{const dev=await B.requestDevice({filters:[{namePrefix:'GAN'},{namePrefix:'Gan'},{namePrefix:'gan'}],optionalServices:[SV]});BT.dev=dev;dev.addEventListener('gattserverdisconnected',lost);
+  const srv=await dev.gatt.connect(),sv=await srv.getPrimaryService(SV),c=await sv.getCharacteristic(CH);c.addEventListener('characteristicvaluechanged',onEv);await c.startNotifications();
+  BT.on=true;BT.msg='';if(cfg.inp!='gtm'){cfg.inp='gtm';S('nt.c',cfg)}}
+ catch(e){BT.on=false;BT.msg=/cancel|chosen/i.test(e&&e.message||'')?'':T('Verbindung fehlgeschlagen. Timer einschalten und nochmal versuchen.','Connection failed. Turn the timer on and try again.')}
+ paint();chip()}
+function disconnect(){try{BT.dev&&BT.dev.gatt.disconnect()}catch(e){}BT.on=false;paint();chip()}
+const ICO='<rect x="4" y="9" width="16" height="9" rx="3"/><path d="M8 9V7.5a4 4 0 0 1 8 0V9M9 13.5h6"/>';
+function panel(){return`<div class="vcx btx"><div><b>${BT.on?T('Bluetooth-Timer verbunden','Bluetooth timer connected')+(BT.dev&&BT.dev.name?' · '+esc(BT.dev.name):''):T('Bluetooth-Timer verbinden','Connect Bluetooth timer')}</b><span>${BT.msg||(BT.on?T('Hände auf den Timer, loslassen, lösen, stoppen. Die Zeit kommt automatisch rein.','Hands on the timer, let go, solve, stop. The time is saved automatically.'):T('Funktioniert mit GAN Smart Timer und GAN Halo. Timer einschalten, dann auf Verbinden tippen.','Works with GAN Smart Timer and GAN Halo. Turn the timer on, then tap Connect.'))}</span></div></div><div class="chips">${BT.on?`<button class="chip" data-btt="dc">${T('Trennen','Disconnect')}</button>`:`<button class="chip on" data-btt="c">${T('Verbinden','Connect')}</button>`}</div>`}
+function paint(){const c=q('#v-set .inpcard');if(!c)return;const g=c.querySelector('.inpg');if(!g)return;let t=g.querySelector('[data-inp="gtm"]');if(!t){g.insertAdjacentHTML('beforeend',`<button class="inpt" data-inp="gtm"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO}</svg><span>${T('BT-Timer','BT timer')}</span></button>`);t=g.querySelector('[data-inp="gtm"]')}t.classList.toggle('on',cfg.inp=='gtm');let p=c.querySelector('.btpw');if(cfg.inp=='gtm'){if(!p){p=document.createElement('div');p.className='btpw';c.appendChild(p)}const h=panel();if(p.innerHTML!=h)p.innerHTML=h}else if(p)p.remove()}
+{const c=q('#v-set .inpcard');if(c){new MutationObserver(()=>{const g=c.querySelector('.inpg');if(g&&!g.querySelector('[data-inp="gtm"]'))paint();else if(cfg.inp=='gtm'&&!c.querySelector('.btpw'))paint()}).observe(c,{childList:true});paint()}}
+/* Knopf auf dem Timer-Screen */
+function chip(){let b=q('#btchip');if(cfg.inp!='gtm'){if(b)b.remove();return}if(!b){b=document.createElement('button');b.id='btchip';(q('#v-timer .stage')||q('#v-timer')).appendChild(b)}b.className=BT.on?'on':'';b.innerHTML=`<svg viewBox="0 0 24 24">${ICO}</svg><span>${BT.on?T('Timer verbunden','Timer connected'):T('Bluetooth-Timer verbinden','Connect Bluetooth timer')}</span>`}
+document.addEventListener('click',e=>{const t=e.target;const b=t.closest('[data-btt]');if(b){b.dataset.btt=='c'?connect():disconnect();return}
+ if(t.closest('#btchip')){e.stopPropagation();if(!BT.on)connect();return}
+ if(t.closest('[data-inp]'))setTimeout(()=>{paint();chip()},0)},true);
+q('#v-timer')&&q('#v-timer').addEventListener('pointerdown',e=>{if(e.target.closest('#btchip'))e.stopPropagation()},true);
+chip();window.__btEv=onEv;
+/* ---------- Einfache Einstellungen ---------- */
+const KEEP=[['themes'],['hintergründe','backgrounds'],['timer-stil','timer style'],['eingabe','input'],['timer'],['sprache','language'],['zeiten importieren','import times'],['backup']];
+function title(c){const e=c.querySelector('.prow>span')||c.querySelector('.k');return((e&&e.textContent)||'').trim().toLowerCase()}
+function mark(){const v=q('#v-set');if(!v)return;qa('#v-set>.card').forEach(c=>{c.classList.remove('smk');c.style.removeProperty('--so');const t=title(c);const i=KEEP.findIndex(a=>a.some(x=>t==x||t.startsWith(x+' ')||(x.length>5&&t.startsWith(x))));if(i>=0&&!/lkhide|ntold/.test(c.className)&&!(i==4&&c.classList.contains('inpcard'))){c.classList.add('smk');c.style.setProperty('--so',i+2)}});
+ let m=q('#smore');if(!m){m=document.createElement('div');m.id='smore';v.appendChild(m)}
+ m.innerHTML=`<button class="smbtn" data-smt="1"><b>${T('Mehr Einstellungen','More settings')}</b><span>${T('Widgets, Layout, Farben, Animationen und alles andere','Widgets, layout, colors, animations and everything else')}</span><i>›</i></button>`;
+ let l=q('#sless');if(!l){l=document.createElement('div');l.id='sless';q('#stabs').before(l)}l.innerHTML=`<button class="chip" data-smt="0">${T('Einfache Ansicht','Simple view')}</button>`;
+ let h=q('#shead');if(!h){h=document.createElement('p');h.id='shead';q('#stabs').before(h)}h.textContent=T('Das Wichtigste. Alles andere findest du unten bei "Mehr Einstellungen".','The essentials. Everything else is under "More settings" at the bottom.')}
+function smp(){document.body.classList.toggle('smp',!cfg.adv)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-smt]');if(!b)return;cfg.adv=b.dataset.smt=='1';S('nt.c',cfg);smp();q('#v-set').scrollTop=0;scrollTo(0,0);if(cfg.adv){const a=q('#stabs [data-t]');a&&a.click()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-go="set"]'))setTimeout(mark,30)});
+setTimeout(mark,600);smp();
 })();
 
 </script>
