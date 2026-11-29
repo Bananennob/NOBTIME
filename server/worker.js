@@ -15,6 +15,10 @@ const SCHEMA=[
 "CREATE TABLE IF NOT EXISTS vsm(room TEXT,uid TEXT,pts INTEGER DEFAULT 0,wins INTEGER DEFAULT 0,seen INTEGER,joined INTEGER,PRIMARY KEY(room,uid))",
 "CREATE TABLE IF NOT EXISTS vsres(room TEXT,rd INTEGER,uid TEXT,t INTEGER,ts INTEGER,PRIMARY KEY(room,rd,uid))",
 "CREATE INDEX IF NOT EXISTS vsr_pub ON vsr(pub,last)",
+"CREATE TABLE IF NOT EXISTS rkp(uid TEXT PRIMARY KEY,rp INTEGER DEFAULT 0,w INTEGER DEFAULT 0,l INTEGER DEFAULT 0)",
+"CREATE TABLE IF NOT EXISTS rkq(uid TEXT PRIMARY KEY,pz TEXT,rp INTEGER,ts INTEGER,since INTEGER)",
+"CREATE TABLE IF NOT EXISTS rkm(id TEXT PRIMARY KEY,pz TEXT,a TEXT,b TEXT,wa INTEGER DEFAULT 0,wb INTEGER DEFAULT 0,rd INTEGER DEFAULT 1,scr TEXT,st TEXT,win TEXT,da INTEGER,db INTEGER,ts INTEGER,last INTEGER)",
+"CREATE TABLE IF NOT EXISTS rkr(mid TEXT,rd INTEGER,uid TEXT,t INTEGER,ts INTEGER,PRIMARY KEY(mid,rd,uid))",
 "INSERT OR IGNORE INTO rooms(id,kind,name,owner,code,created) VALUES('global','global','Global','',NULL,0)"];
 const CORS={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'Authorization,Content-Type','Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS','Access-Control-Max-Age':'86400'};
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{...CORS,'Content-Type':'application/json'}});
@@ -135,6 +139,33 @@ async function handle(req,env){
  if(P=='/api/msg'&&req.method=='POST'){const room=String(body.room||'global'),txt=String(body.txt||'').trim().slice(0,300);if(!txt&&!body.att)return ER('empty');if(!await gm(room))return ER('forbidden',403);const l=await q('SELECT MAX(ts) t FROM msgs WHERE uid=?',ME.id).first();if(l&&l.t&&now()-l.t<800)return ER('slow',429);const att=body.att?JSON.stringify(body.att).slice(0,1500):null;const r=await q('INSERT INTO msgs(room,uid,txt,att,ts) VALUES(?,?,?,?,?)',room,ME.id,txt,att,now()).run();return J({ok:true,id:r.meta&&r.meta.last_row_id})}
  if(P=='/api/react'&&req.method=='POST'){const id=+body.msg,k=String(body.k||'');if(!id||!(/^[a-z]{2,10}$/.test(k)||(k.length<=14&&/^e:\S{1,12}$/u.test(k))))return ER('bad');const m=await q('SELECT room FROM msgs WHERE id=?',id).first();if(!m||!await gm(m.room))return ER('forbidden',403);const ex=await q('SELECT 1 x FROM rx WHERE msg=? AND uid=? AND k=?',id,ME.id,k).first();if(ex)await q('DELETE FROM rx WHERE msg=? AND uid=? AND k=?',id,ME.id,k).run();else{const c=await q('SELECT COUNT(*) n FROM rx WHERE msg=? AND uid=?',id,ME.id).first();if(c&&c.n>=3)return ER('toomany');await q('INSERT INTO rx(msg,uid,k) VALUES(?,?,?)',id,ME.id,k).run()}return J({ok:true})}
  if(P=='/api/reacts'&&req.method=='GET'){const room=url.searchParams.get('room')||'global';if(!await gm(room))return ER('forbidden',403);const ids=((await q('SELECT id FROM msgs WHERE room=? ORDER BY id DESC LIMIT 80',room).all()).results||[]).map(r=>r.id);const out={},my={};if(ids.length){const rows=(await q('SELECT msg,k,COUNT(*) n,MAX(uid=?) me FROM rx WHERE msg IN ('+ids.map(()=>'?').join(',')+') GROUP BY msg,k',ME.id,...ids).all()).results||[];rows.forEach(r=>{(out[r.msg]=out[r.msg]||{})[r.k]=r.n;if(r.me)(my[r.msg]=my[r.msg]||[]).push(r.k)})}return J({rx:out,my})}
+ /* ===== Ranked 1v1 ===== */
+ if(P.startsWith('/api/rk/')){
+  const rp=async id=>{let r=await q('SELECT * FROM rkp WHERE uid=?',id).first();if(!r){await q('INSERT OR IGNORE INTO rkp(uid,rp,w,l) VALUES(?,0,0,0)',id).run();r={uid:id,rp:0,w:0,l:0}}return r};
+  const live=async id=>await q("SELECT * FROM rkm WHERE (a=? OR b=?) AND st='live' ORDER BY ts DESC LIMIT 1",id,id).first();
+  const finish=async(m,winner)=>{const A=await rp(m.a),B=await rp(m.b),aw=winner==m.a,diff=(aw?B.rp-A.rp:A.rp-B.rp),g=Math.max(10,Math.min(35,Math.round(20+diff/40))),ls=Math.max(5,Math.min(30,Math.round(16-diff/50)));
+   const da=aw?g:-Math.min(ls,A.rp),db=aw?-Math.min(ls,B.rp):g;await q('UPDATE rkp SET rp=rp+?,w=w+?,l=l+? WHERE uid=?',da,aw?1:0,aw?0:1,m.a).run();await q('UPDATE rkp SET rp=rp+?,w=w+?,l=l+? WHERE uid=?',db,aw?0:1,aw?1:0,m.b).run();
+   await q("UPDATE rkm SET st='done',win=?,da=?,db=?,last=? WHERE id=? AND st='live'",winner,da,db,now(),m.id).run()};
+  const closeRound=async m=>{const res=((await q('SELECT uid,t FROM rkr WHERE mid=? AND rd=?',m.id,m.rd).all()).results||[]);if(res.length<2)return;const ra=res.find(x=>x.uid==m.a),rb=res.find(x=>x.uid==m.b);const ta=ra.t>0?ra.t:Infinity,tb=rb.t>0?rb.t:Infinity;let wa=m.wa,wb=m.wb;if(ta<tb)wa++;else if(tb<ta)wb++;
+   await q("UPDATE rkm SET wa=?,wb=?,rd=rd+1,scr=NULL,last=? WHERE id=? AND rd=?",wa,wb,now(),m.id,m.rd).run();if(wa>=3||wb>=3){const m2=await q('SELECT * FROM rkm WHERE id=?',m.id).first();await finish(m2,wa>=3?m.a:m.b)}};
+  if(P=='/api/rk/me'&&req.method=='GET'){const r=await rp(ME.id),m=await live(ME.id),qq=await q('SELECT * FROM rkq WHERE uid=?',ME.id).first();const top=((await q('SELECT k.uid,k.rp,u.u FROM rkp k JOIN users u ON u.id=k.uid WHERE k.w+k.l>0 ORDER BY k.rp DESC LIMIT 1').all()).results||[]);return J({rp:r.rp,w:r.w,l:r.l,live:m?m.id:null,queued:!!qq})}
+  if(P=='/api/rk/queue'&&req.method=='POST'){const pz=String(body.pz||'333').replace(/[^a-z0-9]/gi,'').slice(0,8)||'333';const m=await live(ME.id);if(m)return J({mid:m.id});const me=await rp(ME.id),t=now();
+   await q('DELETE FROM rkq WHERE ts<?',t-15000).run();const ex=await q('SELECT * FROM rkq WHERE uid=?',ME.id).first();const since=ex?ex.since:t;const win=200+Math.floor((t-since)/1000)*25;
+   const o=await q('SELECT * FROM rkq WHERE uid<>? AND pz=? AND ABS(rp-?)<=? ORDER BY ABS(rp-?) ASC,since ASC LIMIT 1',ME.id,pz,me.rp,win,me.rp).first();
+   if(o){const id=uid();await q("INSERT INTO rkm(id,pz,a,b,wa,wb,rd,scr,st,ts,last) VALUES(?,?,?,?,0,0,1,NULL,'live',?,?)",id,pz,o.uid,ME.id,t,t).run();await q('DELETE FROM rkq WHERE uid IN (?,?)',ME.id,o.uid).run();return J({mid:id})}
+   await q('INSERT OR REPLACE INTO rkq(uid,pz,rp,ts,since) VALUES(?,?,?,?,?)',ME.id,pz,me.rp,t,since).run();const n=await q('SELECT COUNT(*) c FROM rkq WHERE pz=?',pz).first();return J({wait:true,n:n?n.c:1,win})}
+  if(P=='/api/rk/cancel'&&req.method=='POST'){await q('DELETE FROM rkq WHERE uid=?',ME.id).run();return J({ok:true})}
+  const m=await q('SELECT * FROM rkm WHERE id=?',String(url.searchParams.get('id')||body.id||'')).first();if(!m||(m.a!=ME.id&&m.b!=ME.id))return ER('notfound',404);
+  if(m.st=='live'){const other=m.a==ME.id?m.b:m.a,mine=await q('SELECT * FROM rkr WHERE mid=? AND rd=? AND uid=?',m.id,m.rd,ME.id).first(),theirs=await q('SELECT * FROM rkr WHERE mid=? AND rd=? AND uid=?',m.id,m.rd,other).first();
+   if(theirs&&!mine&&now()-theirs.ts>180000){await q('INSERT OR IGNORE INTO rkr(mid,rd,uid,t,ts) VALUES(?,?,?,?,?)',m.id,m.rd,ME.id,-1,now()).run();await closeRound(m)}
+   else if(mine&&!theirs&&now()-mine.ts>180000){await q('INSERT OR IGNORE INTO rkr(mid,rd,uid,t,ts) VALUES(?,?,?,?,?)',m.id,m.rd,other,-1,now()).run();await closeRound(m)}}
+  if(P=='/api/rk/state'&&req.method=='GET'){const M=await q('SELECT * FROM rkm WHERE id=?',m.id).first();const rs=((await q('SELECT rd,uid,t FROM rkr WHERE mid=? ORDER BY rd',M.id).all()).results||[]);const us=((await q('SELECT u.id,u.u,u.prof,COALESCE(k.rp,0) rp FROM users u LEFT JOIN rkp k ON k.uid=u.id WHERE u.id IN (?,?)',M.a,M.b).all()).results||[]).map(x=>({id:x.id,u:x.u,n:(pj(x.prof,{}).n||x.u),rp:x.rp}));
+   const rounds=[];for(let r=1;r<=M.rd;r++){const a=rs.find(x=>x.rd==r&&x.uid==M.a),b=rs.find(x=>x.rd==r&&x.uid==M.b);if(!a&&!b)continue;const done=a&&b;rounds.push({rd:r,a:a?(done||M.a==ME.id?a.t:0):null,b:b?(done||M.b==ME.id?b.t:0):null})}
+   return J({m:{id:M.id,pz:M.pz,a:M.a,b:M.b,wa:M.wa,wb:M.wb,rd:M.rd,scr:M.scr,st:M.st,win:M.win,da:M.da,db:M.db},us,rounds,me:ME.id})}
+  if(P=='/api/rk/scr'&&req.method=='POST'){const s=String(body.scr||'').slice(0,1200);if(m.st=='live'&&+body.rd==m.rd&&s)await q("UPDATE rkm SET scr=? WHERE id=? AND rd=? AND (scr IS NULL OR scr='')",s,m.id,m.rd).run();return J({ok:true})}
+  if(P=='/api/rk/submit'&&req.method=='POST'){if(m.st!='live'||+body.rd!=m.rd)return ER('round');let t=Math.round(+body.t);if(!(t>0&&t<3600000))t=-1;if(t>0&&t<1000)t=-1;await q('INSERT OR IGNORE INTO rkr(mid,rd,uid,t,ts) VALUES(?,?,?,?,?)',m.id,m.rd,ME.id,t,now()).run();await q('UPDATE rkm SET last=? WHERE id=?',now(),m.id).run();await closeRound(m);return J({ok:true})}
+  if(P=='/api/rk/leave'&&req.method=='POST'){if(m.st=='live')await finish(m,m.a==ME.id?m.b:m.a);return J({ok:true})}
+  return ER('notfound',404)}
  /* ===== VS-Gruppen (beliebig viele Mitglieder, endlose Runden, Punkte) ===== */
  if(P.startsWith('/api/vs/')){
   const vsRoom=async id=>await q('SELECT * FROM vsr WHERE id=?',String(id||'')).first();
