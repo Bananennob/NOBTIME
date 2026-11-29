@@ -987,7 +987,24 @@ body.run *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important
 .tcpv{margin-top:12px;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);text-align:center}
 .tcpv b{font-weight:700;font-size:40px;font-family:var(--ft),system-ui,sans-serif;letter-spacing:-.02em;background:linear-gradient(var(--tg1,#fff) 25%,var(--tg2,var(--ac)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 html body.tcx .tcpv b,html body.tcx #time#time,html body.tcx #sxtm#sxtm{background:none!important;-webkit-text-fill-color:var(--tcx)!important;color:var(--tcx)!important;text-shadow:none!important}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script></head><body>
+/* v124 */
+#nthint{margin:6px auto 0;max-width:300px;text-align:center;font-size:13px;color:var(--mut);opacity:.9;animation:nthf .6s ease}
+@keyframes nthf{from{opacity:0;transform:translateY(4px)}}
+body.run #nthint{display:none}
+body.ntnew:not(.edit) #wid,body.ntnew:not(.edit) #v-timer .res{display:none!important}
+#bgb{display:none!important}
+#ses{max-width:none!important;white-space:nowrap}
+#nste{display:none}
+body.stempty #nste{display:flex;flex-direction:column;gap:8px;padding:18px}
+body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
+#nste b{font-size:18px}#nste span{color:var(--mut);font-size:14px;line-height:1.45}
+#nste .nstb{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden}#nste .nstb i{display:block;height:100%;background:var(--ac);border-radius:8px}
+#nste .cmbig{margin-top:6px}
+#cmq{display:none!important}
+#ltabs .chip{flex-direction:column;gap:3px;padding:7px 9px 6px;min-width:56px;font-size:10.5px;line-height:1.1}
+#ltabs .chip span{display:block!important}
+#ltabs .chip svg{width:22px;height:22px}
+</style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
 <section class="view on" id="v-timer">
@@ -1127,9 +1144,9 @@ function B1(g,t){
 
 
 const cv=document.createElement('canvas');cv.width=720;cv.height=900;cv.className='niv nic';const g=cv.getContext('2d');if(!g)return false;
-const HOLD=1.0,DUR=2.9+HOLD;const draw=t=>{g.setTransform(1,0,0,1,0,0);g.fillStyle=BG;g.fillRect(0,0,CW,CH);lineCap(g);B1(g,Math.max(0,t-HOLD))};draw(0);
+const SEEN=(()=>{try{return localStorage.getItem('nt.isn')=='1'}catch(e){return false}})();try{localStorage.setItem('nt.isn','1')}catch(e){}const HOLD=SEEN?0:1.0,DUR=SEEN?0.9:2.9+HOLD;const draw=t=>{g.setTransform(1,0,0,1,0,0);g.fillStyle=BG;g.fillRect(0,0,CW,CH);lineCap(g);B1(g,SEEN?9:Math.max(0,t-HOLD))};draw(0);
 const old=it.querySelector('video');if(old)old.remove();it.appendChild(cv);it.classList.add('vid');onStart&&onStart();
-const t0=performance.now();const loop=n=>{const t=(n-t0)/1000;draw(Math.min(t,DUR));if(t<DUR)requestAnimationFrame(loop);else setTimeout(onEnd,350)};requestAnimationFrame(loop);return true}catch(e){return false}};
+const t0=performance.now();const loop=n=>{const t=(n-t0)/1000;draw(Math.min(t,DUR));if(t<DUR)requestAnimationFrame(loop);else setTimeout(onEnd,SEEN?150:350)};requestAnimationFrame(loop);return true}catch(e){return false}};
 
 </script>
 <div id="cf" hidden><div class="card" id="cfc"><div id="cft"></div><div class="chips"><button class="chip" id="cfn">Abbrechen</button><button class="chip on" id="cfy">Löschen</button></div></div></div>
@@ -3618,4 +3635,28 @@ try{render()}catch(e){}
 })();
 
 </script>
+<script>
+/* ===== v124: Übersichtlicher für neue Nutzer ===== */
+(function(){
+const q=s=>document.querySelector(s);
+const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+/* Hinweis unter der Zeit */
+{const t=q('#time');if(t&&!q('#nthint')){const h=document.createElement('div');h.id='nthint';t.after(h)}}
+/* Leere Statistik */
+{const v=q('#v-stats'),h2=v&&v.querySelector('h2');if(h2&&!q('#nste')){const d=document.createElement('div');d.id='nste';d.className='card';h2.after(d)}}
+function nUpd(){const b=document.body,n=(solves||[]).length,tot=D.ses.reduce((a,x)=>a+((x.sv||[]).length),0);
+ b.classList.toggle('ntnew',n==0);b.classList.toggle('stempty',n<5);
+ const h=q('#nthint');if(h){const show=tot<3&&(!cfg.inp||cfg.inp=='timer')&&st=='idle'&&!inspecting;h.hidden=!show;
+  h.textContent=touch?T('Gedrückt halten, loslassen zum Starten · tippen zum Stoppen','Hold, release to start · tap to stop'):T('Leertaste halten, loslassen zum Starten · drücken zum Stoppen','Hold space, release to start · press to stop')}
+ const e=q('#nste');if(e&&n<5){const k=T(`Mach noch ${5-n} ${5-n==1?'Solve':'Solves'}, dann siehst du hier deine Schnitte, deinen Verlauf und Tipps vom Coach.`,`Do ${5-n} more ${5-n==1?'solve':'solves'} and you will see your averages, progress and coach tips here.`);
+  const html=`<b>${T('Noch keine Statistik','No stats yet')}</b><span>${k}</span><div class="nstb"><i style="width:${n*20}%"></i></div><button class="cmbig" data-go="timer">${T('Zum Timer','Go to timer')}</button>`;if(e.dataset.h!==html){e.dataset.h=html;e.innerHTML=html}}
+ const g=q('#goal');if(g&&!+cfg.goal&&document.activeElement!==g){g.value='';g.placeholder='–'}}
+{const o=render;render=function(){const r=o.apply(this,arguments);try{nUpd()}catch(e){}return r}}
+{const o=down;down=function(){const h=q('#nthint');if(h)h.hidden=true;return o.apply(this,arguments)}}
+document.addEventListener('click',e=>{const b=e.target.closest('#nste [data-go]');if(b){const n=q('#nav [data-go=timer]');n&&n.click()}});
+try{nUpd()}catch(e){}
+})();
+
+</script>
+<script>(function(){let d=0;const go=()=>{if(d)return;d=1;const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";s.async=true;document.head.appendChild(s)};window.ntThree=go;const b=(window.cfg&&cfg.bg)||"";if(/^(ocean|saturn|planet)$/.test(b))go();else if(document.readyState=="complete")setTimeout(go,1500);else addEventListener("load",()=>setTimeout(go,1500))})();</script>
 </body></html>
