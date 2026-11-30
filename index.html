@@ -1341,6 +1341,34 @@ body.lk-lg #tn.chip{color:#fff!important}
 .aumx{flex:none;position:relative;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer}.aumx::before,.aumx::after{content:'';position:absolute;left:7px;top:12px;width:11px;height:1.5px;background:var(--mut);transform:rotate(45deg)}.aumx::after{transform:rotate(-45deg)}
 #nx .nxb:has(.chip),.nxb:has(>.chip){display:flex!important;height:auto!important;background:none!important;overflow:visible!important;border-radius:0!important;gap:8px;justify-content:flex-end;margin-top:14px}
 #nx .fbok+.nxb{justify-content:center!important}
+/* v150 */
+#annb{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:70;display:flex;align-items:center;gap:10px;padding:11px 12px 11px 14px;border-radius:16px;background:rgba(14,17,26,.95);border:1px solid color-mix(in srgb,var(--ac) 55%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:annin .4s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes annin{from{transform:translateY(-30px);opacity:0}}
+#annb.k-warn{border-color:rgba(255,170,60,.7);background:rgba(40,26,8,.95)}#annb.k-ok{border-color:rgba(74,222,128,.6);background:rgba(8,32,18,.95)}
+#annb svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#annb.k-warn svg{stroke:#ffb43c}#annb.k-ok svg{stroke:#4ade80}
+#annb span{flex:1;font-size:13.5px;font-weight:600;line-height:1.35;color:#fff}
+#annb button{position:relative;flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.1);cursor:pointer}#annb button::before,#annb button::after{content:'';position:absolute;left:8px;top:13px;width:12px;height:2px;background:#fff;transform:rotate(45deg)}#annb button::after{transform:rotate(-45deg)}
+/* Melden */
+.chm:not(.me) .chb{position:relative}
+.rpm{position:absolute;left:0;top:100%;z-index:6;display:flex;flex-direction:column;min-width:190px;margin-top:4px;padding:6px;border-radius:14px;background:rgba(18,21,32,.98);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.rpm b{font-size:12px;color:var(--mut);padding:6px 10px 4px}.rpm button{all:unset;padding:10px 12px;border-radius:10px;font-size:14px;cursor:pointer}.rpm button:active{background:rgba(255,255,255,.08)}.rpm .rpc{color:var(--mut)}
+/* Was ist neu */
+.nxc.wn{padding-top:22px}
+.wnh{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.wnh b{font-size:22px}.wnt{align-self:flex-start;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.wnl{display:flex;flex-direction:column;gap:8px}.wni{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:16px;background:rgba(255,255,255,.04);animation:obin .5s cubic-bezier(.2,.8,.2,1) both}
+.wni i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--acT,#fff);font-style:normal;font-weight:800;font-size:13px}.wni b{display:block;font-size:14.5px}.wni span{font-size:12.5px;color:var(--mut);line-height:1.4}
+/* Admin Tabs */
+.adtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}.adtabs::-webkit-scrollbar{display:none}
+.adtabs button{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;font-weight:700}
+.adtabs button.on{background:var(--ac);border-color:var(--ac);color:var(--acT,#fff)}.adtabs em{font-style:normal;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#ff4d5e;color:#fff;font-size:10.5px;line-height:18px;text-align:center}
+#adw .adsec{display:none}#adw[data-t=u] .adsec[data-s=u],#adw[data-t=fb] .adsec[data-s=fb],#adw[data-t=rep] .adsec[data-s=rep],#adw[data-t=err] .adsec[data-s=err],#adw[data-t=ann] .adsec[data-s=ann]{display:block}
+.erm{font-size:13px;word-break:break-word}.ers summary{font-size:11.5px;color:var(--mut);margin-top:6px;cursor:pointer}.ers pre{font-size:10.5px;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto;margin:6px 0 0;padding:8px;border-radius:10px;background:rgba(0,0,0,.3)}
+#adann textarea{width:100%;box-sizing:border-box;margin:8px 0}.annk{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}.annk span{font-size:12px;color:var(--mut);width:52px}
+.annk button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:12.5px}.annk button.on{background:var(--ac);border-color:var(--ac);color:var(--acT,#fff)}.annk select{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);font:inherit}
+.annprev{padding:12px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ac) 50%,transparent);background:color-mix(in srgb,var(--ac) 10%,transparent);margin-bottom:10px}.annprev.k-warn{border-color:rgba(255,170,60,.7);background:rgba(255,170,60,.1)}.annprev.k-ok{border-color:rgba(74,222,128,.6);background:rgba(74,222,128,.1)}
+.annprev b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.annprev p{margin:4px 0;font-size:14px}.annprev small{display:block;font-size:11px;color:var(--mut);margin-bottom:8px}
+.rpnb{position:absolute;bottom:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#ffb43c;color:#1a1000;font:800 10px/17px system-ui;font-style:normal;text-align:center}
+body.annon #app{padding-top:calc(env(safe-area-inset-top,0px) + 62px)!important}body.annon #cm{padding-top:calc(env(safe-area-inset-top,0px) + 62px)!important}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -4643,7 +4671,7 @@ function fbAdmHtml(){const L=AF.list;return`<div class="cmk fbah"><span>Feedback
  ${r.rep?`<div class="fbrep"><b>${T('Deine Antwort','Your reply')} · ${ago(r.rts)}</b><p>${esc(r.rep)}</p></div>`:''}
  ${r.uid?`<div class="afr"><textarea class="cmi" id="afr${r.id}" rows="2" maxlength="2000" placeholder="${r.rep?T('Nochmal antworten ...','Reply again ...'):T('Antworten ...','Reply ...')}"></textarea><button class="chip on" data-afb="rep" data-v="${r.id}">${T('Senden','Send')}</button></div>`:''}
  <div class="chips">${r.st!='done'?`<button class="chip" data-afb="done" data-v="${r.id}">${T('Erledigt','Done')}</button>`:`<button class="chip" data-afb="open" data-v="${r.id}">${T('Wieder öffnen','Reopen')}</button>`}<button class="chip" data-afb="del" data-v="${r.id}">${T('Löschen','Delete')}</button></div></div>`}).join('')}</div>`}
-async function afLoad(){try{const j=await api('GET','/api/admin/fb?f='+AF.f);AF.list=j.list;AF.neu=j.neu;await ucFetch(j.list.map(x=>x.uid).filter(Boolean));const w=q('#adfbw');if(w)w.innerHTML=fbAdmHtml();admBadge();j.list.forEach(r=>{if(r.st=='new')api('POST','/api/admin/fb/st',{id:r.id,st:'seen'}).catch(()=>{})})}catch(e){}}
+async function afLoad(){try{const j=await api('GET','/api/admin/fb?f='+AF.f);AF.list=j.list;AF.neu=j.neu;window.__fbneu=j.neu;await ucFetch(j.list.map(x=>x.uid).filter(Boolean));const w=q('#adfbw');if(w)w.innerHTML=fbAdmHtml();admBadge();j.list.forEach(r=>{if(r.st=='new')api('POST','/api/admin/fb/st',{id:r.id,st:'seen'}).catch(()=>{})})}catch(e){}}
 function admBadge(){const b=q('.cmadm');if(!b)return;let s=b.querySelector('.fbnb');if(AF.neu>0){if(!s){s=document.createElement('i');s.className='fbnb';b.appendChild(s)}s.textContent=AF.neu}else if(s)s.remove()}
 if(typeof cmAdmin=='function'){const o=cmAdmin;cmAdmin=function(){return`<div id="adfbw">${fbAdmHtml()}</div>`+o.apply(this,arguments)}}
 if(typeof adLoad=='function'){const o=adLoad;adLoad=function(){afLoad();return o.apply(this,arguments)}}
@@ -4666,12 +4694,12 @@ const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
 const nrmN=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/[4@]/g,'a').replace(/[5$]/g,'s').replace(/7/g,'t').replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');
 const BADN=['admin','bananenob','bananenop','banananob','bananob','bananaob','nobtime','moderator','owner','support','official','offiziell','staff','developer','entwickler','administrator','anthropic'];
 const susN=window.susN=s=>{const n=nrmN(s);if(!n)return false;return n=='mod'||n=='dev'||n=='admn'||n=='team'||BADN.some(b=>n.includes(b))};
-const amAdm=()=>!!(window.ME&&ME.adm);
+const amAdm=()=>!!((typeof ME!='undefined'&&ME)&&ME.adm);
 function nameWarn(){const i=q('#pfn');if(!i)return;let w=q('#pfnw');const bad=!amAdm()&&susN(i.value);if(bad&&!w){w=document.createElement('div');w.id='pfnw';w.className='cmm bad';i.after(w)}if(w){w.hidden=!bad;w.textContent=T('Dieser Name ist reserviert (Admin, Bananennob, NOBTIME und ähnliche). Bitte nimm einen anderen.','This name is reserved (Admin, Bananennob, NOBTIME and similar). Please pick another one.')}}
 document.addEventListener('input',e=>{if(e.target.id=='pfn')nameWarn()});
 {const o=pfPayload;pfPayload=function(){const r=o.apply(this,arguments);try{if(!amAdm()&&susN(r.n))r.n=''}catch(e){}return r}}
 /* Registrierung: verstaendliche Meldung */
-try{const o=window.errTx;if(typeof errTx=='function'){errTx=function(er){if(er&&er.code=='reserved')return T('Dieser Name ist reserviert. Bitte nimm einen anderen.','This name is reserved. Please pick another one.');return o.apply(this,arguments)}}}catch(e){}
+try{ERT.reserved=['Dieser Name ist reserviert. Bitte nimm einen anderen.','This name is reserved. Please pick another one.']}catch(e){}
 /* ---------- Admin: Nutzer ---------- */
 const AU={f:'all',sort:'seen',q:'',list:[],n:0,cnt:null,off:0,busy:false};
 const ago=ts=>{if(!ts)return'-';const d=Date.now()-ts;return d<300000?T('online','online'):d<3600000?Math.round(d/60000)+' min':d<86400000?Math.round(d/3600000)+' h':Math.round(d/86400000)+' d'};
@@ -4719,6 +4747,75 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-au]'
 new MutationObserver(()=>{qa('.fbm').forEach(m=>{if(m.__k)return;m.__k=1;const tag=m.querySelector('.fbtag');if(tag&&!/Bug|Problem|Idee|Idea|Sonstiges|Other/.test(tag.textContent)){}})}).observe(document.body,{childList:true,subtree:true});
 /* ---------- Fixes ---------- */
 setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
+})();
+
+</script>
+<script>
+/* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
+(function(){
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+const NTV='v150';
+try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
+/* ---------- 1. Fehlerberichte ---------- */
+let EN=0;const seen=new Set();
+function rep(msg,stack,src,line){try{msg=String(msg||'').slice(0,300);if(!msg||EN>=8)return;if(/ResizeObserver|Script error\.?$|Failed to fetch|Load failed|NetworkError|AbortError|cancelled|The operation was aborted|webkit-masked-url|extension:\/\//i.test(msg+' '+(src||'')))return;const k=msg+'|'+line;if(seen.has(k))return;seen.add(k);EN++;
+ const meta={v:NTV,ua:navigator.userAgent.slice(0,140),scr:innerWidth+'x'+innerHeight,view:(q('.view.on')||{}).id||'',cm:((typeof CM!='undefined'&&CM)&&CM.tab)||'',th:cfg.look||'',pwa:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)};
+ fetch(apiBase()+'/api/err',{method:'POST',headers:{'Content-Type':'application/json',...((typeof TK!='undefined'&&TK)?{Authorization:'Bearer '+TK}:{})},body:JSON.stringify({msg,stack:String(stack||'').slice(0,1500),src:String(src||'').slice(-80),line:+line||0,meta}),keepalive:true}).catch(()=>{})}catch(e){}}
+addEventListener('error',e=>{if(e&&e.message)rep(e.message,e.error&&e.error.stack,e.filename,e.lineno)});
+addEventListener('unhandledrejection',e=>{const r=e&&e.reason;if(!r||r.code)return;rep('Promise: '+(r.message||String(r)),r.stack,'',0)});
+/* ---------- 2. Ankuendigung ---------- */
+let ANN=null;
+function annShow(){let b=q('#annb');const dis=(()=>{try{return localStorage.getItem('nt.annx')}catch(e){return''}})();if(!ANN||dis==ANN.id){if(b)b.remove();document.body.classList.remove('annon');return}
+ if(!b){b=document.createElement('div');b.id='annb';document.body.appendChild(b)}b.className='k-'+ANN.kind;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>${esc(ANN.txt)}</span><button data-annx aria-label="${T('Schließen','Close')}"></button>`;document.body.classList.add('annon')}
+async function annLoad(){try{const r=await fetch(apiBase()+'/api/ann');const j=await r.json();ANN=j.ann;annShow()}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-annx]')&&ANN){try{localStorage.setItem('nt.annx',ANN.id)}catch(er){}annShow()}});
+setTimeout(annLoad,2500);setInterval(()=>{if(!document.hidden)annLoad()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)annLoad()});
+/* ---------- 3. Nachricht melden ---------- */
+const WHY=()=>[['insult',T('Beleidigung','Insult')],['spam','Spam'],['bad',T('Unangemessen','Inappropriate')],['other',T('Sonstiges','Other')]];
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('button,a,input,img.stk'))return;const b=t.closest('.chm .chb');if(!b)return;const m=b.closest('.chm');if(m.classList.contains('me'))return;const r=b.querySelector('.rxr[data-m]');if(!r||!(typeof LOG=='function')||!LOG())return;const id=r.dataset.m;
+ qa('.rpm').forEach(x=>x.remove());const d=document.createElement('div');d.className='rpm';d.innerHTML=`<b>${T('Nachricht melden','Report message')}</b>${WHY().map(([k,l])=>`<button data-rpw="${k}" data-v="${id}">${l}</button>`).join('')}<button class="rpc" data-rpw="x">${T('Abbrechen','Cancel')}</button>`;b.appendChild(d)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-rpw]');if(!b)return;e.stopPropagation();const box=b.closest('.rpm');if(b.dataset.rpw=='x'){box.remove();return}
+ try{await api('POST','/api/report',{id:+b.dataset.v,why:b.dataset.rpw});box.innerHTML=`<b>${T('Danke, wurde gemeldet.','Thanks, reported.')}</b>`}catch(er){box.innerHTML=`<b>${esc(errTx(er))}</b>`}setTimeout(()=>box.remove(),1800)},true);
+/* ---------- 4. Day One ---------- */
+const D1=Date.UTC(2026,11,8,23,0,0);
+try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day One',en:'Day One',dde:'In der ersten Woche nach dem Release dabei. Gibt es danach nie wieder.',den:'Joined in the first week after launch. Never available again.',f:()=>{const m=(typeof ME!='undefined'&&ME),c=m&&(m.created||Date.now());const ok=!!(c&&c<D1)||(()=>{try{return localStorage.getItem('nt.d1')=='1'}catch(e){return false}})();return{ok,p:ok?1:0,tx:ok?'Day One':Date.now()<D1?T('Konto erstellen','Create an account'):T('Vorbei','Over')}}})}catch(e){}
+setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
+/* ---------- 5. Was ist neu ---------- */
+const NEWS=[[T('Feedback direkt an den Entwickler','Feedback straight to the developer'),T('In den Einstellungen: Bugs und Ideen mit Bildern schicken, Antworten kommen in die App.','In settings: send bugs and ideas with images, replies arrive in the app.')],
+ [T('Bluetooth-Timer','Bluetooth timer'),T('GAN Smart Timer und GAN Halo unter Einstellungen > Eingabe.','GAN Smart Timer and GAN Halo under Settings > Input.')],
+ [T('Eigene Hintergründe','Custom backgrounds'),T('Fotos, GIFs und Videos als Hintergrund.','Photos, GIFs and videos as background.')],
+ [T('Pass und Cosmetics','Pass and cosmetics'),T('Animierte Rahmen, Namenseffekte und PB-Effekte im Profil.','Animated frames, name effects and PB effects in your profile.')],
+ ['Day One',T('Wer in der ersten Woche ein Konto erstellt, bekommt einen Badge, den es nie wieder gibt.','Create an account in the first week and get a badge that will never come back.')]];
+function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu','What is new')}</b></div><div class="wnl">${NEWS.map(([h,d],i)=>`<div class="wni" style="animation-delay:${.08+i*.07}s"><i>${i+1}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es','Let us go')}</button></div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',NTV)}catch(er){}sheetClose()}});
+function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==NTV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',NTV);return}if(q('#nx')||q('#intro'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
+window.wnOpen=()=>sheetOpen(wnHtml(),'wn');
+/* ---------- Admin: Tabs ---------- */
+let ADT='u';const AC={rep:null,err:null};
+function tabsHtml(){const n=k=>{const v=k=='fb'?(window.__fbneu||0):k=='rep'?(AC.rep||[]).filter(r=>!r.del).length:k=='err'?(AC.err||[]).length:0;return v?`<em>${v}</em>`:''};return`<div class="adtabs">${[['u',T('Nutzer','Users')],['fb','Feedback'],['rep',T('Meldungen','Reports')],['err',T('Fehler','Errors')],['ann',T('Ankündigung','Announce')]].map(([k,l])=>`<button class="${ADT==k?'on':''}" data-adt="${k}">${l}${n(k)}</button>`).join('')}</div>`}
+function annAdm(){const a=ANN;return`<div class="cmk">${T('Ankündigung an alle','Announcement to everyone')}</div>${a?`<div class="annprev k-${a.kind}"><b>${T('Aktiv','Active')}</b><p>${esc(a.txt)}</p><small>${a.until?T('Bis ','Until ')+new Date(a.until).toLocaleString():T('Ohne Ablauf','No end')}</small><button class="chip" data-ann="clear">${T('Entfernen','Remove')}</button></div>`:`<div class="cmm">${T('Gerade keine Ankündigung aktiv.','No announcement right now.')}</div>`}
+ <textarea class="cmi" id="annt" rows="3" maxlength="240" placeholder="${T('z. B. Wartung in 10 Minuten oder Bug ist gefixt, bitte neu laden','e.g. Maintenance in 10 minutes or bug is fixed, please reload')}"></textarea>
+ <div class="annk"><span>${T('Art','Type')}</span><button class="on" data-annk="info">Info</button><button data-annk="warn">${T('Warnung','Warning')}</button><button data-annk="ok">${T('Gute Nachricht','Good news')}</button></div>
+ <div class="annk"><span>${T('Dauer','Duration')}</span><select id="annh"><option value="1">1 h</option><option value="6">6 h</option><option value="24" selected>24 h</option><option value="72">3 ${T('Tage','days')}</option><option value="0">${T('Bis ich es entferne','Until I remove it')}</option></select></div>
+ <button class="fbsend" data-ann="send">${T('An alle senden','Send to everyone')}</button><div class="cmm" id="annst"></div>`}
+function repAdm(){const L=AC.rep;if(!L)return'<div class="cmm">...</div>';if(!L.length)return`<div class="cmm">${T('Keine Meldungen.','No reports.')}</div>`;const W={insult:T('Beleidigung','Insult'),spam:'Spam',bad:T('Unangemessen','Inappropriate'),other:T('Sonstiges','Other')};
+ return L.map(r=>`<div class="afb${r.del?' done':''}"><div class="afh"><div class="afn"><button class="aflk" data-cm="o-user" data-v="${r.uid}">@${esc(r.u||'?')}</button><small>${r.n}× ${T('gemeldet','reported')} · ${(r.why||'').split(',').map(w=>W[w]||w).join(', ')} · ${new Date(r.ts).toLocaleString()}</small></div>${r.del?`<span class="fbtag">${T('gelöscht','deleted')}</span>`:''}</div><p class="aft">${esc(r.txt||'')}</p><div class="chips">${r.del?'':`<button class="chip on" data-rpa="del" data-v="${r.msg}">${T('Nachricht löschen','Delete message')}</button>`}<button class="chip" data-rpa="user" data-v="${r.uid}">${T('Nutzer ansehen','View user')}</button><button class="chip" data-rpa="ok" data-v="${r.msg}">${T('Ignorieren','Dismiss')}</button></div></div>`).join('')}
+function errAdm(){const L=AC.err;if(!L)return'<div class="cmm">...</div>';if(!L.length)return`<div class="cmm">${T('Keine Fehler. Sehr gut.','No errors. Nice.')}</div>`;
+ return`<div class="chips"><button class="chip" data-era="all">${T('Alle löschen','Clear all')}</button></div>`+L.map(r=>`<div class="afb"><div class="afh"><div class="afn"><b class="erm">${esc(r.msg)}</b><small>${r.n}× · ${T('zuletzt','last')} ${new Date(r.last).toLocaleString()}</small></div><button class="aumx" data-era="one" data-v="${r.id}"></button></div><div class="afm">${[r.meta.v,r.meta.pwa?'App':'Browser',r.meta.view,r.meta.cm,r.meta.th,r.meta.scr,(r.meta.ua||'').match(/iPhone OS [\d_]+|iPad|Android [\d.]+|Mac OS X [\d_]+|Windows NT [\d.]+/)?.[0]].filter(Boolean).map(esc).join(' · ')}</div>${r.stack?`<details class="ers"><summary>Stack</summary><pre>${esc(r.stack)}</pre></details>`:''}</div>`).join('')}
+async function adExtra(){try{const[a,b]=await Promise.all([api('GET','/api/admin/reports'),api('GET','/api/admin/errs')]);AC.rep=a.list;AC.err=b.list}catch(e){}paintAd()}
+function paintAd(){const w=q('#adw');if(!w)return;w.dataset.t=ADT;const t=q('#adtw');if(t)t.innerHTML=tabsHtml();const r=q('#adrep');if(r)r.innerHTML=repAdm();const e=q('#aderr');if(e)e.innerHTML=errAdm();const n=q('#adann');if(n&&!n.contains(document.activeElement))n.innerHTML=annAdm()}
+if(typeof cmAdmin=='function'){const o=cmAdmin;cmAdmin=function(){const H=o.apply(this,arguments);const m=H.match(/^<div id="adfbw">[\s\S]*?<\/div>(?=<div class="cmm" id="ads">)/);const fb=m?m[0]:'',rest=m?H.slice(fb.length):H;
+ return`<div id="adtw">${tabsHtml()}</div><div id="adw" data-t="${ADT}"><div class="adsec" data-s="u">${rest}</div><div class="adsec" data-s="fb">${fb}</div><div class="adsec" data-s="rep"><div class="cmk">${T('Gemeldete Nachrichten','Reported messages')}</div><div id="adrep">${repAdm()}</div></div><div class="adsec" data-s="err"><div class="cmk">${T('Fehler aus der App','Errors from the app')}</div><div id="aderr">${errAdm()}</div></div><div class="adsec" data-s="ann"><div id="adann">${annAdm()}</div></div></div>`}}
+if(typeof adLoad=='function'){const o=adLoad;adLoad=function(){adExtra();annLoad().then(paintAd);return o.apply(this,arguments)}}
+let AK='info';
+document.addEventListener('click',async e=>{const t=e.target;
+ const tb=t.closest('[data-adt]');if(tb){ADT=tb.dataset.adt;paintAd();return}
+ const k=t.closest('[data-annk]');if(k){AK=k.dataset.annk;qa('[data-annk]').forEach(x=>x.classList.toggle('on',x===k));return}
+ const an=t.closest('[data-ann]');if(an){try{if(an.dataset.ann=='clear')await api('POST','/api/admin/ann',{clear:1});else{const txt=q('#annt').value.trim();if(!txt)return;await api('POST','/api/admin/ann',{txt,kind:AK,hours:+q('#annh').value});try{localStorage.removeItem('nt.annx')}catch(er){}}await annLoad();const n=q('#adann');if(n)n.innerHTML=annAdm();const s=q('#annst');if(s&&an.dataset.ann!='clear'){s.className='cmm ok';s.textContent=T('Gesendet. Alle sehen es oben als Banner.','Sent. Everyone sees it as a banner at the top.')}}catch(er){}return}
+ const ra=t.closest('[data-rpa]');if(ra){const a=ra.dataset.rpa,v=ra.dataset.v;try{if(a=='del'){await api('POST','/api/admin/delmsg',{id:+v});await api('POST','/api/admin/reports/clear',{msg:+v})}else if(a=='ok')await api('POST','/api/admin/reports/clear',{msg:+v});else if(a=='user'){const x=document.createElement('button');x.dataset.cm='o-user';x.dataset.v=v;x.hidden=true;q('#cmb').appendChild(x);x.click();x.remove();return}}catch(er){}adExtra();return}
+ const er=t.closest('[data-era]');if(er){try{await api('POST','/api/admin/errs/clear',er.dataset.era=='all'?{all:1}:{id:+er.dataset.v})}catch(x){}adExtra();return}});
+/* Admin-Knopf: Summe offener Dinge */
+setInterval(async()=>{try{if(!(typeof ME!='undefined'&&ME)||!ME.adm||document.hidden)return;const[a,b]=await Promise.all([api('GET','/api/admin/reports'),api('GET','/api/admin/errs')]);AC.rep=a.list;AC.err=b.list;const n=a.list.filter(r=>!r.del).length;const btn=q('.cmadm');if(btn){let s=btn.querySelector('.rpnb');if(n){if(!s){s=document.createElement('i');s.className='rpnb';btn.appendChild(s)}s.textContent=n}else if(s)s.remove()}}catch(e){}},90000);
 })();
 
 </script>
