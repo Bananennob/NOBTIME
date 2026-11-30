@@ -1205,11 +1205,11 @@ body.run #btchip{display:none}
 body.smp #v-set.on{display:flex!important;flex-direction:column}
 body.smp #v-set>h2{order:0}
 body.smp #shead{display:block;order:1;margin:-4px 2px 12px;color:var(--mut);font-size:13.5px;line-height:1.4}
-body.smp #stabs,body.smp #v-set>.nse{display:none!important}
-body.smp #v-set>.card{display:none!important}
-body.smp #v-set>.card.smk{display:block!important;order:var(--so)}
+body.smp #stabs{display:none!important}body.smp #v-set>.nse{order:1}body.smp #shead{order:0}
+body.smp:not(.sq) #v-set>.card{display:none!important}
+body.smp:not(.sq) #v-set>.card.smk{display:block!important;order:var(--so)}
 #smore{display:none}
-body.smp #smore{display:block;order:50;margin-top:6px}
+body.smp:not(.sq) #smore{display:block;order:50;margin-top:6px}
 .smbtn{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:2px 10px;padding:16px 18px;border-radius:20px;border:1px dashed color-mix(in srgb,var(--ac) 45%,var(--line));background:color-mix(in srgb,var(--ac) 8%,transparent);color:var(--fg);font:inherit;cursor:pointer}
 .smbtn b{font-size:15.5px}.smbtn span{grid-column:1;font-size:12.5px;color:var(--mut)}.smbtn i{grid-row:1/3;grid-column:2;font-style:normal;font-size:22px;color:var(--mut)}
 body:not(.smp) #sless{display:block;margin:0 0 8px}
@@ -1253,6 +1253,25 @@ body.ltall #ltabs .chip.tic{width:auto;padding:0 13px 0 8px;gap:6px}
 body.ltall #ltabs .chip.tic span{display:inline!important;font-weight:600;font-size:13px}
 body.ltall #ltabs{flex-wrap:wrap!important;overflow:visible!important;gap:6px!important}
 #nav button:not([data-go]) .nvl{font-size:8.5px;letter-spacing:-.01em}
+/* v146 */
+#ntea{order:60;padding:16px 18px!important;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--line))!important;background:color-mix(in srgb,var(--ac) 7%,var(--card))!important}
+body.sq #ntea{display:none}
+.eah{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:6px}.eah b{font-size:15px}
+.eab{display:inline-block;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#ntea p{margin:0;font-size:13px;line-height:1.5;color:var(--mut)}#ntea .eaf{margin-top:8px;font-size:12px}
+.nxh .eab{align-self:flex-start;width:max-content;margin-bottom:6px}
+/* Onboarding Uebergaenge */
+#nx .nxc.ob{overflow:hidden}
+#nx .nxc.ob.obsw>*:not(.obd){animation:obin .5s cubic-bezier(.2,.8,.2,1) both}
+#nx .nxc.ob.obsw>*:nth-child(2){animation-delay:.04s}#nx .nxc.ob.obsw>*:nth-child(3){animation-delay:.1s}#nx .nxc.ob.obsw>*:nth-child(4){animation-delay:.16s}#nx .nxc.ob.obsw>*:nth-child(5){animation-delay:.22s}
+@keyframes obin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+#nx .obd i{transition:width .35s,background .35s}
+#nx .nxc.ob.obsw .obd i.on{animation:obdot .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes obdot{from{width:7px;opacity:.5}}
+#nxo{position:fixed;inset:0;z-index:59;pointer-events:none}
+#nxo.out{opacity:0;transition:opacity .25s}#nxo.out .nxc{transform:translateY(30px);transition:transform .25s}
+body.smp.sq #v-set>.card{order:2}body.smp #v-set>#ntea{order:60}
+body.smp #v-set>#ntea{display:block!important}body.smp.sq #v-set>#ntea{display:none!important}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3994,6 +4013,7 @@ tcRow();
 if(!cfg.pvq&&!localStorage.getItem('nt.onb')){cfg.pvp='wid';try{apply()}catch(e){}}
 {const o=wlApply;wlApply=function(){const keep=cfg.pvp;const r=o.apply(this,arguments);if(keep&&cfg.pvp!==keep){cfg.pvp=keep;apply();try{if(keep=='wid'){if(cfg.pos&&cfg.pos.wp==null)cfg.pos.wp=firstFree('wp');if(!cfg.ord.includes('wp'))cfg.ord.push('wp')}ordApply();gridApply()}catch(e){}S('nt.c',cfg);try{render()}catch(e){}}return r}}
 function pvArt(w){return`<svg viewBox="0 0 80 110" class="pvart"><rect x="6" y="6" width="68" height="${w?20:20}" rx="5" class="a1"/>${w?'':'<g class="a3"><rect x="56" y="10" width="4" height="4"/><rect x="60" y="14" width="4" height="4"/><rect x="52" y="14" width="4" height="4"/><rect x="56" y="14" width="4" height="4"/><rect x="64" y="14" width="4" height="4"/><rect x="56" y="18" width="4" height="4"/></g>'}<rect x="18" y="38" width="44" height="14" rx="3" class="a2"/><rect x="6" y="64" width="${w?32:68}" height="38" rx="5" class="a1"/>${w?'<rect x="42" y="64" width="32" height="38" rx="5" class="a1"/><g class="a3"><rect x="54" y="74" width="5" height="5"/><rect x="59" y="79" width="5" height="5"/><rect x="49" y="79" width="5" height="5"/><rect x="54" y="79" width="5" height="5"/><rect x="64" y="79" width="5" height="5"/><rect x="54" y="84" width="5" height="5"/></g>':''}</svg>`}
+window.pvAsk=(...a)=>pvAsk(...a);
 function pvAsk(){if(!window.sheetOpen)return;sheetOpen(`<div class="obd"><i></i><i></i><i></i><i class="on"></i></div><div class="nxh"><b>${T('Scramble-Vorschau','Scramble preview')}</b><span>${T('Wo soll der kleine Würfel mit dem Scramble sein?','Where should the small cube with the scramble go?')}</span></div>
  <div class="pvq"><button data-pvq="wid">${pvArt(1)}<b>${T('Als Widget unten','As a widget below')}</b><small>${T('Beliebt','Popular')}</small></button><button data-pvq="bar">${pvArt(0)}<b>${T('Oben in der Scramble-Leiste','In the scramble bar on top')}</b></button></div>
  <div class="k sub" style="text-align:center;margin-top:8px">${T('Kannst du jederzeit in den Einstellungen ändern.','You can change this anytime in Settings.')}</div>`,'ob')}
@@ -4471,6 +4491,32 @@ document.body.classList.add('ltall');
 /* ---------- Startscreen: einfaches Layout ---------- */
 try{if(!WLS.some(x=>x.id=='simple'))WLS.unshift({id:'simple',n:T('Einfach','Simple'),rows:[['wr'],['wa','wg']]});wlRender()}catch(e){}
 if(!cfg.wsm){cfg.wsm=1;if(!cfg.wlay||cfg.wlay=='std'){try{wlApply('simple');S('nt.c',cfg);render()}catch(e){}}else S('nt.c',cfg)}
+})();
+
+</script>
+<script>
+/* ===== v146: Suche in einfacher Ansicht, fluessiges Onboarding, Early-Access-Info ===== */
+(function(){
+const q=s=>document.querySelector(s);
+/* ---------- Suche ---------- */
+document.addEventListener('input',e=>{if(e.target.id=='ssq')document.body.classList.toggle('sq',!!e.target.value.trim())});
+/* ---------- Info: Early Access ---------- */
+function info(){const v=q('#v-set');if(!v||q('#ntea'))return;const d=document.createElement('div');d.id='ntea';d.className='card';
+ d.innerHTML=`<div class="eah"><span class="eab">Early Access</span><b>${T('NOBTIME ist noch ganz am Anfang','NOBTIME is still at the very beginning')}</b></div><p>${T('Das Ziel ist, dass NOBTIME irgendwann in den App Store und den Play Store kommt. Wie lange das dauert, kann ich noch nicht sagen. Bis dahin kannst du NOBTIME über Teilen und "Zum Home-Bildschirm" wie eine echte App nutzen.','The goal is to bring NOBTIME to the App Store and Play Store one day. I can not say yet how long that will take. Until then you can use NOBTIME like a real app via Share and "Add to Home Screen".')}</p><p class="eaf">${T('Feedback und Ideen gerne in den Community-Chat.','Feedback and ideas are welcome in the community chat.')}</p>`;v.appendChild(d)}
+info();
+/* ---------- Onboarding fluessig ---------- */
+let keep=0;
+{const o=sheetClose;const nc=function(){const d=q('#nx');if(Date.now()<keep&&d&&d.querySelector('.nxc.ob'))return;o.apply(this,arguments)};sheetClose=nc;window.sheetClose=window.nxClose=nc}
+{const o=sheetOpen;const no=function(html,cls){const d=q('#nx'),c=d&&d.querySelector('.nxc');if(c&&c.classList.contains('ob')&&/class="obd"/.test(html)){c.innerHTML=html;if(cls)cls.split(' ').forEach(k=>k&&c.classList.add(k));return d}
+ const r=o.apply(this,arguments);return r};sheetOpen=no;window.sheetOpen=no}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nx="ob-th"]');if(!b||cfg.pvq||!window.pvAsk)return;e.stopImmediatePropagation();e.preventDefault();try{window.lkUse&&lkUse(b.dataset.v)}catch(er){}localStorage.setItem('nt.onb','1');setTimeout(()=>pvAsk(),40)},true);
+function dots(c){const o=c.querySelector('.obd');if(!o)return;const n=cfg.pvq?3:4,is=[...o.children];if(is.length<n){for(let i=is.length;i<n;i++)o.appendChild(document.createElement('i'))}}
+function wire(){const c=q('#nx .nxc.ob');if(!c||c.__ob)return;c.__ob=1;dots(c);let h=c.offsetHeight;
+ new MutationObserver(()=>{dots(c);const from=h;c.style.height='auto';const to=c.offsetHeight;c.classList.remove('obsw');void c.offsetWidth;c.classList.add('obsw');
+  if(Math.abs(to-from)>2){c.style.height=from+'px';void c.offsetHeight;c.style.transition='height .38s cubic-bezier(.2,.8,.2,1)';c.style.height=to+'px';setTimeout(()=>{c.style.height='';c.style.transition='';h=c.offsetHeight},400)}else h=to}).observe(c,{childList:true})}
+new MutationObserver(()=>{if(q('#nx .nxc.ob'))wire()}).observe(document.body,{childList:true});
+/* Early-Access-Hinweis im Willkommens-Schritt */
+new MutationObserver(()=>{const c=q('#nx .nxc.ob');if(!c)return;const h=c.querySelector('.nxh');if(h&&/Willkommen|Welcome/.test(h.textContent)&&!c.querySelector('.eab')){h.insertAdjacentHTML('afterbegin','<span class="eab">Early Access</span>')}}).observe(document.body,{childList:true,subtree:true});
 })();
 
 </script>
