@@ -1272,6 +1272,44 @@ body.sq #ntea{display:none}
 #nxo.out{opacity:0;transition:opacity .25s}#nxo.out .nxc{transform:translateY(30px);transition:transform .25s}
 body.smp.sq #v-set>.card{order:2}body.smp #v-set>#ntea{order:60}
 body.smp #v-set>#ntea{display:block!important}body.smp.sq #v-set>#ntea{display:none!important}
+/* v148 Feedback */
+.nxc.fbwide{max-height:88vh!important;display:flex;flex-direction:column}
+#fbsh{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.fbk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.fbk button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 12px;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.fbk button b{font-size:14px}.fbk button span{font-size:11.5px;color:var(--mut);line-height:1.3}
+.fbk button.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+#fbt{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--fg);font:inherit;font-size:15px;line-height:1.45;resize:vertical;min-height:110px}
+.fbim{display:flex;gap:8px;margin:10px 0}
+.fbim span,.fbim button{position:relative;width:72px;height:72px;border-radius:14px;flex:none;background:#111 center/cover}
+.fbim button{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px dashed rgba(255,255,255,.28);background:rgba(255,255,255,.04);color:var(--mut);font:inherit;font-size:11.5px;cursor:pointer}.fbim button b{font-size:22px;font-weight:300;line-height:1}
+.fbim i{position:absolute;right:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:#000;border:1.5px solid rgba(255,255,255,.4);cursor:pointer}
+.fbim i::before,.fbim i::after{content:'';position:absolute;left:5px;top:9px;width:10px;height:2px;background:#fff;transform:rotate(45deg)}.fbim i::after{transform:rotate(-45deg)}
+.fbacc{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);margin-bottom:10px}
+.fbacc input{margin-top:3px;width:18px;height:18px;accent-color:var(--ac)}.fbacc b{display:block;font-size:13.5px}.fbacc em{font-style:normal;font-size:12px;color:var(--mut)}.fbacc.off{opacity:.8}
+.fbsend{width:100%;padding:14px;border:0;border-radius:999px;background:var(--ac);color:var(--acT,#fff);font:inherit;font-weight:800;font-size:15px;cursor:pointer}.fbsend:disabled{opacity:.6}
+.fbok{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 6px 8px}
+.fbok svg{width:54px;height:54px;fill:none;stroke:var(--ok,#4ade80);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:fbpop .45s cubic-bezier(.2,1.4,.4,1)}@keyframes fbpop{from{transform:scale(.4);opacity:0}}
+.fbok b{font-size:18px}.fbok span{font-size:13px;color:var(--mut);max-width:300px}
+.fbm,.afb{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:8px}
+.fbm p,.afb .aft{margin:6px 0 0;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.fbmh{display:flex;align-items:center;gap:8px}.fbmh small{font-size:11px;color:var(--mut)}.fbmh .fbrd{color:var(--ok,#4ade80);margin-left:auto}
+.fbtag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.03em;background:rgba(255,255,255,.1)}
+.fbtag.t-bug{background:rgba(255,92,108,.2);color:#ff8a96}.fbtag.t-prob{background:rgba(255,184,77,.2);color:#ffc46b}.fbtag.t-idea{background:rgba(77,141,255,.22);color:#8fb6ff}
+.fbrep{margin-top:8px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,transparent);border-left:3px solid var(--ac)}.fbrep b{font-size:11.5px;color:var(--ac)}.fbrep p{margin:3px 0 0;font-size:13px;white-space:pre-wrap}
+.fbdot{display:none;width:9px;height:9px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 8px #ff4d5e}.fbdot.on{display:inline-block}
+.fbea{margin-top:10px}
+#fbtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-20px);z-index:80;padding:11px 18px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ac) 50%,transparent);background:rgba(14,17,26,.96);color:var(--fg);font:inherit;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.3s}#fbtoast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+/* Admin */
+.fbah{display:flex;justify-content:space-between;align-items:center}.fbnew{font-style:normal;color:#ff8a96;margin-left:6px}
+.fbf{display:flex;gap:4px}.fbf button{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:11px;letter-spacing:0;text-transform:none}.fbf .on{background:var(--ac);color:var(--acT,#fff);border-color:var(--ac)}
+.afb.new{border-color:color-mix(in srgb,#ff5c6c 50%,var(--line))}.afb.done{opacity:.7}
+.afh{display:flex;align-items:center;gap:10px}.afn{flex:1;min-width:0;display:flex;flex-direction:column}.afn small{font-size:11px;color:var(--mut)}.aflk{all:unset;cursor:pointer;font-weight:700}
+.afi{display:flex;gap:6px;margin-top:8px}.afth{width:64px;height:64px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06) center/cover;cursor:pointer}
+.afth:not([style*=url])::after{content:'Bild';font-size:10px;color:var(--mut)}
+.afm{margin-top:6px;font-size:10.5px;color:var(--mut)}
+.afr{display:flex;gap:8px;align-items:flex-end;margin-top:8px}.afr textarea{flex:1;min-height:40px;resize:vertical}
+.cmadm{position:relative}.fbnb{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#ff4d5e;color:#fff;font:800 10px/17px system-ui;font-style:normal;text-align:center}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -4516,6 +4554,76 @@ function wire(){const c=q('#nx .nxc.ob');if(!c||c.__ob)return;c.__ob=1;dots(c);l
   if(Math.abs(to-from)>2){c.style.height=from+'px';void c.offsetHeight;c.style.transition='height .38s cubic-bezier(.2,.8,.2,1)';c.style.height=to+'px';setTimeout(()=>{c.style.height='';c.style.transition='';h=c.offsetHeight},400)}else h=to}).observe(c,{childList:true})}
 new MutationObserver(()=>{if(q('#nx .nxc.ob'))wire()}).observe(document.body,{childList:true});
 
+})();
+
+</script>
+<script>
+/* ===== v148: Feedback an den Admin ===== */
+(function(){
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+const KN={bug:['Bug',T('Etwas funktioniert nicht','Something is broken')],prob:[T('Problem','Problem'),T('Etwas ist unklar oder nervt','Something is confusing or annoying')],idea:[T('Idee','Idea'),T('Wunsch oder Verbesserung','Wish or improvement')],other:[T('Sonstiges','Other'),T('Alles andere','Anything else')]};
+const FB={k:'bug',imgs:[],acc:true,sent:false,busy:false,mine:null,un:0};
+const ago=ts=>{const d=Date.now()-(ts||0);return d<3600000?Math.max(1,Math.round(d/60000))+' min':d<86400000?Math.round(d/3600000)+' h':Math.round(d/86400000)+' d'};
+function toast(t){let d=q('#fbtoast');if(!d){d=document.createElement('button');d.id='fbtoast';document.body.appendChild(d);d.onclick=()=>{d.classList.remove('on');open()}}d.textContent=t;d.classList.add('on');clearTimeout(toast.tm);toast.tm=setTimeout(()=>d.classList.remove('on'),5000)}
+/* ---------- Bild verkleinern ---------- */
+function shrink(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{let best=null;for(const [mx,qq] of [[1400,.75],[1100,.6],[800,.55]]){const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);best=c.toDataURL('image/jpeg',qq);if(best.length<450000)break}URL.revokeObjectURL(u);ok(best)};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+/* ---------- Sheet ---------- */
+function html(){if(FB.sent)return`<div class="fbok"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><b>${T('Danke für dein Feedback','Thanks for your feedback')}</b><span>${FB.acc&&LOG()?T('Ich schau es mir an. Wenn ich antworte, siehst du es hier unter "Deine Feedbacks".','I will take a look. If I reply, you will see it here under "Your feedback".'):T('Ich schau es mir an.','I will take a look.')}</span></div><div class="nxb"><button class="chip" data-fb="new">${T('Noch eins schicken','Send another')}</button><button class="chip on" data-fb="close">${T('Fertig','Done')}</button></div>${mineHtml()}`;
+ return`<div class="lksh-h"><div><b>Feedback</b><span>${T('Geht direkt an den Entwickler, nicht in den Chat.','Goes straight to the developer, not to the chat.')}</span></div><button class="chip" data-fb="close">${T('Schließen','Close')}</button></div>
+ <div id="fbsh"><div class="fbk">${Object.keys(KN).map(k=>`<button class="${FB.k==k?'on':''}" data-fbk="${k}"><b>${KN[k][0]}</b><span>${KN[k][1]}</span></button>`).join('')}</div>
+ <textarea id="fbt" maxlength="3000" rows="5" placeholder="${FB.k=='bug'?T('Was ist passiert? Was hast du davor gemacht?','What happened? What did you do before?'):FB.k=='idea'?T('Was wünschst du dir?','What would you like?'):T('Schreib es einfach hier rein.','Write it here.')}">${esc(FB.txt||'')}</textarea>
+ <div class="fbim">${FB.imgs.map((d,i)=>`<span style="background-image:url(${d})"><i data-fbx="${i}" aria-label="${T('Entfernen','Remove')}"></i></span>`).join('')}${FB.imgs.length<3?`<button data-fb="img"><b>+</b>${T('Bild','Image')}</button>`:''}</div>
+ <input type="file" id="fbf" accept="image/*" multiple hidden>
+ <label class="fbacc${LOG()?'':' off'}"><input type="checkbox" id="fbacc"${FB.acc&&LOG()?' checked':''}${LOG()?'':' disabled'}><span><b>${T('Mein Konto mitschicken','Include my account')}</b><em>${LOG()?T('Damit ich dir antworten kann','So I can reply to you'):T('Melde dich in der Community an, damit ich dir antworten kann. Ohne Konto geht es trotzdem.','Sign in to the community so I can reply. It also works without an account.')}</em></span></label>
+ ${FB.err?`<div class="cmm bad">${esc(FB.err)}</div>`:''}
+ <button class="fbsend" data-fb="send"${FB.busy?' disabled':''}>${FB.busy?T('Wird gesendet ...','Sending ...'):T('Feedback senden','Send feedback')}</button>${mineHtml()}</div>`}
+function mineHtml(){const L=FB.mine;if(!LOG()||!L||!L.length)return'';return`<div class="cmk" style="margin-top:18px">${T('Deine Feedbacks','Your feedback')}</div>${L.map(r=>`<div class="fbm"><div class="fbmh"><span class="fbtag t-${r.kind}">${(KN[r.kind]||KN.other)[0]}</span><small>${ago(r.ts)}</small>${r.rep?`<small class="fbrd">${T('Beantwortet','Answered')}</small>`:''}</div><p>${esc(r.txt||(r.img?T('(nur Bild)','(image only)'):''))}</p>${r.rep?`<div class="fbrep"><b>${T('Antwort','Reply')}</b><p>${esc(r.rep)}</p></div>`:''}</div>`).join('')}`}
+function paint(){const s=q('#nx .fbwide');if(!s)return;const t=q('#fbt');if(t)FB.txt=t.value;s.innerHTML=html()}
+async function loadMine(read){if(!LOG())return;try{const j=await api('GET','/api/fb/mine'+(read?'?read=1':''));FB.mine=j.list;const un=read?0:j.un;if(un>FB.un&&!read)toast(T('Neue Antwort auf dein Feedback','New reply to your feedback'));FB.un=un;dot();paint()}catch(e){}}
+function open(){FB.sent=false;FB.err='';if(!window.sheetOpen)return;sheetOpen(html(),'lkwide fbwide');loadMine(true)}
+window.fbOpen=open;
+document.addEventListener('click',async e=>{const t=e.target;
+ if(t.closest('[data-fbopen]')){open();return}
+ const k=t.closest('[data-fbk]');if(k){FB.k=k.dataset.fbk;paint();return}
+ const x=t.closest('[data-fbx]');if(x){FB.imgs.splice(+x.dataset.fbx,1);paint();return}
+ const b=t.closest('[data-fb]');if(!b)return;const a=b.dataset.fb;
+ if(a=='close'){if(q('#fbt'))FB.txt=q('#fbt').value;sheetClose();return}
+ if(a=='img'){q('#fbf').click();return}
+ if(a=='new'){FB.sent=false;paint();return}
+ if(a=='send'){const txt=(q('#fbt').value||'').trim();FB.txt=txt;if(!txt&&!FB.imgs.length){FB.err=T('Schreib kurz, worum es geht.','Write a few words about it.');paint();return}
+  FB.acc=!!(q('#fbacc')&&q('#fbacc').checked);FB.busy=true;FB.err='';paint();
+  const meta={v:(document.querySelector('meta[name=ntv]')||{}).content||'',ua:navigator.userAgent.slice(0,160),scr:innerWidth+'x'+innerHeight,lang:cfg.lang||'',pwa:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches),view:(q('.view.on')||{}).id||''};
+  try{await api('POST','/api/fb',{kind:FB.k,txt,imgs:FB.imgs,acc:FB.acc,meta});FB.sent=true;FB.txt='';FB.imgs=[];if(q('#fbt'))q('#fbt').value='';loadMine(true)}catch(er){FB.err=er.code=='slow'?T('Kurz warten und nochmal senden.','Wait a moment and send again.'):er.code=='too_big'?T('Die Bilder sind zu groß.','The images are too large.'):T('Senden hat nicht geklappt. Bist du online?','Sending failed. Are you online?')}
+  FB.busy=false;paint()}});
+document.addEventListener('change',async e=>{if(e.target.id=='fbacc')FB.acc=e.target.checked;if(e.target.id!='fbf')return;const fs=[...e.target.files].slice(0,3-FB.imgs.length);if(q('#fbt'))FB.txt=q('#fbt').value;for(const f of fs){try{FB.imgs.push(await shrink(f))}catch(er){}}paint()});
+/* ---------- Einstiege ---------- */
+function rows(){const v=q('#v-set');if(!v||q('#fbrow'))return;const r=document.createElement('div');r.className='card popcard smk';r.id='fbrow';r.dataset.g='d';r.style.setProperty('--so',9);r.innerHTML=`<button class="prow" data-fbopen><em class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></em><span>${T('Feedback senden','Send feedback')}</span><b><i class="fbdot"></i></b><i>›</i></button>`;const ea=q('#ntea');ea?v.insertBefore(r,ea):v.appendChild(r);
+ const f=q('#ntea .eaf');if(f)f.outerHTML=`<button class="chip on fbea" data-fbopen>${T('Feedback senden','Send feedback')}</button>`}
+function dot(){qa('.fbdot').forEach(d=>d.classList.toggle('on',FB.un>0))}
+rows();setTimeout(rows,1200);
+document.addEventListener('click',e=>{if(e.target.closest('[data-go="set"]'))setTimeout(()=>{rows();if(window.__smkFix)try{}catch(er){}},80)});
+setTimeout(()=>loadMine(false),4000);setInterval(()=>{if(!document.hidden)loadMine(false)},180000);
+/* ---------- Admin ---------- */
+const AF={f:'open',list:null,neu:0};
+function fbAdmHtml(){const L=AF.list;return`<div class="cmk fbah"><span>Feedback${AF.neu?` <em class="fbnew">${AF.neu} ${T('neu','new')}</em>`:''}</span><span class="fbf"><button class="${AF.f=='open'?'on':''}" data-afb="f" data-v="open">${T('Offen','Open')}</button><button class="${AF.f=='all'?'on':''}" data-afb="f" data-v="all">${T('Alle','All')}</button></span></div><div id="adfb">${!L?'<div class="cmm">...</div>':!L.length?`<div class="cmm">${T('Kein offenes Feedback.','No open feedback.')}</div>`:L.map(r=>{const o=r.uid?uObj(r.uid):null;return`<div class="afb ${r.st}">
+ <div class="afh">${o?`<button class="chav" data-cm="o-user" data-v="${r.uid}">${avSvg(o,34)}</button><div class="afn"><button class="aflk" data-cm="o-user" data-v="${r.uid}">${nameHtml(o)}</button><small>@${esc(r.u||'')} · ${ago(r.ts)}</small></div>`:`<div class="afn"><b>${T('Anonym','Anonymous')}</b><small>${ago(r.ts)}</small></div>`}<span class="fbtag t-${r.kind}">${(KN[r.kind]||KN.other)[0]}</span></div>
+ ${r.txt?`<p class="aft">${esc(r.txt)}</p>`:''}${r.ni?`<div class="afi">${Array.from({length:r.ni},(_,i)=>`<button data-afimg="${r.id}:${i}" class="afth"></button>`).join('')}</div>`:''}
+ <div class="afm">${[r.meta.v,r.meta.pwa?'App':'Browser',r.meta.scr,r.meta.view,(r.meta.ua||'').match(/iPhone|iPad|Android|Mac|Windows|Linux/)?.[0]].filter(Boolean).map(esc).join(' · ')}</div>
+ ${r.rep?`<div class="fbrep"><b>${T('Deine Antwort','Your reply')} · ${ago(r.rts)}</b><p>${esc(r.rep)}</p></div>`:''}
+ ${r.uid?`<div class="afr"><textarea class="cmi" id="afr${r.id}" rows="2" maxlength="2000" placeholder="${r.rep?T('Nochmal antworten ...','Reply again ...'):T('Antworten ...','Reply ...')}"></textarea><button class="chip on" data-afb="rep" data-v="${r.id}">${T('Senden','Send')}</button></div>`:''}
+ <div class="chips">${r.st!='done'?`<button class="chip" data-afb="done" data-v="${r.id}">${T('Erledigt','Done')}</button>`:`<button class="chip" data-afb="open" data-v="${r.id}">${T('Wieder öffnen','Reopen')}</button>`}<button class="chip" data-afb="del" data-v="${r.id}">${T('Löschen','Delete')}</button></div></div>`}).join('')}</div>`}
+async function afLoad(){try{const j=await api('GET','/api/admin/fb?f='+AF.f);AF.list=j.list;AF.neu=j.neu;await ucFetch(j.list.map(x=>x.uid).filter(Boolean));const w=q('#adfbw');if(w)w.innerHTML=fbAdmHtml();admBadge();j.list.forEach(r=>{if(r.st=='new')api('POST','/api/admin/fb/st',{id:r.id,st:'seen'}).catch(()=>{})})}catch(e){}}
+function admBadge(){const b=q('.cmadm');if(!b)return;let s=b.querySelector('.fbnb');if(AF.neu>0){if(!s){s=document.createElement('i');s.className='fbnb';b.appendChild(s)}s.textContent=AF.neu}else if(s)s.remove()}
+if(typeof cmAdmin=='function'){const o=cmAdmin;cmAdmin=function(){return`<div id="adfbw">${fbAdmHtml()}</div>`+o.apply(this,arguments)}}
+if(typeof adLoad=='function'){const o=adLoad;adLoad=function(){afLoad();return o.apply(this,arguments)}}
+document.addEventListener('click',async e=>{const im=e.target.closest('[data-afimg]');if(im){const[id,i]=im.dataset.afimg.split(':');try{const j=await api('GET',`/api/admin/fb/img?id=${id}&i=${i}`);if(j.img){if(im.style.backgroundImage){const w=window.open();if(w)w.document.write(`<img src="${j.img}" style="max-width:100%">`)}else im.style.backgroundImage=`url(${j.img})`}}catch(er){}return}
+ const b=e.target.closest('[data-afb]');if(!b)return;const a=b.dataset.afb,v=b.dataset.v;
+ if(a=='f'){AF.f=v;AF.list=null;q('#adfbw').innerHTML=fbAdmHtml();afLoad();return}
+ if(a=='rep'){const t=q('#afr'+v);const txt=t&&t.value.trim();if(!txt)return;b.disabled=true;try{await api('POST','/api/admin/fb/reply',{id:+v,txt})}catch(er){}afLoad();return}
+ if(a=='done'||a=='open'){try{await api('POST','/api/admin/fb/st',{id:+v,st:a=='done'?'done':'seen'})}catch(er){}afLoad();return}
+ if(a=='del'){if(!confirm(T('Feedback löschen?','Delete feedback?')))return;try{await api('POST','/api/admin/fb/st',{id:+v,del:1})}catch(er){}afLoad()}});
+/* Admin: Zahl neuer Feedbacks am Admin-Knopf */
+setTimeout(async()=>{try{if(!LOG())return;const j=await api('GET','/api/adminkey');if(!j.adm)return;const k=await api('GET','/api/admin/fb?f=open');AF.neu=k.neu;admBadge();setInterval(admBadge,4000)}catch(e){}},5000);
 })();
 
 </script>

@@ -1,5 +1,5 @@
 // NOBTIME community server: Cloudflare Worker + SQLite Durable Object (no external database needed).
-const SCHEMA=[
+const SCHEMA=["CREATE TABLE IF NOT EXISTS fb(id INTEGER PRIMARY KEY AUTOINCREMENT,uid TEXT,kind TEXT,txt TEXT,imgs TEXT,meta TEXT,ts INTEGER,st TEXT DEFAULT 'new',rep TEXT,rts INTEGER,seen INTEGER DEFAULT 0)",
 "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,u TEXT NOT NULL,ulc TEXT NOT NULL UNIQUE,salt TEXT,hash TEXT,rs TEXT,rh TEXT,created INTEGER,prof TEXT,pub TEXT,img TEXT,seen INTEGER,fn INTEGER DEFAULT 0,ft INTEGER DEFAULT 0)",
 "CREATE TABLE IF NOT EXISTS tokens(th TEXT PRIMARY KEY,uid TEXT,created INTEGER)",
 "CREATE TABLE IF NOT EXISTS sync(uid TEXT,idx INTEGER,part TEXT,ts INTEGER,PRIMARY KEY(uid,idx))",
@@ -83,6 +83,9 @@ async function handle(req,env){
   let rows;if(after)rows=(await q('SELECT id,uid,txt,att,ts FROM msgs WHERE room=? AND del=0 AND id>? ORDER BY id ASC LIMIT ?',room,after,lim).all()).results;else rows=((await q('SELECT id,uid,txt,att,ts FROM msgs WHERE room=? AND del=0 ORDER BY id DESC LIMIT ?',room,lim).all()).results||[]).reverse();
   const gone=((await q('SELECT id FROM msgs WHERE room=? AND del=1 ORDER BY id DESC LIMIT 60',room).all()).results||[]).map(r=>r.id);
   return J({list:(rows||[]).map(r=>({id:r.id,uid:r.uid,txt:r.txt,att:pj(r.att,null),ts:r.ts})),gone})}
+ if(P=='/api/fb'&&req.method=='POST'){const kind=['bug','prob','idea','other'].includes(body.kind)?body.kind:'other',txt=String(body.txt||'').trim().slice(0,3000);const imgs=(Array.isArray(body.imgs)?body.imgs:[]).filter(x=>typeof x=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(x)&&x.length<520000).slice(0,3);if(!txt&&!imgs.length)return ER('empty');if(imgs.join('').length>1400000)return ER('too_big');
+  const uid=ME&&body.acc!==false?ME.id:null;const l=uid?await q('SELECT MAX(ts) t FROM fb WHERE uid=?',uid).first():await q('SELECT COUNT(*) n FROM fb WHERE uid IS NULL AND ts>?',now()-3600000).first();if(uid?(l&&l.t&&now()-l.t<20000):(l&&l.n>=30))return ER('slow',429);
+  const meta=JSON.stringify(body.meta&&typeof body.meta=='object'?body.meta:{}).slice(0,800);const r=await q('INSERT INTO fb(uid,kind,txt,imgs,meta,ts) VALUES(?,?,?,?,?,?)',uid,kind,txt,JSON.stringify(imgs),meta,now()).run();return J({ok:true,id:r.meta&&r.meta.last_row_id})}
  if(!ME)return ER('auth',401);
  if(ME.ban&&P!='/api/logout')return ER('banned',403);
  await q('UPDATE users SET seen=? WHERE id=?',now(),ME.id).run();
@@ -94,6 +97,7 @@ async function handle(req,env){
   if(ex&&k=='d')return J({ok:true,dup:true,v:ex.v});
   if(ex&&!(v>=0&&(ex.v<0||v<ex.v)))return J({ok:true,kept:true,v:ex.v});
   await q('INSERT INTO chal(k,pz,per,uid,v,t,ts) VALUES(?,?,?,?,?,?,?) ON CONFLICT(k,pz,per,uid) DO UPDATE SET v=excluded.v,t=excluded.t,ts=excluded.ts',k,pz,per,ME.id,v,JSON.stringify(t),nw).run();return J({ok:true,v})}
+ if(P=='/api/fb/mine'&&req.method=='GET'){const rows=(await q('SELECT id,kind,txt,ts,st,rep,rts,seen,LENGTH(imgs) li FROM fb WHERE uid=? ORDER BY id DESC LIMIT 30',ME.id).all()).results||[];const un=rows.filter(r=>r.rep&&!r.seen).length;if(url.searchParams.get('read')=='1')await q('UPDATE fb SET seen=1 WHERE uid=? AND rep IS NOT NULL',ME.id).run();return J({list:rows.map(r=>({id:r.id,kind:r.kind,txt:r.txt,ts:r.ts,st:r.st,rep:r.rep,rts:r.rts,img:r.li>4})),un})}
  if(P=='/api/email'&&req.method=='GET')return J({em:ME.em||''});
  if(P=='/api/email'&&req.method=='POST'){const em=String(body.em||'').trim().slice(0,80);if(em&&!EMR.test(em))return ER('bad_email');await q('UPDATE users SET em=? WHERE id=?',em||null,ME.id).run();return J({ok:true})}
  if(P=='/api/adminkey'&&req.method=='GET'){const r=await q("SELECT v FROM cfg WHERE k='adminhash'").first();return J({set:!!(env.ADMIN_KEY||r),adm:isAdm(ME)})}
@@ -102,6 +106,10 @@ async function handle(req,env){
   if(!ok){const n=(ME.fn||0)+1;await q('UPDATE users SET fn=?,ft=? WHERE id=?',n,n>=5?now()+30000:0,ME.id).run();return ER('bad_key',401)}
   await q('UPDATE users SET adm=1,fn=0,ft=0 WHERE id=?',ME.id).run();return J({ok:true,adm:true,created})}
  if(P.startsWith('/api/admin/')){if(!isAdm(ME))return ER('forbidden',403);
+  if(P=='/api/admin/fb'&&req.method=='GET'){const f=url.searchParams.get('f')||'open';const rows=(await q(`SELECT f.id,f.uid,f.kind,f.txt,f.meta,f.ts,f.st,f.rep,f.rts,f.imgs,u.u FROM fb f LEFT JOIN users u ON u.id=f.uid ${f=='all'?'':"WHERE f.st!='done'"} ORDER BY f.id DESC LIMIT 60`).all()).results||[];const cnt=await q("SELECT COUNT(*) n FROM fb WHERE st='new'").first();return J({list:rows.map(r=>({id:r.id,uid:r.uid,u:r.u,kind:r.kind,txt:r.txt,meta:pj(r.meta,{}),ts:r.ts,st:r.st,rep:r.rep,rts:r.rts,ni:(pj(r.imgs,[])||[]).length})),neu:cnt?cnt.n:0})}
+  if(P=='/api/admin/fb/img'&&req.method=='GET'){const r=await q('SELECT imgs FROM fb WHERE id=?',+url.searchParams.get('id')||0).first();const a=r?pj(r.imgs,[]):[];return J({img:a[+url.searchParams.get('i')||0]||null})}
+  if(P=='/api/admin/fb/reply'&&req.method=='POST'){const txt=String(body.txt||'').trim().slice(0,2000);if(!txt)return ER('empty');await q("UPDATE fb SET rep=?,rts=?,seen=0,st='done' WHERE id=?",txt,now(),+body.id||0).run();return J({ok:true})}
+  if(P=='/api/admin/fb/st'&&req.method=='POST'){const st=['new','seen','done'].includes(body.st)?body.st:'seen';if(body.del)await q('DELETE FROM fb WHERE id=?',+body.id||0).run();else await q('UPDATE fb SET st=? WHERE id=?',st,+body.id||0).run();return J({ok:true})}
   if(P=='/api/admin/users'&&req.method=='GET'){const s=(url.searchParams.get('q')||'').toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,20),off=Math.max(0,+url.searchParams.get('off')||0);const rows=(await q('SELECT id,u,ulc,adm,em,prof,pub,seen,created,ban,banr,(SELECT COUNT(*) FROM msgs WHERE uid=users.id AND del=0) mc FROM users WHERE ulc LIKE ? ORDER BY seen DESC LIMIT 40 OFFSET ?','%'+s+'%',off).all()).results||[];const tot=await q('SELECT COUNT(*) n FROM users').first(),mt=await q('SELECT COUNT(*) n FROM msgs WHERE del=0').first();return J({list:rows.map(r=>({...pubU(r),created:r.created,em:r.em||'',ban:r.ban||0,banr:r.banr||'',mc:r.mc,adm:isAdm(r)})),total:tot.n,msgs:mt.n})}
   if(P=='/api/admin/rooms'&&req.method=='GET'){const rows=(await q("SELECT r.id,r.name,r.code,(SELECT COUNT(*) FROM members WHERE room=r.id) n,(SELECT COUNT(*) FROM msgs WHERE room=r.id AND del=0) mc FROM rooms r WHERE r.kind='group' ORDER BY mc DESC LIMIT 60").all()).results||[];return J({list:rows})}
   if(P=='/api/admin/ban'&&req.method=='POST'){const id=String(body.id||''),on=body.on?1:0;const t=await q('SELECT * FROM users WHERE id=?',id).first();if(!t)return ER('notfound',404);if(isAdm(t))return ER('forbidden',403);await q('UPDATE users SET ban=?,banr=? WHERE id=?',on,String(body.reason||'').slice(0,100),id).run();if(on)await q('DELETE FROM tokens WHERE uid=?',id).run();return J({ok:true})}
