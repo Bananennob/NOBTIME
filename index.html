@@ -1378,6 +1378,17 @@ body.annon #app{padding-top:calc(env(safe-area-inset-top,0px) + 62px)!important}
 #dccard .dcic{width:36px;height:36px;border-radius:11px;flex:none}#dccard div{flex:1;min-width:0}#dccard b{display:block;font-size:14px}#dccard small{font-size:11.5px;color:var(--mut)}
 #dccard .chip{background:#5865f2!important;border-color:#5865f2!important;color:#fff!important}
 .dcx{position:relative;flex:none;width:24px;height:24px;border:0;border-radius:50%;background:rgba(255,255,255,.08);cursor:pointer}.dcx::before,.dcx::after{content:'';position:absolute;left:6px;top:11px;width:12px;height:1.5px;background:var(--mut);transform:rotate(45deg)}.dcx::after{transform:rotate(-45deg)}
+.dclh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.dclh svg{width:30px;height:30px;color:#5865f2}.dclh b{font-size:21px}
+.dclp{color:var(--mut);font-size:14px;line-height:1.5;margin:0 0 14px}
+.dclc{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:rgba(88,101,242,.14);border:1px solid rgba(88,101,242,.5)}
+.dclc code{flex:1;font:700 26px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--tx)}
+.dclt{margin:10px 2px 4px;font-size:12.5px;color:var(--mut)}
+#dclrow b.dclok{color:#3ddc84}
+.dcbs{display:flex;gap:12px;align-items:flex-start;padding:11px 4px;font-size:13.5px;line-height:1.5;border-top:1px solid var(--line)}
+.dcbs>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 inherit;font-style:normal;background:rgba(255,255,255,.08)}
+.dcbs.ok>i{background:#3ddc84}.dcbs.ok>i::after{content:'';width:9px;height:5px;border:2px solid #06210f;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.dcbs>div{flex:1;min-width:0}.dcbs .cmi{margin-top:8px}
+.dcbr{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.dcbr code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -4763,7 +4774,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV='v152';
+const NTV='v153';
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -4790,7 +4801,7 @@ const D1=Date.UTC(2026,11,8,23,0,0);
 try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day One',en:'Day One',dde:'In der ersten Woche nach dem Release dabei. Gibt es danach nie wieder.',den:'Joined in the first week after launch. Never available again.',f:()=>{const m=(typeof ME!='undefined'&&ME),c=m&&(m.created||Date.now());const ok=!!(c&&c<D1)||(()=>{try{return localStorage.getItem('nt.d1')=='1'}catch(e){return false}})();return{ok,p:ok?1:0,tx:ok?'Day One':Date.now()<D1?T('Konto erstellen','Create an account'):T('Vorbei','Over')}}})}catch(e){}
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
-const NEWS=[[T('Bananennob auf Discord','Bananennob on Discord'),T('Voice, Challenges, Daily-Ergebnisse und alle Updates. Knopf im Community-Chat und in den Einstellungen.','Voice, challenges, Daily results and all updates. Button in the community chat and in settings.')],[T('Feedback direkt an den Entwickler','Feedback straight to the developer'),T('In den Einstellungen: Bugs und Ideen mit Bildern schicken, Antworten kommen in die App.','In settings: send bugs and ideas with images, replies arrive in the app.')],
+const NEWS=[[T('Discord verbinden','Link Discord'),T('Einstellungen > Discord verbinden: Code holen, auf dem Discord /link eingeben und automatisch Rollen wie Day One und Ranked bekommen.','Settings > Link Discord: get a code, type /link on the Discord and get roles like Day One and Ranked automatically.')],[T('Bananennob auf Discord','Bananennob on Discord'),T('Voice, Challenges, Daily-Ergebnisse und alle Updates. Knopf im Community-Chat und in den Einstellungen.','Voice, challenges, Daily results and all updates. Button in the community chat and in settings.')],[T('Feedback direkt an den Entwickler','Feedback straight to the developer'),T('In den Einstellungen: Bugs und Ideen mit Bildern schicken, Antworten kommen in die App.','In settings: send bugs and ideas with images, replies arrive in the app.')],
  [T('Bluetooth-Timer','Bluetooth timer'),T('GAN Smart Timer und GAN Halo unter Einstellungen > Eingabe.','GAN Smart Timer and GAN Halo under Settings > Input.')],
  [T('Eigene Hintergründe','Custom backgrounds'),T('Fotos, GIFs und Videos als Hintergrund.','Photos, GIFs and videos as background.')],
  [T('Pass und Cosmetics','Pass and cosmetics'),T('Animierte Rahmen, Namenseffekte und PB-Effekte im Profil.','Animated frames, name effects and PB effects in your profile.')],
@@ -4852,6 +4863,59 @@ function dcBtns(){const inv=window.__dinv;const v=q('#v-set');let r=q('#dcrow');
  const ch=q('#cmb.chatv');if(ch&&!q('#dccard')&&!(()=>{try{return localStorage.getItem('nt.dcx')}catch(e){return 0}})()){const d=document.createElement('div');d.id='dccard';d.innerHTML=`<span class="dcic">${DCI}</span><div><b>${T('Bananennob auf Discord','Bananennob on Discord')}</b><small>${T('Voice, Challenges und alle Updates','Voice, challenges and all updates')}</small></div><button class="chip on" data-dcj>${T('Beitreten','Join')}</button><button class="dcx" data-dcx aria-label="x"></button>`;ch.prepend(d)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-dcj]')&&window.__dinv){window.open(__dinv,'_blank','noopener');return}if(e.target.closest('[data-dcx]')){try{localStorage.setItem('nt.dcx','1')}catch(er){}const c=q('#dccard');if(c)c.remove()}});
 new MutationObserver(()=>{if(window.__dinv&&q('#cmb.chatv')&&!q('#dccard'))dcBtns()}).observe(document.body,{childList:true,subtree:true});
+window.DCI=DCI;window.__dcHook={adm:f=>{const o=dcAdm;dcAdm=function(){return o.apply(this,arguments)+f()}},load:f=>{const o=dcLoad;dcLoad=async function(){await o.apply(this,arguments);await f()}},render:()=>{const w=q('#addc');if(w)w.innerHTML=dcAdm()}};
+})();
+
+</script>
+<script>
+/* v153: NOBTIME Discord bot - account link in settings, bot setup in admin */
+(function(){
+const q=s=>document.querySelector(s);
+const DCI=window.DCI||'';
+/* ---------- Settings: link Discord ---------- */
+let DCL=null;
+async function dclState(){if(typeof TK=='undefined'||!TK){DCL=null;return}try{const m=await api('GET','/api/me');DCL=!!m.dc}catch(e){DCL=null}dclRow()}
+function dclRow(){const v=q('#v-set'),base=q('#dcrow');if(!v||!base)return;let r=q('#dclrow');if(typeof TK=='undefined'||!TK){if(r)r.remove();return}
+ if(!r){r=document.createElement('div');r.className='card popcard smk';r.id='dclrow';r.dataset.g='d';r.style.setProperty('--so',8);base.after(r)}
+ r.innerHTML=`<button class="prow" data-dcl><em class="ic dcic">${DCI}</em><span>${T('Discord verbinden','Link Discord')}</span><b class="${DCL?'dclok':''}">${DCL?T('Verbunden','Linked'):T('Rollen holen','Get roles')}</b><i>›</i></button>`}
+setInterval(()=>{if(q('#dcrow')&&!q('#dclrow')&&typeof TK!='undefined'&&TK){dclRow();if(DCL===null)dclState()}},1500);
+function codeHtml(c){return`<div class="dclh">${DCI}<b>${T('Discord verbinden','Link Discord')}</b></div>
+ <p class="dclp">${T('Gib diesen Befehl auf dem Bananennob-Discord ein. Du bekommst automatisch deine Rollen wie Day One und Ranked.','Type this command on the Bananennob Discord. You get your roles like Day One and Ranked automatically.')}</p>
+ <div class="dclc"><code>/link ${c.code}</code><button class="chip" data-dclcp="/link ${c.code}">${T('Kopieren','Copy')}</button></div>
+ <div class="dclt" data-exp="${c.exp}"></div>
+ <div class="nxb"><button class="chip" data-dcj>${T('Discord öffnen','Open Discord')}</button>${DCL?`<button class="chip" data-dclun>${T('Trennen','Unlink')}</button>`:''}<button class="chip on" data-dclx>${T('Fertig','Done')}</button></div>`}
+let tmr=0;function tick(){const t=q('.dclt');if(!t){clearInterval(tmr);return}const s=Math.max(0,Math.round((+t.dataset.exp-Date.now())/1000));t.textContent=s?T('Code gültig noch ','Code valid for ')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):T('Code abgelaufen. Öffne das Fenster neu.','Code expired. Open this again.')}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-dcl]')){try{const c=await api('POST','/api/dc/code');sheetOpen(codeHtml(c),'dcl');clearInterval(tmr);tick();tmr=setInterval(tick,1000)}catch(er){(window.toast||alert)(T('Bitte zuerst einloggen.','Please log in first.'))}return}
+ const cp=e.target.closest('[data-dclcp]');if(cp){try{await navigator.clipboard.writeText(cp.dataset.dclcp);cp.textContent=T('Kopiert','Copied')}catch(er){}return}
+ if(e.target.closest('[data-dclx]')){window.sheetClose&&sheetClose();setTimeout(dclState,800);return}
+ if(e.target.closest('[data-dclun]')){try{await api('POST','/api/dc/unlink');DCL=false;dclRow();window.sheetClose&&sheetClose()}catch(er){}return}
+});
+/* ---------- Admin: bot setup ---------- */
+let DCB=null;
+const cpb=(v,l)=>`<button class="chip" data-dcbcp="${esc(v)}">${l||T('Kopieren','Copy')}</button>`;
+function botHtml(){const b=DCB;if(!b)return'';const st=(n,t,done)=>`<div class="dcbs ${done?'ok':''}"><i>${done?'':n}</i><div>${t}</div></div>`;
+ return`<div class="cmk" style="margin-top:22px">${T('NOBTIME-Bot','NOBTIME bot')}</div>
+ <div class="dcst ${b.ready?'ok':''}">${DCI}<div><b>${b.ready?T('Bot läuft','Bot is running'):T('Bot noch nicht eingerichtet','Bot not set up yet')}</b><span>${b.ready?T('Regeln mit Knopf, Willkommen, Speed-Rollen und /link sind aktiv.','Rules button, welcome, speed roles and /link are active.')+(b.n?' '+b.n+T(' Mitglieder.',' members.'):''):T('Einmal einrichten, dann läuft alles von selbst.','Set it up once, then everything runs on its own.')}</span></div></div>
+ ${st(1,T('Öffne <b>discord.com/developers/applications</b>, klick <b>New Application</b> und nenne sie <b>NOBTIME</b>.','Open <b>discord.com/developers/applications</b>, click <b>New Application</b> and name it <b>NOBTIME</b>.')+`<div class="dcbr"><button class="chip" data-dcbgo="https://discord.com/developers/applications">${T('Öffnen','Open')}</button></div>`,b.app)}
+ ${st(2,T('Unter <b>General Information</b>: Application ID und Public Key hier einfügen.','Under <b>General Information</b>: paste Application ID and Public Key here.')+`<input class="cmi" id="dcbapp" placeholder="Application ID" value="${esc(b.app)}"><input class="cmi" id="dcbpk" placeholder="Public Key" value="${esc(b.pk)}">`,b.app&&b.pk)}
+ ${st(3,T('Links auf <b>Bot</b>: <b>Reset Token</b>, Token kopieren und hier einfügen. Weiter unten <b>Server Members Intent</b> einschalten und speichern.','Left side <b>Bot</b>: <b>Reset Token</b>, copy the token and paste it here. Further down turn on <b>Server Members Intent</b> and save.')+`<input class="cmi" id="dcbtok" type="password" autocomplete="off" placeholder="${b.tok?T('Token gespeichert (neuen einfügen, optional)','Token saved (paste a new one, optional)'):'Bot Token'}">`,b.tok)}
+ <div class="dcbtn"><button class="fbsend" data-dcb="save">${T('Speichern','Save')}</button></div>
+ ${st(4,T('Zurück auf <b>General Information</b>: diese Adresse bei <b>Interactions Endpoint URL</b> einfügen und speichern.','Back on <b>General Information</b>: paste this at <b>Interactions Endpoint URL</b> and save.')+`<div class="dcbr"><code>${esc(b.ix)}</code>${cpb(b.ix)}</div>`,b.ready)}
+ ${st(5,T('Bot auf deinen Server holen. Server Bananennob auswählen und bestätigen.','Add the bot to your server. Pick Bananennob and confirm.')+(b.invite?`<div class="dcbr"><button class="chip" data-dcbgo="${esc(b.invite)}">${T('Bot einladen','Invite bot')}</button></div>`:''),b.ready)}
+ ${st(6,T('Alles einrichten: Rollen, Regeln mit Knopf, Willkommen, Speed-Rollen und /link.','Set up everything: roles, rules button, welcome, speed roles and /link.'),b.ready)}
+ <div class="dcbtn"><button class="fbsend" data-dcb="setup"${b.app&&b.pk&&b.tok?'':' disabled'}>${b.ready?T('Neu einrichten','Set up again'):T('Server einrichten','Set up server')}</button></div><div class="cmm" id="dcbmsg"></div>`}
+__dcHook.adm(botHtml);
+async function dcbLoad(){try{DCB=await api('GET','/api/admin/dcbot')}catch(e){}__dcHook.render()}
+__dcHook.load(dcbLoad);
+const ERRS={bad_app:['Die Application ID stimmt nicht (nur Zahlen).','The Application ID is wrong (numbers only).'],bad_pk:['Der Public Key stimmt nicht (64 Zeichen).','The Public Key is wrong (64 characters).'],bad_tok:['Das sieht nicht wie ein Bot-Token aus.','That does not look like a bot token.'],missing:['Erst Schritt 2 und 3 ausfüllen und speichern.','Fill in step 2 and 3 and save first.'],bad_token:['Discord kennt den Token nicht. Bitte neu kopieren.','Discord does not know the token. Copy it again.'],not_in_guild:['Der Bot ist noch nicht auf deinem Server. Mach Schritt 5.','The bot is not on your server yet. Do step 5.'],no_guild:['Server nicht gefunden. Stimmt der Einladungslink oben?','Server not found. Is the invite link above right?'],no_rules:['Kein Rules-Kanal gefunden.','No rules channel found.']};
+document.addEventListener('click',async e=>{
+ const go=e.target.closest('[data-dcbgo]');if(go){window.open(go.dataset.dcbgo,'_blank','noopener');return}
+ const cp=e.target.closest('[data-dcbcp]');if(cp){try{await navigator.clipboard.writeText(cp.dataset.dcbcp);cp.textContent=T('Kopiert','Copied')}catch(er){}return}
+ const b=e.target.closest('[data-dcb]');if(!b)return;const m=q('#dcbmsg');const say=(t,ok)=>{const mm=q('#dcbmsg');if(mm){mm.className='cmm '+(ok?'ok':'bad');mm.textContent=t}};
+ try{if(b.dataset.dcb=='save'){const body={app:(q('#dcbapp')||{}).value||'',pk:(q('#dcbpk')||{}).value||''};const t=((q('#dcbtok')||{}).value||'').trim();if(t)body.tok=t;await api('POST','/api/admin/dcbot',body);await dcbLoad();say(T('Gespeichert. Jetzt Schritt 4 und 5.','Saved. Now step 4 and 5.'),true)}
+  else{b.disabled=true;say(T('Richte ein ...','Setting up ...'),true);const j=await api('POST','/api/admin/dcbot/setup',{});await dcbLoad();say(T('Fertig. Schau in deinen Discord.','Done. Check your Discord.')+(j.log&&j.log.includes('members_intent')?' '+T('Hinweis: Server Members Intent ist aus, alte Mitglieder haben die Member-Rolle noch nicht.','Note: Server Members Intent is off, old members do not have the Member role yet.'):''),true)}}
+ catch(er){const x=ERRS[er.code];say(x?T(x[0],x[1]):T('Hat nicht geklappt.','Did not work.')+(er.code?' ('+er.code+')':''),false);b.disabled=false}});
 })();
 
 </script>
