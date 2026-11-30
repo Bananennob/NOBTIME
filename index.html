@@ -1421,6 +1421,11 @@ body.run #pbt,body.insp #pbt{opacity:0!important;pointer-events:none}
  body.run #v-timer>.stage{grid-column:1/-1!important;justify-self:stretch}
  #pbt{left:auto!important;right:calc(12px + env(safe-area-inset-right,0px))!important;width:min(400px,46vw);bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;margin:0!important}
 }
+/* Helle Looks (Swiss Mono, Sketchbook): Namen und Level im Chat waren weiss auf hell */
+body.lk-sm .nm[style*="#ffffff"],body.paper .nm[style*="#ffffff"]{--n1:#15171c!important;--n2:#15171c!important;color:#15171c!important}
+body.lk-sm .lvp,body.paper .lvp{background:rgba(0,0,0,.06)!important;color:#2b2f38!important;border-color:rgba(0,0,0,.22)!important}
+body.lk-sm .chn i,body.paper .chn i{color:#5d6270!important}
+body.paper .brand .logo img{filter:invert(1) brightness(.25)}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3315,7 +3320,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v156';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v157';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
