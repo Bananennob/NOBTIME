@@ -4502,7 +4502,7 @@ const q=s=>document.querySelector(s);
 document.addEventListener('input',e=>{if(e.target.id=='ssq')document.body.classList.toggle('sq',!!e.target.value.trim())});
 /* ---------- Info: Early Access ---------- */
 function info(){const v=q('#v-set');if(!v||q('#ntea'))return;const d=document.createElement('div');d.id='ntea';d.className='card';
- d.innerHTML=`<div class="eah"><span class="eab">Early Access</span><b>${T('NOBTIME ist noch ganz am Anfang','NOBTIME is still at the very beginning')}</b></div><p>${T('Das Ziel ist, dass NOBTIME irgendwann in den App Store und den Play Store kommt. Wie lange das dauert, kann ich noch nicht sagen. Bis dahin kannst du NOBTIME über Teilen und "Zum Home-Bildschirm" wie eine echte App nutzen.','The goal is to bring NOBTIME to the App Store and Play Store one day. I can not say yet how long that will take. Until then you can use NOBTIME like a real app via Share and "Add to Home Screen".')}</p><p class="eaf">${T('Feedback und Ideen gerne in den Community-Chat.','Feedback and ideas are welcome in the community chat.')}</p>`;v.appendChild(d)}
+ d.innerHTML=`<div class="eah"><span class="eab">${T('Ausblick','Coming up')}</span><b>${T('App Store und Play Store','App Store and Play Store')}</b></div><p>${T('NOBTIME läuft gerade im Browser. Das Ziel ist, dass NOBTIME irgendwann auch in den App Store und den Play Store kommt. Wie lange das dauert, kann ich noch nicht sagen. Bis dahin kannst du NOBTIME über Teilen und "Zum Home-Bildschirm" wie eine echte App nutzen.','NOBTIME runs in the browser right now. The goal is to bring it to the App Store and Play Store one day. I can not say yet how long that will take. Until then you can use NOBTIME like a real app via Share and "Add to Home Screen".')}</p><p class="eaf">${T('Feedback und Ideen gerne in den Community-Chat.','Feedback and ideas are welcome in the community chat.')}</p>`;v.appendChild(d)}
 info();
 /* ---------- Onboarding fluessig ---------- */
 let keep=0;
@@ -4515,8 +4515,7 @@ function wire(){const c=q('#nx .nxc.ob');if(!c||c.__ob)return;c.__ob=1;dots(c);l
  new MutationObserver(()=>{dots(c);const from=h;c.style.height='auto';const to=c.offsetHeight;c.classList.remove('obsw');void c.offsetWidth;c.classList.add('obsw');
   if(Math.abs(to-from)>2){c.style.height=from+'px';void c.offsetHeight;c.style.transition='height .38s cubic-bezier(.2,.8,.2,1)';c.style.height=to+'px';setTimeout(()=>{c.style.height='';c.style.transition='';h=c.offsetHeight},400)}else h=to}).observe(c,{childList:true})}
 new MutationObserver(()=>{if(q('#nx .nxc.ob'))wire()}).observe(document.body,{childList:true});
-/* Early-Access-Hinweis im Willkommens-Schritt */
-new MutationObserver(()=>{const c=q('#nx .nxc.ob');if(!c)return;const h=c.querySelector('.nxh');if(h&&/Willkommen|Welcome/.test(h.textContent)&&!c.querySelector('.eab')){h.insertAdjacentHTML('afterbegin','<span class="eab">Early Access</span>')}}).observe(document.body,{childList:true,subtree:true});
+
 })();
 
 </script>
