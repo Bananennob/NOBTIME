@@ -1378,6 +1378,27 @@ body.annon #app{padding-top:calc(env(safe-area-inset-top,0px) + 62px)!important}
 #dccard .dcic{width:36px;height:36px;border-radius:11px;flex:none}#dccard div{flex:1;min-width:0}#dccard b{display:block;font-size:14px}#dccard small{font-size:11.5px;color:var(--mut)}
 #dccard .chip{background:#5865f2!important;border-color:#5865f2!important;color:#fff!important}
 .dcx{position:relative;flex:none;width:24px;height:24px;border:0;border-radius:50%;background:rgba(255,255,255,.08);cursor:pointer}.dcx::before,.dcx::after{content:'';position:absolute;left:6px;top:11px;width:12px;height:1.5px;background:var(--mut);transform:rotate(45deg)}.dcx::after{transform:rotate(-45deg)}
+/* v155: Einstellungen Discord und Feedback */
+#dcrow .dcic,#dclrow .dcic{background:linear-gradient(135deg,var(--ac),var(--ac2))!important;color:#111}
+.prow span small.psub{display:block;margin-top:3px;font-size:12.5px;line-height:1.3;font-weight:500;color:var(--mut);white-space:normal}
+.prow b.pgo{padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--ac) 18%,transparent);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);color:var(--tx);font-weight:700;font-size:13px}
+/* Chat: Rahmen-Avatare duerfen nicht seitlich scrollen */
+#chl{overflow-x:hidden!important;overscroll-behavior-x:none;padding-right:10px!important}
+body.smp:not(.sq) #v-set>#dcrow{display:block!important;order:10}
+body.smp:not(.sq) #v-set>#fbrow{display:block!important;order:11}
+#cmm:empty{display:none}
+.chn .chx{font:700 11px/1 inherit!important;height:20px!important;min-height:0!important;min-width:0!important;padding:0 7px!important;display:inline-grid;place-items:center;align-self:center;margin-left:2px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut);cursor:pointer}
+.chn .chx[data-cm=o-bnc]{color:#ff6b78;border-color:rgba(255,77,94,.35);background:rgba(255,77,94,.08)}
+/* PB-Zeile in der Zeitenliste: Klasse pbx kollidierte mit dem 40px-Knopf */
+.rw3.pbx{width:auto!important;height:auto!important;place-items:initial!important;align-items:center!important;color:inherit!important;border-bottom:1px solid var(--line)!important;background:color-mix(in srgb,var(--ac) 7%,transparent)!important;border-radius:12px}
+/* PB-Toast nicht ueber offenen Fenstern */
+body:has(#sh:not([hidden])) #pbt,body:has(#ds:not([hidden])) #pbt,body:has(#cm:not([hidden])) #pbt,body:has(#pop:not([hidden])) #pbt,body:has(#nx:not([hidden])) #pbt{opacity:0!important;pointer-events:none}
+body.run #pbt,body.insp #pbt{opacity:0!important;pointer-events:none}
+#v-timer{overflow-x:hidden!important}
+.afth::after{content:none!important}
+#afview{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px calc(16px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+#afview img{max-width:100%;max-height:78vh;border-radius:14px;object-fit:contain}
+#afview button{padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:600 15px inherit}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3272,7 +3293,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v69';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v155';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4852,6 +4873,26 @@ function dcBtns(){const inv=window.__dinv;const v=q('#v-set');let r=q('#dcrow');
  const ch=q('#cmb.chatv');if(ch&&!q('#dccard')&&!(()=>{try{return localStorage.getItem('nt.dcx')}catch(e){return 0}})()){const d=document.createElement('div');d.id='dccard';d.innerHTML=`<span class="dcic">${DCI}</span><div><b>${T('Bananennob auf Discord','Bananennob on Discord')}</b><small>${T('Voice, Challenges und alle Updates','Voice, challenges and all updates')}</small></div><button class="chip on" data-dcj>${T('Beitreten','Join')}</button><button class="dcx" data-dcx aria-label="x"></button>`;ch.prepend(d)}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-dcj]')&&window.__dinv){window.open(__dinv,'_blank','noopener');return}if(e.target.closest('[data-dcx]')){try{localStorage.setItem('nt.dcx','1')}catch(er){}const c=q('#dccard');if(c)c.remove()}});
 new MutationObserver(()=>{if(window.__dinv&&q('#cmb.chatv')&&!q('#dccard'))dcBtns()}).observe(document.body,{childList:true,subtree:true});
+})();
+
+</script>
+<script>
+/* v155: Feinschliff nach Komplett-Test */
+(function(){
+const q=s=>document.querySelector(s);
+function setRows(){const d=q('#dcrow .prow'),f=q('#fbrow .prow');
+ if(d&&!d.dataset.x){d.dataset.x=1;const s=d.querySelector('span');if(s)s.innerHTML=`${T('Discord-Community','Discord community')}<small class="psub">${T('Voice, Challenges, Updates','Voice, challenges, updates')}</small>`;const b=d.querySelector('b');if(b){b.className='pgo';b.textContent=T('Beitreten','Join')}}
+ if(f&&!f.dataset.x){f.dataset.x=1;const s=f.querySelector('span');if(s)s.innerHTML=`${T('Feedback senden','Send feedback')}<small class="psub">${T('Bugs und Ideen direkt an mich','Bugs and ideas, straight to me')}</small>`}}
+new MutationObserver(setRows).observe(document.body,{childList:true,subtree:true});setTimeout(setRows,1500);
+/* Daily-Rangliste blieb beim ersten Oeffnen auf 'Laedt...' (CH.ck war noch leer) */
+try{const o=chalLoad;chalLoad=async function(){try{if(!CH.ck)CH.ck='d'}catch(e){}return o.apply(this,arguments)}}catch(e){}
+/* Enter (Go auf dem iPhone) im Code-Feld tritt bei, im Lobby-Namen erstellt die Lobby */
+document.addEventListener('keydown',e=>{if(e.key!='Enter')return;const t=e.target;if(!t||!t.id)return;let b=null;if(t.id=='vsc')b=q('[data-vs="jc"]');else if(t.id=='vsn')b=q('[data-vs="mk"]');if(b){e.preventDefault();b.click()}});
+/* Community-Knopf in der Leiste: wenn Community schon offen ist, bleibt sie offen (vorher ging sie wieder zu) */
+window.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('#nvc');const cm=q('#cm');if(n&&cm&&!cm.hidden){e.stopImmediatePropagation();e.preventDefault()}},true);
+/* Admin-Feedback: Bilder laden sofort, Tippen zeigt sie gross in der App */
+new MutationObserver(()=>{document.querySelectorAll('.afth:not([data-ld])').forEach(async b=>{b.dataset.ld=1;const[id,i]=(b.dataset.afimg||'').split(':');try{const j=await api('GET',`/api/admin/fb/img?id=${id}&i=${i}`);if(j.img)b.style.backgroundImage=`url(${j.img})`}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.afth');if(!b||!b.style.backgroundImage)return;e.stopImmediatePropagation();e.preventDefault();const u=b.style.backgroundImage.slice(5,-2);const v=document.createElement('div');v.id='afview';v.innerHTML=`<img src="${u}" alt=""><button aria-label="${T('Schließen','Close')}">${T('Schließen','Close')}</button>`;v.onclick=()=>v.remove();document.body.appendChild(v)},true);
 })();
 
 </script>
