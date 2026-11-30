@@ -1361,7 +1361,7 @@ body.lk-lg #tn.chip{color:#fff!important}
 .adtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}.adtabs::-webkit-scrollbar{display:none}
 .adtabs button{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;font-weight:700}
 .adtabs button.on{background:var(--ac);border-color:var(--ac);color:var(--acT,#fff)}.adtabs em{font-style:normal;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#ff4d5e;color:#fff;font-size:10.5px;line-height:18px;text-align:center}
-#adw .adsec{display:none}#adw[data-t=u] .adsec[data-s=u],#adw[data-t=fb] .adsec[data-s=fb],#adw[data-t=rep] .adsec[data-s=rep],#adw[data-t=err] .adsec[data-s=err],#adw[data-t=ann] .adsec[data-s=ann]{display:block}
+#adw .adsec{display:none}#adw[data-t=u] .adsec[data-s=u],#adw[data-t=fb] .adsec[data-s=fb],#adw[data-t=rep] .adsec[data-s=rep],#adw[data-t=err] .adsec[data-s=err],#adw[data-t=ann] .adsec[data-s=ann],#adw[data-t=dc] .adsec[data-s=dc]{display:block}
 .erm{font-size:13px;word-break:break-word}.ers summary{font-size:11.5px;color:var(--mut);margin-top:6px;cursor:pointer}.ers pre{font-size:10.5px;white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto;margin:6px 0 0;padding:8px;border-radius:10px;background:rgba(0,0,0,.3)}
 #adann textarea{width:100%;box-sizing:border-box;margin:8px 0}.annk{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}.annk span{font-size:12px;color:var(--mut);width:52px}
 .annk button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:12.5px}.annk button.on{background:var(--ac);border-color:var(--ac);color:var(--acT,#fff)}.annk select{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);font:inherit}
@@ -1369,6 +1369,15 @@ body.lk-lg #tn.chip{color:#fff!important}
 .annprev b{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.annprev p{margin:4px 0;font-size:14px}.annprev small{display:block;font-size:11px;color:var(--mut);margin-bottom:8px}
 .rpnb{position:absolute;bottom:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:#ffb43c;color:#1a1000;font:800 10px/17px system-ui;font-style:normal;text-align:center}
 body.annon #app{padding-top:calc(env(safe-area-inset-top,0px) + 62px)!important}body.annon #cm{padding-top:calc(env(safe-area-inset-top,0px) + 62px)!important}
+
+.dcst{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:8px}.dcst svg{width:28px;height:28px;flex:none;color:#5865f2}.dcst.ok{border-color:rgba(88,101,242,.6);background:rgba(88,101,242,.12)}.dcst b{display:block;font-size:14px}.dcst span{font-size:12px;color:var(--mut);line-height:1.4}
+.dctg{display:flex;gap:10px;align-items:center;padding:9px 4px;font-size:13.5px}.dctg input{width:18px;height:18px;accent-color:#5865f2}
+.dcbtn{display:flex;gap:8px;align-items:center;margin-top:12px}.dcbtn .fbsend{flex:1}
+.dcic{display:grid;place-items:center;background:#5865f2!important;color:#fff}.dcic svg{width:20px;height:20px}
+#dccard{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(88,101,242,.28),rgba(88,101,242,.1));border:1px solid rgba(88,101,242,.5)}
+#dccard .dcic{width:36px;height:36px;border-radius:11px;flex:none}#dccard div{flex:1;min-width:0}#dccard b{display:block;font-size:14px}#dccard small{font-size:11.5px;color:var(--mut)}
+#dccard .chip{background:#5865f2!important;border-color:#5865f2!important;color:#fff!important}
+.dcx{position:relative;flex:none;width:24px;height:24px;border:0;border-radius:50%;background:rgba(255,255,255,.08);cursor:pointer}.dcx::before,.dcx::after{content:'';position:absolute;left:6px;top:11px;width:12px;height:1.5px;background:var(--mut);transform:rotate(45deg)}.dcx::after{transform:rotate(-45deg)}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -4754,7 +4763,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV='v150';
+const NTV='v151';
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -4767,7 +4776,7 @@ addEventListener('unhandledrejection',e=>{const r=e&&e.reason;if(!r||r.code)retu
 let ANN=null;
 function annShow(){let b=q('#annb');const dis=(()=>{try{return localStorage.getItem('nt.annx')}catch(e){return''}})();if(!ANN||dis==ANN.id){if(b)b.remove();document.body.classList.remove('annon');return}
  if(!b){b=document.createElement('div');b.id='annb';document.body.appendChild(b)}b.className='k-'+ANN.kind;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>${esc(ANN.txt)}</span><button data-annx aria-label="${T('Schließen','Close')}"></button>`;document.body.classList.add('annon')}
-async function annLoad(){try{const r=await fetch(apiBase()+'/api/ann');const j=await r.json();ANN=j.ann;annShow()}catch(e){}}
+async function annLoad(){try{const r=await fetch(apiBase()+'/api/ann');const j=await r.json();ANN=j.ann;window.__dinv=j.dinv||'';annShow();dcBtns()}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-annx]')&&ANN){try{localStorage.setItem('nt.annx',ANN.id)}catch(er){}annShow()}});
 setTimeout(annLoad,2500);setInterval(()=>{if(!document.hidden)annLoad()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)annLoad()});
 /* ---------- 3. Nachricht melden ---------- */
@@ -4792,7 +4801,7 @@ function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==NTV)retur
 window.wnOpen=()=>sheetOpen(wnHtml(),'wn');
 /* ---------- Admin: Tabs ---------- */
 let ADT='u';const AC={rep:null,err:null};
-function tabsHtml(){const n=k=>{const v=k=='fb'?(window.__fbneu||0):k=='rep'?(AC.rep||[]).filter(r=>!r.del).length:k=='err'?(AC.err||[]).length:0;return v?`<em>${v}</em>`:''};return`<div class="adtabs">${[['u',T('Nutzer','Users')],['fb','Feedback'],['rep',T('Meldungen','Reports')],['err',T('Fehler','Errors')],['ann',T('Ankündigung','Announce')]].map(([k,l])=>`<button class="${ADT==k?'on':''}" data-adt="${k}">${l}${n(k)}</button>`).join('')}</div>`}
+function tabsHtml(){const n=k=>{const v=k=='fb'?(window.__fbneu||0):k=='rep'?(AC.rep||[]).filter(r=>!r.del).length:k=='err'?(AC.err||[]).length:0;return v?`<em>${v}</em>`:''};return`<div class="adtabs">${[['u',T('Nutzer','Users')],['fb','Feedback'],['rep',T('Meldungen','Reports')],['err',T('Fehler','Errors')],['ann',T('Ankündigung','Announce')],['dc','Discord']].map(([k,l])=>`<button class="${ADT==k?'on':''}" data-adt="${k}">${l}${n(k)}</button>`).join('')}</div>`}
 function annAdm(){const a=ANN;return`<div class="cmk">${T('Ankündigung an alle','Announcement to everyone')}</div>${a?`<div class="annprev k-${a.kind}"><b>${T('Aktiv','Active')}</b><p>${esc(a.txt)}</p><small>${a.until?T('Bis ','Until ')+new Date(a.until).toLocaleString():T('Ohne Ablauf','No end')}</small><button class="chip" data-ann="clear">${T('Entfernen','Remove')}</button></div>`:`<div class="cmm">${T('Gerade keine Ankündigung aktiv.','No announcement right now.')}</div>`}
  <textarea class="cmi" id="annt" rows="3" maxlength="240" placeholder="${T('z. B. Wartung in 10 Minuten oder Bug ist gefixt, bitte neu laden','e.g. Maintenance in 10 minutes or bug is fixed, please reload')}"></textarea>
  <div class="annk"><span>${T('Art','Type')}</span><button class="on" data-annk="info">Info</button><button data-annk="warn">${T('Warnung','Warning')}</button><button data-annk="ok">${T('Gute Nachricht','Good news')}</button></div>
@@ -4805,7 +4814,7 @@ function errAdm(){const L=AC.err;if(!L)return'<div class="cmm">...</div>';if(!L.
 async function adExtra(){try{const[a,b]=await Promise.all([api('GET','/api/admin/reports'),api('GET','/api/admin/errs')]);AC.rep=a.list;AC.err=b.list}catch(e){}paintAd()}
 function paintAd(){const w=q('#adw');if(!w)return;w.dataset.t=ADT;const t=q('#adtw');if(t)t.innerHTML=tabsHtml();const r=q('#adrep');if(r)r.innerHTML=repAdm();const e=q('#aderr');if(e)e.innerHTML=errAdm();const n=q('#adann');if(n&&!n.contains(document.activeElement))n.innerHTML=annAdm()}
 if(typeof cmAdmin=='function'){const o=cmAdmin;cmAdmin=function(){const H=o.apply(this,arguments);const m=H.match(/^<div id="adfbw">[\s\S]*?<\/div>(?=<div class="cmm" id="ads">)/);const fb=m?m[0]:'',rest=m?H.slice(fb.length):H;
- return`<div id="adtw">${tabsHtml()}</div><div id="adw" data-t="${ADT}"><div class="adsec" data-s="u">${rest}</div><div class="adsec" data-s="fb">${fb}</div><div class="adsec" data-s="rep"><div class="cmk">${T('Gemeldete Nachrichten','Reported messages')}</div><div id="adrep">${repAdm()}</div></div><div class="adsec" data-s="err"><div class="cmk">${T('Fehler aus der App','Errors from the app')}</div><div id="aderr">${errAdm()}</div></div><div class="adsec" data-s="ann"><div id="adann">${annAdm()}</div></div></div>`}}
+ return`<div id="adtw">${tabsHtml()}</div><div id="adw" data-t="${ADT}"><div class="adsec" data-s="u">${rest}</div><div class="adsec" data-s="fb">${fb}</div><div class="adsec" data-s="rep"><div class="cmk">${T('Gemeldete Nachrichten','Reported messages')}</div><div id="adrep">${repAdm()}</div></div><div class="adsec" data-s="err"><div class="cmk">${T('Fehler aus der App','Errors from the app')}</div><div id="aderr">${errAdm()}</div></div><div class="adsec" data-s="ann"><div id="adann">${annAdm()}</div></div><div class="adsec" data-s="dc"><div id="addc">${dcAdm()}</div></div></div>`}}
 if(typeof adLoad=='function'){const o=adLoad;adLoad=function(){adExtra();annLoad().then(paintAd);return o.apply(this,arguments)}}
 let AK='info';
 document.addEventListener('click',async e=>{const t=e.target;
@@ -4816,6 +4825,32 @@ document.addEventListener('click',async e=>{const t=e.target;
  const er=t.closest('[data-era]');if(er){try{await api('POST','/api/admin/errs/clear',er.dataset.era=='all'?{all:1}:{id:+er.dataset.v})}catch(x){}adExtra();return}});
 /* Admin-Knopf: Summe offener Dinge */
 setInterval(async()=>{try{if(!(typeof ME!='undefined'&&ME)||!ME.adm||document.hidden)return;const[a,b]=await Promise.all([api('GET','/api/admin/reports'),api('GET','/api/admin/errs')]);AC.rep=a.list;AC.err=b.list;const n=a.list.filter(r=>!r.del).length;const btn=q('.cmadm');if(btn){let s=btn.querySelector('.rpnb');if(n){if(!s){s=document.createElement('i');s.className='rpnb';btn.appendChild(s)}s.textContent=n}else if(s)s.remove()}}catch(e){}},90000);
+
+/* ---------- Discord ---------- */
+const DCI='<svg viewBox="0 0 24 24"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.7 10.7 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.7 16.7 0 0 0 5-2.5c.4-4.3-.7-8-3-11.4zM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z" fill="currentColor" stroke="none"/></svg>';
+let DC=null;
+function dcAdm(){const c=DC;if(!c)return'<div class="cmm">...</div>';return`<div class="cmk">${T('Discord-Verbindung','Discord connection')}</div>
+ <div class="dcst ${c.set?'ok':''}">${DCI}<div><b>${c.set?T('Verbunden','Connected'):T('Nicht verbunden','Not connected')}</b><span>${c.set?T('Der Webhook ist gespeichert. Aus Sicherheitsgründen wird er nicht angezeigt.','The webhook is saved. For safety it is not shown.'):T('In Discord: Servereinstellungen > Integrationen > Webhooks > Neuer Webhook > Webhook-URL kopieren. Dann hier einfügen.','In Discord: Server settings > Integrations > Webhooks > New webhook > Copy webhook URL. Paste it here.')}</span></div></div>
+ <input class="cmi" id="dcwh" type="password" autocomplete="off" placeholder="${c.set?T('Neuen Webhook einfügen (optional)','Paste a new webhook (optional)'):T('Webhook-URL einfügen','Paste webhook URL')}">
+ <div class="cmk">${T('Was soll in den Discord?','What goes to Discord?')}</div>
+ ${[['ann',T('Ankündigungen aus dem Admin-Tool','Announcements from the admin tool')],['daily',T('Daily-Ergebnis 3x3 (Top 3, einmal am Tag)','Daily result 3x3 (top 3, once a day)')],['pb',T('PBs, die jemand in der App teilt','PBs shared in the app')]].map(([k,l])=>`<label class="dctg"><input type="checkbox" data-dcon="${k}"${c.on[k]?' checked':''}><span>${l}</span></label>`).join('')}
+ <div class="cmk">${T('Einladungslink für den Knopf in der App','Invite link for the button in the app')}</div>
+ <input class="cmi" id="dcinv" placeholder="https://discord.gg/..." value="${esc(c.inv||'')}">
+ <div class="dcbtn"><button class="fbsend" data-dc="save">${T('Speichern','Save')}</button><button class="chip" data-dc="test"${c.set?'':' disabled'}>${T('Testnachricht','Test message')}</button>${c.set?`<button class="chip" data-dc="rm">${T('Trennen','Disconnect')}</button>`:''}</div><div class="cmm" id="dcmsg"></div>`}
+async function dcLoad(){try{DC=await api('GET','/api/admin/dc')}catch(e){}const w=q('#addc');if(w)w.innerHTML=dcAdm()}
+{const o=adLoad;adLoad=function(){dcLoad();return o.apply(this,arguments)}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dc]');if(!b)return;const a=b.dataset.dc,m=q('#dcmsg');const say=(t,ok)=>{if(m){m.className='cmm '+(ok?'ok':'bad');m.textContent=t}};
+ const body={on:Object.fromEntries([...document.querySelectorAll('[data-dcon]')].map(x=>[x.dataset.dcon,x.checked])),inv:(q('#dcinv')||{}).value||''};const wh=((q('#dcwh')||{}).value||'').trim();if(wh)body.wh=wh;
+ if(a=='rm'){if(!confirm(T('Discord-Verbindung trennen?','Disconnect Discord?')))return;body.wh=''}
+ if(a=='test')body.test=true;
+ try{const j=await api('POST','/api/admin/dc',body);DC=Object.assign(DC||{},j);const w=q('#addc');if(w)w.innerHTML=dcAdm();const m2=q('#dcmsg');if(m2){m2.className='cmm ok';m2.textContent=a=='test'?(j.test?T('Testnachricht ist in deinem Discord.','Test message is in your Discord.'):T('Discord hat nicht geantwortet. Stimmt der Webhook?','Discord did not answer. Is the webhook right?')):T('Gespeichert.','Saved.')}annLoad()}
+ catch(er){say(er.code=='bad_webhook'?T('Das ist kein gültiger Discord-Webhook.','That is not a valid Discord webhook.'):er.code=='bad_invite'?T('Der Einladungslink muss mit https://discord.gg/ anfangen.','The invite link must start with https://discord.gg/.'):T('Hat nicht geklappt.','Did not work.'),false)}});
+/* Discord-Knöpfe in der App */
+function dcBtns(){const inv=window.__dinv;const v=q('#v-set');let r=q('#dcrow');if(!inv){if(r)r.remove();const c=q('#dccard');if(c)c.remove();return}
+ if(v&&!r){r=document.createElement('div');r.className='card popcard smk';r.id='dcrow';r.dataset.g='d';r.style.setProperty('--so',8);r.innerHTML=`<button class="prow" data-dcj><em class="ic dcic">${DCI}</em><span>${T('Discord-Community','Discord community')}</span><b>Bananennob</b><i>›</i></button>`;const f=q('#fbrow');f?v.insertBefore(r,f):v.appendChild(r)}
+ const ch=q('#cmb.chatv');if(ch&&!q('#dccard')&&!(()=>{try{return localStorage.getItem('nt.dcx')}catch(e){return 0}})()){const d=document.createElement('div');d.id='dccard';d.innerHTML=`<span class="dcic">${DCI}</span><div><b>${T('Bananennob auf Discord','Bananennob on Discord')}</b><small>${T('Voice, Challenges und alle Updates','Voice, challenges and all updates')}</small></div><button class="chip on" data-dcj>${T('Beitreten','Join')}</button><button class="dcx" data-dcx aria-label="x"></button>`;ch.prepend(d)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-dcj]')&&window.__dinv){window.open(__dinv,'_blank','noopener');return}if(e.target.closest('[data-dcx]')){try{localStorage.setItem('nt.dcx','1')}catch(er){}const c=q('#dccard');if(c)c.remove()}});
+new MutationObserver(()=>{if(window.__dinv&&q('#cmb.chatv')&&!q('#dccard'))dcBtns()}).observe(document.body,{childList:true,subtree:true});
 })();
 
 </script>
