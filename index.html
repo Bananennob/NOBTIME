@@ -1399,6 +1399,28 @@ body.run #pbt,body.insp #pbt{opacity:0!important;pointer-events:none}
 #afview{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px calc(16px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
 #afview img{max-width:100%;max-height:78vh;border-radius:14px;object-fit:contain}
 #afview button{padding:10px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:600 15px inherit}
+/* ---------- Querformat (Handy quer, wenig Hoehe) ---------- */
+@media (orientation:landscape) and (max-height:520px){
+ #cm>#cmh,#cm>#cmtabs,#cm>#cmb{max-width:760px!important}
+ #cm{padding-top:8px!important}
+ #cm>#cmh{position:absolute;top:8px;right:max(14px,calc(50% - 380px));width:auto!important;margin:0!important;z-index:3;gap:8px}
+ #cm>#cmh #cmt,#cm>#cmh #cmq{display:none}
+ #cm>#cmtabs{margin-top:0!important;padding-right:150px;box-sizing:border-box;width:100%}
+ #cm #dccard{display:none!important}
+ #cm #chr{margin-top:2px!important;margin-bottom:2px!important}
+ #popsh{height:calc(100dvh - 16px)!important;max-height:calc(100dvh - 16px)!important}
+ #nx>.nxc,#nx .nxc{max-height:calc(100dvh - 20px)!important}
+ #sh .shc,#ds .dsc{max-height:calc(100dvh - 30px)!important}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #popb :has(>.bgt){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+/* Querformat: Hintergruende mit einem Mittelpunkt (Warp, Tunnel, Pulse ...) lagen fast am unteren Rand, weil die Leinwand 160px nach unten verlaengert ist. Im Querformat jetzt mittig. Hochformat bleibt wie es war. */
+@media (orientation:landscape){body[data-bg="warp"] #bg,body[data-bg="warp"] #fs,body[data-bg="tunnel"] #bg,body[data-bg="tunnel"] #fs,body[data-bg="pulse"] #bg,body[data-bg="pulse"] #fs,body[data-bg="vortex"] #bg,body[data-bg="vortex"] #fs,body[data-bg="prism"] #bg,body[data-bg="prism"] #fs,body[data-bg="kaleido"] #bg,body[data-bg="kaleido"] #fs,body[data-bg="galaxy"] #bg,body[data-bg="galaxy"] #fs,body[data-bg="cubes"] #bg,body[data-bg="cubes"] #fs,body[data-bg="colorcubes"] #bg,body[data-bg="colorcubes"] #fs{top:-80px!important;bottom:-80px!important}}
+@media (orientation:landscape) and (max-height:520px){
+ body.run #v-timer>.stage{grid-column:1/-1!important;justify-self:stretch}
+ #pbt{left:auto!important;right:calc(12px + env(safe-area-inset-right,0px))!important;width:min(400px,46vw);bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;margin:0!important}
+}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -2213,7 +2235,7 @@ const STB={"st_slate":["Slate","linear-gradient(160deg,#1f2a38,#0d1117)"],
 "st_lines":["Grid","linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/28px 28px,#0b1220"],
 "st_stripes":["Stripes","repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 12px,transparent 12px 24px),#12141c"],
 "st_carbon":["Carbon","repeating-linear-gradient(45deg,#1b1b1f 0 4px,#0d0d10 4px 8px)"],
-"st_grain":["Grain","url(\\\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E\\\"),linear-gradient(160deg,#16181f,#0a0b0f)"],
+"st_grain":["Grain","url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27160%27%20height=%27160%27%3E%3Cfilter%20id=%27n%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%27.9%27%20numOctaves=%272%27/%3E%3CfeColorMatrix%20values=%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%20.07%200%27/%3E%3C/filter%3E%3Crect%20width=%27160%27%20height=%27160%27%20filter=%27url%28%23n%29%27/%3E%3C/svg%3E),linear-gradient(160deg,#16181f,#0a0b0f)"],
 "st_noir":["Noir","radial-gradient(ellipse at 50% 35%,#20232b,#000 75%)"]};
 Object.keys(STB).forEach(k=>BN[k]=STB[k][0]);
 {const g=$('#bgst');if(g)g.innerHTML=Object.keys(STB).map(k=>`<button class="bgt" data-k="bg" data-v="${k}" aria-label="${STB[k][0]}" style="background:${STB[k][1]}"><span class="bgn">${STB[k][0]}</span></button>`).join('');
@@ -3293,7 +3315,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v155';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v156';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4893,6 +4915,15 @@ window.addEventListener('click',e=>{const n=e.target.closest&&e.target.closest('
 /* Admin-Feedback: Bilder laden sofort, Tippen zeigt sie gross in der App */
 new MutationObserver(()=>{document.querySelectorAll('.afth:not([data-ld])').forEach(async b=>{b.dataset.ld=1;const[id,i]=(b.dataset.afimg||'').split(':');try{const j=await api('GET',`/api/admin/fb/img?id=${id}&i=${i}`);if(j.img)b.style.backgroundImage=`url(${j.img})`}catch(e){}})}).observe(document.body,{childList:true,subtree:true});
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.afth');if(!b||!b.style.backgroundImage)return;e.stopImmediatePropagation();e.preventDefault();const u=b.style.backgroundImage.slice(5,-2);const v=document.createElement('div');v.id='afview';v.innerHTML=`<img src="${u}" alt=""><button aria-label="${T('Schließen','Close')}">${T('Schließen','Close')}</button>`;v.onclick=()=>v.remove();document.body.appendChild(v)},true);
+/* Sicherheitsnetz: Intro verschwindet spaetestens nach 7 s (auf dem iPhone blieb das N-Logo manchmal halb durchsichtig ueber der App stehen) */
+function introKill(){const it=document.getElementById('intro');if(!it)return;it.classList.add('out');it.style.pointerEvents='none';setTimeout(()=>{try{it.remove()}catch(e){}},600)}
+setTimeout(introKill,7000);addEventListener('pageshow',()=>setTimeout(introKill,7000));document.addEventListener('visibilitychange',()=>{if(!document.hidden&&performance.now()>6000)setTimeout(introKill,1500)});
+/* Hintergrund-Name an den body haengen (fuer Querformat-Anpassungen) */
+function bgTag(){try{const v=(typeof cfg!='undefined'&&cfg.bg)||'';if(document.body.dataset.bg!==v)document.body.dataset.bg=v}catch(e){}}
+try{const o=apply;apply=function(){const r=o.apply(this,arguments);bgTag();return r}}catch(e){}
+setInterval(bgTag,1000);bgTag();
+/* doppelter Hintergrund "Dusk" in der Liste nur einmal zeigen */
+new MutationObserver(()=>{const seen=new Set();document.querySelectorAll('#pop .bgt[data-v^="st_"]').forEach(b=>{if(seen.has(b.dataset.v))b.style.display='none';else seen.add(b.dataset.v)})}).observe(document.body,{childList:true,subtree:true});
 })();
 
 </script>
