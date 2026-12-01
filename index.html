@@ -1426,6 +1426,26 @@ body.lk-sm .nm[style*="#ffffff"],body.paper .nm[style*="#ffffff"]{--n1:#15171c!i
 body.lk-sm .lvp,body.paper .lvp{background:rgba(0,0,0,.06)!important;color:#2b2f38!important;border-color:rgba(0,0,0,.22)!important}
 body.lk-sm .chn i,body.paper .chn i{color:#5d6270!important}
 body.paper .brand .logo img{filter:invert(1) brightness(.25)}
+/* Aktiver Knopf in der Leiste: Beschriftung hatte bei hellen Akzentfarben weiss auf weiss */
+#nav button.on small,#nav button.on .nvl{color:inherit!important;-webkit-text-fill-color:currentColor}
+/* Chat: oberste Nachricht weich ausblenden statt hart abschneiden */
+#chl{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px);mask-image:linear-gradient(to bottom,transparent 0,#000 18px)}
+/* Eigenes Bild als Hintergrund: Hochkant-Bild im Querformat (und umgekehrt) wird ganz gezeigt, dahinter eine weiche Fuellung statt riesig gezoomt */
+#bgi{overflow:hidden}
+@media (orientation:landscape){
+ body[data-bia=p] #bgi::before{content:'';position:absolute;inset:0;background-image:inherit;background-size:cover;background-position:center;filter:blur(30px) brightness(.55);transform:scale(1.15)}
+ body[data-bia=p] #bgi::after{content:'';position:absolute;top:30px;left:30px;right:30px;bottom:190px;background-image:inherit;background-size:contain;background-repeat:no-repeat;background-position:center}
+}
+@media (orientation:portrait){
+ body[data-bia=l] #bgi::before{content:'';position:absolute;inset:0;background-image:inherit;background-size:cover;background-position:center;filter:blur(30px) brightness(.55);transform:scale(1.15)}
+ body[data-bia=l] #bgi::after{content:'';position:absolute;top:30px;left:30px;right:30px;bottom:190px;background-image:inherit;background-size:contain;background-repeat:no-repeat;background-position:center}
+}
+@media (orientation:landscape) and (max-height:520px){
+ body.nvlb #nav button svg{width:21px!important;height:21px!important}
+ body.nvlb #nav button{justify-content:center}
+}
+@media (orientation:landscape){body[data-bva=p] #bgv{object-fit:contain!important;background:#05060a}}
+@media (orientation:portrait){body[data-bva=l] #bgv{object-fit:contain!important;background:#05060a}}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3320,7 +3340,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v157';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v158';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4929,6 +4949,10 @@ try{const o=apply;apply=function(){const r=o.apply(this,arguments);bgTag();retur
 setInterval(bgTag,1000);bgTag();
 /* doppelter Hintergrund "Dusk" in der Liste nur einmal zeigen */
 new MutationObserver(()=>{const seen=new Set();document.querySelectorAll('#pop .bgt[data-v^="st_"]').forEach(b=>{if(seen.has(b.dataset.v))b.style.display='none';else seen.add(b.dataset.v)})}).observe(document.body,{childList:true,subtree:true});
+/* Seitenverhaeltnis vom eigenen Hintergrundbild merken (p = hochkant, l = quer) */
+let biU='';function biTag(){const e=document.getElementById('bgi');if(!e)return;const m=(e.style.backgroundImage||getComputedStyle(e).backgroundImage||'').match(/url\(["']?(.*?)["']?\)$/);const u=m?m[1]:'';if(u===biU)return;biU=u;if(!u){delete document.body.dataset.bia;return}const im=new Image();im.onload=()=>{const r=im.naturalWidth/im.naturalHeight;document.body.dataset.bia=r<0.85?'p':r>1.18?'l':'s'};im.src=u}
+setInterval(biTag,1500);biTag();
+setInterval(()=>{const v=document.getElementById('bgv');if(!v||!v.videoWidth)return;const r=v.videoWidth/v.videoHeight,t=r<0.85?'p':r>1.18?'l':'s';if(document.body.dataset.bva!==t)document.body.dataset.bva=t},1500);
 })();
 
 </script>
