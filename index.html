@@ -1502,6 +1502,11 @@ html body.inpopen:not(.zz) #v-set>.card.inpcard{display:block!important}
 /* v166: Widget-Stil "Nur Rand" / "Ohne" wurde vom Glas-Hintergrund (features6, !important) überstimmt */
 html body[data-wbg=line] #v-timer #wid>.card,html body[data-wbg=line] #v-timer #scr,html body[data-wbg=none] #v-timer #wid>.card,html body[data-wbg=none] #v-timer #scr{background:transparent!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 html body[data-wbg=none] #v-timer #wid>.card,html body[data-wbg=none] #v-timer #scr{border-color:transparent!important}
+/* v167: Scramble-Widget allein in der Zeile mittig */
+#v-timer #wid>#wp.wpsolo{grid-column:1/-1!important;justify-self:center;width:auto;min-width:min(240px,100%);display:flex;flex-direction:column;align-items:center;padding:10px 18px}
+#v-timer #wid>#wp.wpsolo svg{margin:0 auto!important;width:var(--pvw,140px)!important}
+#v-timer #wid>#wp.wpsolo .pvl{text-align:center}
+.wmvbox{margin-top:14px}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3397,7 +3402,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v166';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v167';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5041,6 +5046,9 @@ const LMQ=matchMedia('(orientation:landscape) and (max-height:520px) and (min-wi
 function sideTag(){const w=document.getElementById('wid');if(!w)return;const L=LMQ.matches&&!/^(zen|minimal)$/.test(document.body.dataset.lay||'');const vis=[...w.children].filter(e=>!e.hidden&&getComputedStyle(e).display!='none').sort((a,b)=>(+getComputedStyle(a).order||0)-(+getComputedStyle(b).order||0));const side={l:[],r:[]};let i=0;[...w.children].forEach(e=>{const t=L&&vis.includes(e)?(i++%2?'r':'l'):'';if(t)side[t].push(e);if((e.dataset.side||'')!==t){if(t)e.dataset.side=t;else{delete e.dataset.side;e.style.removeProperty('grid-row')}}});
  if(L)for(const k of['l','r']){let y=0;side[k].forEach(e=>{e.style.setProperty('grid-row','2 / -1','important');const m=y+'px';if(e.style.marginTop!==m)e.style.setProperty('margin-top',m,'important');y+=e.getBoundingClientRect().height+10})}
  else [...w.children].forEach(e=>{if(e.style.getPropertyValue('margin-top'))e.style.removeProperty('margin-top')})}
+/* Scramble-Widget allein in seiner Zeile: mittig über die ganze Breite statt links in der halben Spalte */
+function wpSolo(){const p=document.getElementById('wp'),w=document.getElementById('wid');if(!p||!w)return;let solo=false;if(!p.hidden&&p.offsetParent&&!(LMQ.matches&&!/^(zen|minimal)$/.test(document.body.dataset.lay||''))&&!document.body.classList.contains('edit')){const r=p.getBoundingClientRect();solo=![...w.children].some(e=>e!==p&&!e.hidden&&e.offsetParent&&(()=>{const q=e.getBoundingClientRect();return q.top<r.bottom-4&&q.bottom>r.top+4})())}p.classList.toggle('wpsolo',solo)}
+setInterval(wpSolo,1000);addEventListener('resize',()=>setTimeout(wpSolo,80));try{const o2=render;render=function(){const r=o2.apply(this,arguments);requestAnimationFrame(wpSolo);return r}}catch(e){}
 setInterval(sideTag,1000);try{const o=render;render=function(){const r=o.apply(this,arguments);requestAnimationFrame(sideTag);return r}}catch(e){}addEventListener('resize',()=>setTimeout(sideTag,60));sideTag();
 /* Offline: Service Worker anmelden (Netz zuerst, nur ohne Internet aus dem Speicher). Vorher war er nie angemeldet, ohne Netz ging die App gar nicht auf. */
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/[?&]u=/.test(location.search))addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),4000))}catch(e){}
@@ -5054,6 +5062,15 @@ const grpBlock=()=>{const gs=(CH.rooms||[]).filter(r=>r.kind=='group');
 if(typeof cmFriendsOn=='function'){const o=cmFriendsOn;cmFriendsOn=function(){const h=o.apply(this,arguments);try{if(!LOG()||CM.fid)return h;if(Date.now()-lastRl>15000){lastRl=Date.now();setTimeout(()=>{try{chLoadRooms()}catch(e){}},0)}return h+`<div id="frg">${grpBlock()}</div>`}catch(e){return h}}}
 if(typeof chLoadRooms=='function'){const o=chLoadRooms;chLoadRooms=async function(){const r=await o.apply(this,arguments);try{const g=document.getElementById('frg');if(g&&CM.tab=='fr')g.innerHTML=grpBlock()}catch(e){}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(!b)return;e.preventDefault();try{CH.room=b.dataset.grp;CM.tab='chat';CM.fid=null;cmRender()}catch(er){}});
+})();
+/* ===== v167: Widgets verschieben direkt im Layout-Stil ===== */
+(function(){
+const src=document.querySelector('#wls');const ps=src&&src.closest('.popsrc');
+if(ps&&!ps.querySelector('.wmvbox'))ps.insertAdjacentHTML('beforeend',`<div class="wmvbox"><div class="k sub">${T('Widgets anordnen','Arrange widgets')}</div><div class="cmm" style="margin:2px 0 8px">${T('Ziehe die Widgets auf dem Timer dorthin, wo du sie haben willst.','Drag the widgets on the timer to where you want them.')}</div><div class="chips"><button class="chip on" data-wmv>${T('Widgets verschieben','Move widgets')}</button><button class="chip" data-wrs>${T('Anordnung zurücksetzen','Reset arrangement')}</button></div></div>`);
+document.addEventListener('click',e=>{const m=e.target.closest('[data-wmv]'),r=e.target.closest('[data-wrs]');if(!m&&!r)return;e.preventDefault();e.stopPropagation();
+ try{popClose()}catch(er){}try{const p=document.getElementById('pop');if(p)p.hidden=true}catch(er){}
+ if(m){setTimeout(()=>{try{const b=document.getElementById('ed');if(b)b.click();else edOn()}catch(er){}},60)}
+ else{const b=document.getElementById('lr');if(b)b.click()}},true);
 })();
 
 </script>
