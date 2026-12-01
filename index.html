@@ -1497,6 +1497,8 @@ body.paper .brand .logo img{filter:invert(1) brightness(.25)}
 @media (prefers-reduced-motion:reduce){#cxsh .cxpb,#cxsh .cxpb::before,#cxsh .cxpb::after{animation:none!important}}
 /* v164: Eingabe-Pop-up wurde in der einfachen Ansicht von "body.smp:not(.sq) #v-set>.card{display:none}" überstimmt */
 html body.inpopen:not(.zz) #v-set>.card.inpcard{display:block!important}
+/* v165: keine NEU-Schilder mehr bei den Hintergründen */
+.bgt.nw::before{content:none!important;display:none!important}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -1886,7 +1888,7 @@ function pfPrevHtml(){return pfHead(PF,1)+showcase(PF)}
 function pfPrevUp(){setTimeout(()=>{const e=$('#pfprev');if(e)e.innerHTML=pfPrevHtml()},0)}
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#cmb'))pfPrevUp()});document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#cmb'))pfPrevUp()});
 document.addEventListener('click',e=>{const c=e.target.closest('[data-cm]');if(!c)return;const a=c.dataset.cm;if(a=='o-bnimg'){const f=$('#bnf');f&&f.click()}else if(a=='o-bnrm'){PF.bimg='';PF.bimgDirty=1;if(PF.bn=='img')PF.bn=0;pfSave();cmRender()}});
-document.addEventListener('change',e=>{if(e.target.id!='bnf')return;const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const W=640,H=160,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,hh=im.height*k;g.drawImage(im,(W-w)/2,(H-hh)/2,w,hh);URL.revokeObjectURL(u);let q=.7,d=c.toDataURL('image/jpeg',q);while(d.length>55000&&q>.2){q-=.1;d=c.toDataURL('image/jpeg',q)}if(d.length>55000){cmMsg(T('Bild zu groß.','Image too large.'),'bad');cmRender();return}PF.bimg=d;PF.bn='img';PF.bimgDirty=1;pfSave();cmRender()};im.src=u;e.target.value=''});
+document.addEventListener('change',e=>{if(e.target.id!='bnf')return;const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const W=800,H=450,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,hh=im.height*k;g.drawImage(im,(W-w)/2,(H-hh)/2,w,hh);URL.revokeObjectURL(u);let q=.7,d=c.toDataURL('image/jpeg',q);while(d.length>110000&&q>.2){q-=.1;d=c.toDataURL('image/jpeg',q)}if(d.length>110000){cmMsg(T('Bild zu groß.','Image too large.'),'bad');cmRender();return}PF.bimg=d;PF.bn='img';PF.bimgDirty=1;pfSave();cmRender()};im.src=u;e.target.value=''});
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#ltabs .chip');if(b)setTimeout(()=>{try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}catch(x){}},40)});
 
@@ -3392,7 +3394,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v164';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v165';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
