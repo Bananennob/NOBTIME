@@ -1126,6 +1126,9 @@ body.stempty #v-stats>*:not(h2):not(#nste){display:none!important}
 
 #rkw,#rkw *{font-family:var(--ff,'Space Grotesk',system-ui,sans-serif)}#rkw .rkscr{font-family:ui-monospace,Menlo,monospace}
 #cmtabs .chip{font-size:13px!important;padding-inline:2px!important;letter-spacing:-.01em}
+.rkss{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:10px 0 8px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.rkss>div{flex:1;min-width:0;display:flex;flex-direction:column}.rkss b{font-size:14px}.rkss span{font-size:11.5px;color:var(--mut);line-height:1.35}
+.rkss em{flex:none;font-style:normal;font-weight:800;font-size:13px;padding:6px 10px;border-radius:12px;text-align:center;color:#1a1200;background:linear-gradient(135deg,#ffd23f,#ff9f1c);box-shadow:0 0 18px rgba(255,190,40,.35)}.rkss em small{display:block;font-weight:600;font-size:10px;opacity:.75}
+.rkprev{font-size:12px;color:var(--mut);margin:-2px 2px 8px}
 .rw3{grid-template-columns:auto minmax(0,1fr) auto!important;column-gap:10px!important}.rw3>span.k:first-child{min-width:4ch;font-size:12px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 /* v139 neue Hintergründe */
 .bgt.nw{position:relative}.bgt.nw::before{content:'NEU';position:absolute;top:5px;left:5px;z-index:2;font:800 9px/1 system-ui;letter-spacing:.06em;padding:3px 5px;border-radius:6px;background:var(--ac);color:#fff}
@@ -1468,6 +1471,30 @@ body.paper .brand .logo img{filter:invert(1) brightness(.25)}
  #v-timer.on{row-gap:4px!important}
 }
 .grpic{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));margin-right:2px}
+/* v163: Cosmetics-Kacheln kompakt (alte .cxc-Regel aus v7 hat sie 300px hoch gemacht) + Mini-Vorschau PB-Effekte */
+#cxsh .cxc{min-height:0!important;padding:10px 4px 9px!important;gap:3px!important;justify-content:flex-start}
+#cxsh .cxc .cxi{height:46px}
+#cxsh .cxc b{font-size:12.5px!important;line-height:1.2}
+#cxsh .cxc small{font-size:10.5px!important}
+#cxsh .cxc .cxa{--cs:38px!important}
+#cxsh .cxi .nm{font-size:18px!important}
+#cxsh .cxc[data-cxs=""] .cxpb{background:none;border:1.5px dashed rgba(255,255,255,.25)}
+.cxpb{position:relative;overflow:visible}
+.cxpb::before,.cxpb::after{content:"";position:absolute;pointer-events:none}
+#cxsh .cxpb-fireworks{background:radial-gradient(circle,#fff 0 1.5px,transparent 2.5px)}
+#cxsh .cxpb-fireworks::before{left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;box-shadow:0 -11px #ffd23f,8px -8px #ff5fb8,11px 0 #4d8dff,8px 8px #47e891,0 11px #ffd23f,-8px 8px #ff5fb8,-11px 0 #4d8dff,-8px -8px #47e891;animation:cxfw 1.8s ease-out infinite}
+@keyframes cxfw{0%{transform:scale(.2);opacity:0}15%{opacity:1}70%{transform:scale(1);opacity:.9}100%{transform:scale(1.15);opacity:0}}
+#cxsh .cxpb-lightning::after{inset:3px 7px;background:#eaffff;clip-path:polygon(55% 0,20% 55%,45% 55%,35% 100%,80% 40%,55% 40%,70% 0);animation:cxlt 2.2s steps(1) infinite}
+@keyframes cxlt{0%,100%{opacity:.25}8%{opacity:1}12%{opacity:.3}16%{opacity:1}24%{opacity:.25}}
+#cxsh .cxpb-galaxy{background:conic-gradient(from 0deg,#2b1650,#b36bff,#2b1650,#6b8cff,#2b1650);animation:cxsp 5s linear infinite}
+#cxsh .cxpb-galaxy::after{left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+@keyframes cxsp{to{transform:rotate(360deg)}}
+#cxsh .cxpb-goldrain{overflow:hidden}
+#cxsh .cxpb-goldrain::before{left:0;top:-10px;width:2px;height:2px;border-radius:50%;background:#fff6cf;box-shadow:6px 0 #fff6cf,13px 4px #fff,19px -2px #fff6cf,9px 9px #fff,16px 12px #fff6cf;animation:cxgr 1.4s linear infinite}
+@keyframes cxgr{to{transform:translateY(30px)}}
+#cxsh .cxpb-shock::after{inset:0;border-radius:50%;border:2px solid var(--ac);animation:cxsw 1.6s ease-out infinite}
+@keyframes cxsw{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){#cxsh .cxpb,#cxsh .cxpb::before,#cxsh .cxpb::after{animation:none!important}}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -1871,6 +1898,7 @@ const TIC={"pll": "<rect class=\"ti-w\" x=\"6\" y=\"6\" width=\"3.6\" height=\"3
 const sync=()=>{document.body.dataset.bfx=cfg.bfx=='off'?'off':'on';document.body.dataset.bgk=cfg.bg||''};sync();
 const o=apply;apply=function(){const r=o.apply(this,arguments);try{sync()}catch(e){}return r}}
 /* ===== v60 Daily Ao5 + Weekly Ao12 (Server-Ranking) ===== */
+const MO3=new Set(['666','777','bld']);const chN=(k,pz)=>k=='w'?12:MO3.has(pz)?3:5;const chFmt=(k,pz)=>k=='w'?'Ao12':MO3.has(pz)?'Mo3':'Ao5';
 const chPer=(k,t=Date.now())=>{const d=Math.floor(t/864e5);return k=='w'?Math.floor((d+3)/7):d};
 const chEnd=(k,per)=>k=='w'?((per+1)*7-3)*864e5:(per+1)*864e5;
 function chRnd(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=(h^h>>>16)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1878,11 +1906,11 @@ function chGen(k,pz,per,i){const o=Math.random;Math.random=chRnd(k+pz+per+'#'+i)
 const chScr=()=>chGen(CHL.k,CHL.pz,CHL.per,Math.min(solves.length,CHL.n-1));
 const CHR=L('nt.ch',{});
 const chKey=(k,pz,per)=>k+pz+per;
-function chlStart(k,pz){if(st!='idle')return;const per=chPer(k),n=k=='w'?12:5;if(k=='d'&&CHR[chKey(k,pz,per)])return;CHL={k,pz,per,n};D.ses.push({n:(k=='d'?'Daily ':'Weekly ')+PZ[pz][0],pz,sv:[]});goSes(D.ses.length-1);CHL.i=D.cur;$('#cm').hidden=true;chStop();$('#cpb').hidden=false;chBanner();$('#sh').hidden=true;$('[data-go=timer]').click()}
-function chBanner(){if(!CHL)return;$('#cpt').textContent=(CHL.k=='d'?'Daily Ao5':'Weekly Ao12')+' · '+T('Solve ','solve ')+Math.min(solves.length+1,CHL.n)+'/'+CHL.n}
+function chlStart(k,pz){if(st!='idle')return;const per=chPer(k),n=chN(k,pz);if(k=='d'&&CHR[chKey(k,pz,per)])return;CHL={k,pz,per,n};D.ses.push({n:(k=='d'?'Daily ':'Weekly ')+PZ[pz][0],pz,sv:[]});goSes(D.ses.length-1);CHL.i=D.cur;$('#cm').hidden=true;chStop();$('#cpb').hidden=false;chBanner();$('#sh').hidden=true;$('[data-go=timer]').click()}
+function chBanner(){if(!CHL)return;$('#cpt').textContent=(CHL.k=='d'?'Daily ':'Weekly ')+chFmt(CHL.k,CHL.pz)+' · '+T('Solve ','solve ')+Math.min(solves.length+1,CHL.n)+'/'+CHL.n}
 function chStep(){if(!CHL||D.cur!=CHL.i)return;chBanner();if(solves.length>=CHL.n)chDone()}
 async function chSubmit(key){const r=CHR[key];if(!r||r.sub||!LOG())return false;try{const j=await api('POST','/api/chal',{k:r.k,pz:r.pz,per:r.per,t:r.t});r.sub=1;if(j.v!=null)r.sv=j.v;S('nt.ch',CHR);return true}catch(e){if(e.code=='expired'||e.code=='bad'){r.sub=2;S('nt.ch',CHR)}return false}}
-function chAvg(t){const n=t.length,fin=t.filter(x=>x>0).sort((a,b)=>a-b),dn=n-fin.length;if(dn>1)return -1;const s=[...fin,...Array(dn).fill(Infinity)].slice(1,n-1);return s.some(x=>x==Infinity)?-1:s.reduce((a,b)=>a+b,0)/s.length}
+function chAvg(t){if(t.length==3)return t.some(x=>!(x>0))?-1:t.reduce((a,b)=>a+b,0)/3;const n=t.length,fin=t.filter(x=>x>0).sort((a,b)=>a-b),dn=n-fin.length;if(dn>1)return -1;const s=[...fin,...Array(dn).fill(Infinity)].slice(1,n-1);return s.some(x=>x==Infinity)?-1:s.reduce((a,b)=>a+b,0)/s.length}
 async function chDone(){const c=CHL,t=solves.slice(0,c.n).map(s=>{const e=E(s);return isFinite(e)?Math.round(e):-1}),key=chKey(c.k,c.pz,c.per),v=chAvg(t),old=CHR[key];CHL=null;$('#cpb').hidden=true;cur=scr();
  if(!old||c.k=='w'&&v>=0&&(old.v<0||v<old.v))CHR[key]={k:c.k,pz:c.pz,per:c.per,t,v,sub:0,d:Date.now()};S('nt.ch',CHR);CH.ck=c.k;CH.cpz=c.pz;boom&&boom(v>=0?40:10,0);cmOpen('ch');await chSubmit(key);if(!$('#cm').hidden&&CM.tab=='ch')cmRender()}
 function chLeft(k,per){const ms=Math.max(0,chEnd(k,per)-Date.now()),h=Math.floor(ms/36e5),d=Math.floor(h/24);return d?d+' d '+(h%24)+' h':h+' h '+Math.floor(ms%36e5/6e4)+' min'}
@@ -3362,7 +3390,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v162';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v163';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4253,15 +4281,15 @@ function dStreak(){const days=new Set();Object.values(CHR).forEach(r=>{if(r&&r.k
 function dBest(){let b=null;Object.values(CHR).forEach(r=>{if(r&&r.k=='d'&&r.pl&&(b==null||r.pl<b))b=r.pl});return b}
 function cdHtml(k,per){const ms=Math.max(0,chEnd(k,per)-Date.now()),h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3),d=Math.floor(h/24),p=n=>String(n).padStart(2,'0');
  const u=d?[[d,T('Tage','days')],[h%24,T('Std','hrs')],[m,'Min']]:[[h,T('Std','hrs')],[m,'Min'],[s,T('Sek','sec')]];return u.map(([v,l])=>`<div><b>${p(v)}</b><span>${l}</span></div>`).join('')}
-cmChal=function(){const k=CH.ck||'d',pz=CH.cpz||D.ses[D.cur].pz,per=chPer(k),dn=per-chPer(k,Date.UTC(2026,0,1))+1,key=chKey(k,pz,per),r=CHR[key],run=CHL&&CHL.k==k&&CHL.pz==pz&&CHL.per==per,nm=k=='d'?'Daily':'Weekly',n=k=='d'?5:12;
+cmChal=function(){const k=CH.ck||'d',pz=CH.cpz||D.ses[D.cur].pz,per=chPer(k),dn=per-chPer(k,Date.UTC(2026,0,1))+1,key=chKey(k,pz,per),r=CHR[key],run=CHL&&CHL.k==k&&CHL.pz==pz&&CHL.per==per,nm=k=='d'?'Daily':'Weekly',n=chN(k,pz),fm=chFmt(k,pz),dfm=chFmt('d',pz);
  let hero;
  if(run){const sv=(D.ses[CHL.i]||{}).sv||[],done=Math.min(sv.length,n);
   hero=`<div class="dlh"><small>${nm} #${dn} · ${PZ[pz][0]} · Solve ${done+1} ${T('von','of')} ${n}</small><b>${T('Läuft','In progress')}</b><div class="dl5">${Array.from({length:n},(_,i)=>`<i class="${i<done?'d':''}"></i>`).join('')}</div><div class="dlr">${Array.from({length:Math.min(n,5)},(_,i)=>`<span>${sv[i]?F(E(sv[i])):'–'}</span>`).join('')}</div><button class="dlb" data-dl="go">${T('Weiter','Continue')}</button></div>`}
- else if(r){hero=`<div class="dlh ok"><small>${nm} #${dn} · ${PZ[pz][0]} · ${T('Fertig','Done')}</small><b>${T(`Dein ${k=='d'?'Ao5':'Ao12'}`,`Your ${k=='d'?'Ao5':'Ao12'}`)}: ${r.v<0?'DNF':F(r.v)}</b><p>${r.t.map(x=>x<0?'DNF':F(x)).join(' · ')}</p><p id="dlpl">${r.pl?T(`Platz ${r.pl}`,`Place ${r.pl}`):''}</p>
+ else if(r){hero=`<div class="dlh ok"><small>${nm} #${dn} · ${PZ[pz][0]} · ${T('Fertig','Done')}</small><b>${T(`Dein ${fm}`,`Your ${fm}`)}: ${r.v<0?'DNF':F(r.v)}</b><p>${r.t.map(x=>x<0?'DNF':F(x)).join(' · ')}</p><p id="dlpl">${r.pl?T(`Platz ${r.pl}`,`Place ${r.pl}`):''}</p>
   <div class="dlcd">${cdHtml(k,per)}</div><p style="margin:0">${k=='d'?T('bis zum nächsten Daily','until the next Daily'):T('bis zum nächsten Weekly','until the next Weekly')}</p>${k=='w'?`<button class="dlb" data-dl="go">${T('Nochmal versuchen','Try again')}</button>`:''}</div>`}
- else hero=`<div class="dlh"><small>${nm} #${dn} · ${PZ[pz][0]}</small><b>${T(`Gleiche ${n} Scrambles für alle`,`Same ${n} scrambles for everyone`)}</b><p>${k=='d'?T('Ein Versuch pro Tag. Dein Ao5 kommt in die Tagesliste.','One attempt per day. Your Ao5 goes into the daily list.'):T('Eine Woche Zeit, die beste Runde zählt.','One week, your best run counts.')}</p><div class="dlcd">${cdHtml(k,per)}</div><button class="dlb" data-dl="go">${T(`${nm} starten`,`Start ${nm}`)}</button></div>`;
+ else hero=`<div class="dlh"><small>${nm} #${dn} · ${PZ[pz][0]}</small><b>${T(`Gleiche ${n} Scrambles für alle`,`Same ${n} scrambles for everyone`)}</b><p>${k=='d'?T(`Ein Versuch pro Tag. Dein ${fm} kommt in die Tagesliste.`,`One attempt per day. Your ${fm} goes into the daily list.`):T('Eine Woche Zeit, die beste Runde zählt.','One week, your best run counts.')}</p><div class="dlcd">${cdHtml(k,per)}</div><button class="dlb" data-dl="go">${T(`${nm} starten`,`Start ${nm}`)}</button></div>`;
  const st=dStreak(),bp=dBest();
- return`<div class="dlseg"><button class="${k=='d'?'on':''}" data-cm="o-chk" data-v="d">Daily · Ao5</button><button class="${k=='w'?'on':''}" data-cm="o-chk" data-v="w">Weekly · Ao12</button></div>
+ return`<div class="dlseg"><button class="${k=='d'?'on':''}" data-cm="o-chk" data-v="d">Daily · ${dfm}</button><button class="${k=='w'?'on':''}" data-cm="o-chk" data-v="w">Weekly · Ao12</button></div>
  <div class="dlev">${Object.keys(PZ).map(e=>`<button class="${pz==e?'on':''}" data-cm="o-chpz" data-v="${e}">${pzIco(e)}<span>${PZ[e][0]}</span></button>`).join('')}</div>${hero}
  ${k=='d'?`<div class="dlst"><div><span>${T('Daily-Serie','Daily streak')}</span><b>${st} ${st==1?T('Tag','day'):T('Tage','days')}</b></div><div><span>${T('Bester Platz','Best place')}</span><b>${bp?'#'+bp:'–'}</b></div></div>`:''}
  <div class="dlls"><div class="dlsg"><b>${T('Heute','Today')} · ${PZ[pz][0]}</b><span><button class="${DLF=='fr'?'on':''}" data-dl="fr">${T('Freunde','Friends')}</button><button class="${DLF=='all'?'on':''}" data-dl="all">${T('Alle','All')}</button></span></div><div id="chlb"><div class="cmm">${T('Lädt...','Loading...')}</div></div></div>
@@ -4297,7 +4325,10 @@ function emb(rp,s=44){const t=tier(rp);return`<svg viewBox="0 0 48 48" width="${
 window.rkTier=tier;window.rkEmb=emb;
 const pzOf=()=>RK.pz||D.ses[D.cur].pz;
 const ft=t=>t==null?'–':t===0?T('fertig','done'):t<0?'DNF':F(t);
-function rankCard(){const me=RK.me,rp=me?me.rp:0,t=tier(rp);return`<div class="rkc">${emb(rp)}<div class="rkt"><small>${T('Rang','Rank')} · Ranked 1v1</small><b>${t.n}</b><div class="rkbar"><i style="width:${t.pc}%;background:${t.c}"></i></div><small>${rp} RP${t.next?' · '+T(`noch ${t.next} bis zum nächsten Rang`,`${t.next} to next rank`):''}${me?` · ${me.w}${T('S','W')} ${me.l}${T('N','L')}`:''}</small></div></div>`}
+function ssnLeft(ts){const ms=Math.max(0,ts-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+' '+T(d==1?'Tag':'Tagen','day'+(d==1?'':'s')):h+' h'}
+function ssnBar(){const me=RK.me,s=me&&me.ssn;if(!s)return'';const xs=String(s.x).replace('.',T(',','.'));
+ return`<div class="rkss"><div><b>${s.n?'Season '+s.n:T('Beta-Season','Beta season')}</b><span>${s.n?T('Endet in ','Ends in ')+ssnLeft(s.end)+' · '+T('dann startet alles bei 0 RP','then everyone starts at 0 RP'):T('Season 1 startet in ','Season 1 starts in ')+ssnLeft(s.end)+' · '+T('dann werden alle RP zurückgesetzt','all RP reset then')}</span></div>${s.boost?`<em>${T('Launch-Boost','Launch boost')} x${xs}<small>${T('noch ','')}${ssnLeft(s.boost)}${T('',' left')}</small></em>`:''}</div>${me.prev?`<div class="rkprev">${T('Letzte Season','Last season')} ${me.prev.n||'Beta'}: <b style="color:${tier(me.prev.rp).c}">${tier(me.prev.rp).n}</b> · ${me.prev.rp} RP · ${me.prev.w}${T('S','W')} ${me.prev.l}${T('N','L')}</div>`:''}`}
+function rankCard(){const me=RK.me,rp=me?me.rp:0,t=tier(rp);return`${ssnBar()}<div class="rkc">${emb(rp)}<div class="rkt"><small>${T('Rang','Rank')} · Ranked 1v1</small><b>${t.n}</b><div class="rkbar"><i style="width:${t.pc}%;background:${t.c}"></i></div><small>${rp} RP${t.next?' · '+T(`noch ${t.next} bis zum nächsten Rang`,`${t.next} to next rank`):''}${me?` · ${me.w}${T('S','W')} ${me.l}${T('N','L')}`:''}</small></div></div>`}
 function lobbyHtml(){const po=window.__pzo&&__pzo.rk;return`<div class="bt2"><button class="bt2a" data-rkx="go"><b>${T('Ranked spielen','Play ranked')}</b><span>${T('Gegner in deiner Stärke','Opponent at your level')} · Best of 5</span></button><button class="bt2b" data-vs="duel"><b>${T('Freund herausfordern','Challenge a friend')}</b><span>${T('Privat, ohne Punkte','Private, no points')}</span></button></div>
  <button class="pzpick" data-pzp="rk">${window.pzIco?pzIco(pzOf()):''}<span>${T('Puzzle','Puzzle')}: <b>${PZ[pzOf()][0]}</b></span><i class="${po?'up':''}"></i></button><div class="rkpz pzl${po?' open':''}">${Object.keys(PZ).map(e=>`<button class="${pzOf()==e?'on':''}" data-rkpz="${e}">${PZ[e][0]}</button>`).join('')}</div>${rankCard()}${RK.msg?`<div class="cmm bad">${esc(RK.msg)}</div>`:''}`}
 function searchHtml(){const s=Math.floor((Date.now()-RK.t0)/1000);return`<div class="rks"><div class="rkrad"></div><b>${T('Suche Gegner...','Finding opponent...')}</b><span>${tier(RK.me&&RK.me.rp).n} · ${PZ[pzOf()][0]} · <span id="rksec">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></span><span class="rkhint">${T('Lass die App offen. Sobald jemand gefunden ist, geht es los.','Keep the app open. The match starts as soon as someone is found.')}</span><button class="chip" data-rkx="cancel">${T('Abbrechen','Cancel')}</button></div>`}
