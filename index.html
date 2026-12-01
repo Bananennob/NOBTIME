@@ -1447,7 +1447,7 @@ body.paper .brand .logo img{filter:invert(1) brightness(.25)}
 @media (orientation:landscape){body[data-bva=p] #bgv{object-fit:contain!important;background:#05060a}}
 @media (orientation:portrait){body[data-bva=l] #bgv{object-fit:contain!important;background:#05060a}}
 /* Querformat: Zeit genau in der Mitte, Widgets links und rechts */
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px){
  body:not([data-lay=zen]):not([data-lay=minimal]) #v-timer.on{grid-template-columns:minmax(0,1fr) minmax(300px,1.3fr) minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;grid-auto-flow:row dense;padding-bottom:calc(var(--navh,62px) + 6px)!important;column-gap:12px!important;row-gap:8px!important}
  body:not([data-lay=zen]):not([data-lay=minimal]) #v-timer.on>.top{grid-column:1/-1!important;grid-row:1!important}
  body:not([data-lay=zen]):not([data-lay=minimal]) #v-timer.on>#scr{grid-column:2!important;grid-row:2!important}
@@ -1456,6 +1456,11 @@ body.paper .brand .logo img{filter:invert(1) brightness(.25)}
  body:not([data-lay=zen]):not([data-lay=minimal]) #v-timer.on>#wid>[data-side=l]{grid-column:1!important;min-width:0;align-self:start}
  body:not([data-lay=zen]):not([data-lay=minimal]) #v-timer.on>#wid>[data-side=r]{grid-column:3!important;min-width:0;align-self:start}
  body:not([data-lay=zen]):not([data-lay=minimal]) #v-timer.on>#cpb,body:not([data-lay=zen]):not([data-lay=minimal]) #v-timer.on>#btb,body:not([data-lay=zen]):not([data-lay=minimal]) #v-timer.on>#prb{grid-column:1/-1!important}
+}
+@media (orientation:landscape) and (max-height:360px){
+ html body #v-timer #time{font-size:calc(clamp(44px,20vh,72px)*var(--ts,1))!important}
+ #scr{font-size:12px}#scr #st{font-size:12px!important;line-height:1.35}
+ #v-timer.on{row-gap:4px!important}
 }
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
@@ -3351,7 +3356,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v159';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v160';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4937,6 +4942,14 @@ new MutationObserver(()=>{if(window.__dinv&&q('#cmb.chatv')&&!q('#dccard'))dcBtn
 <script>
 /* v155: Feinschliff nach Komplett-Test */
 (function(){
+/* Speicher-Schutz: wenn die Zeiten nicht mehr in den Browser-Speicher passen, alte Scrambles weglassen statt still nichts zu speichern */
+try{const SI=Storage.prototype.setItem;let warned=0;
+ Storage.prototype.setItem=function(k,v){try{return SI.call(this,k,v)}catch(e){if(this!==window.localStorage||k!=='nt.d')throw e;
+  let o;try{o=JSON.parse(v)}catch(er){throw e}
+  for(const keep of[300,50,0]){(o.ses||[]).forEach(q=>{const a=q.v||[],n=a.length;for(let i=0;i<n-keep;i++){const x=a[i];if(Array.isArray(x)&&x.length>3){x[3]='';while(x.length>3&&(x[x.length-1]===''||x[x.length-1]==null))x.pop()}}});
+   try{SI.call(this,k,JSON.stringify(o));return}catch(er){}}
+  if(!warned){warned=1;setTimeout(()=>{try{(window.toast||alert)(T('Der Speicher im Browser ist voll. Bitte in den Einstellungen ein Backup exportieren.','Browser storage is full. Please export a backup in settings.'))}catch(er){}},300)}
+  throw e}}}catch(e){}
 const q=s=>document.querySelector(s);
 function setRows(){const d=q('#dcrow .prow'),f=q('#fbrow .prow');
  if(d&&!d.dataset.x){d.dataset.x=1;const s=d.querySelector('span');if(s)s.innerHTML=`${T('Discord-Community','Discord community')}<small class="psub">${T('Voice, Challenges, Updates','Voice, challenges, updates')}</small>`;const b=d.querySelector('b');if(b){b.className='pgo';b.textContent=T('Beitreten','Join')}}
@@ -4965,11 +4978,13 @@ let biU='';function biTag(){const e=document.getElementById('bgi');if(!e)return;
 setInterval(biTag,1500);biTag();
 setInterval(()=>{const v=document.getElementById('bgv');if(!v||!v.videoWidth)return;const r=v.videoWidth/v.videoHeight,t=r<0.85?'p':r>1.18?'l':'s';if(document.body.dataset.bva!==t)document.body.dataset.bva=t},1500);
 /* Querformat: Widgets abwechselnd links und rechts von der Zeit */
-const LMQ=matchMedia('(orientation:landscape) and (max-height:520px)');
+const LMQ=matchMedia('(orientation:landscape) and (max-height:520px) and (min-width:640px)');
 function sideTag(){const w=document.getElementById('wid');if(!w)return;const L=LMQ.matches&&!/^(zen|minimal)$/.test(document.body.dataset.lay||'');const vis=[...w.children].filter(e=>!e.hidden&&getComputedStyle(e).display!='none').sort((a,b)=>(+getComputedStyle(a).order||0)-(+getComputedStyle(b).order||0));const side={l:[],r:[]};let i=0;[...w.children].forEach(e=>{const t=L&&vis.includes(e)?(i++%2?'r':'l'):'';if(t)side[t].push(e);if((e.dataset.side||'')!==t){if(t)e.dataset.side=t;else{delete e.dataset.side;e.style.removeProperty('grid-row')}}});
  if(L)for(const k of['l','r']){let y=0;side[k].forEach(e=>{e.style.setProperty('grid-row','2 / -1','important');const m=y+'px';if(e.style.marginTop!==m)e.style.setProperty('margin-top',m,'important');y+=e.getBoundingClientRect().height+10})}
  else [...w.children].forEach(e=>{if(e.style.getPropertyValue('margin-top'))e.style.removeProperty('margin-top')})}
-setInterval(sideTag,1000);addEventListener('resize',()=>setTimeout(sideTag,60));sideTag();
+setInterval(sideTag,1000);try{const o=render;render=function(){const r=o.apply(this,arguments);requestAnimationFrame(sideTag);return r}}catch(e){}addEventListener('resize',()=>setTimeout(sideTag,60));sideTag();
+/* Offline: Service Worker anmelden (Netz zuerst, nur ohne Internet aus dem Speicher). Vorher war er nie angemeldet, ohne Netz ging die App gar nicht auf. */
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/[?&]u=/.test(location.search))addEventListener('load',()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),4000))}catch(e){}
 })();
 
 </script>
