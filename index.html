@@ -552,6 +552,7 @@ body.paper #bgfx,body.blue #bgfx,body.term #bgfx,body.pixel #bgfx{display:none!i
 .vsp{font-weight:700;color:var(--ac);font-variant-numeric:tabular-nums;white-space:nowrap}
 .vstop>div.vsad{grid-template-columns:28px 1fr auto auto}
 #cmb .vstop .vsx,.vstop .vsx{display:inline-grid!important;place-items:center!important;min-width:30px!important;height:30px!important;min-height:0!important;padding:0 9px!important;margin:0!important;border-radius:999px!important;border:1px solid var(--line)!important;background:transparent!important;box-shadow:none!important;color:var(--mut)!important;font:inherit!important;font-size:15px!important;line-height:1!important;cursor:pointer}#cmb .vstop .vsx.on,.vstop .vsx.on{border-color:var(--bad,#ff5a6a)!important;color:#fff!important;background:var(--bad,#ff5a6a)!important;font-size:12px!important;font-weight:700!important}
+.adcl{margin:0 0 10px}
 .vstop{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.vstop>div{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}.vstop>div:first-child{border-top:0}
 .vstop span{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}.vstop b{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;white-space:nowrap}.vstop b svg{width:15px;height:15px;color:var(--ok,#47e891)}.vstop em{font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}
 .vstop i{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}.vstop i.on{background:var(--ok,#47e891);box-shadow:0 0 8px var(--ok,#47e891)}.vstop .w b{color:var(--ac)}
@@ -2344,7 +2345,7 @@ const BN={cabin:'Cabin',sea:'Ocean',castle:'Castle',aurora:'Aurora',plasma:'Plas
 
 /* ===== v60 Farbton: Zielfarbe statt Drehwinkel ===== */
 var BHS={st_slate:215,st_mid:235,st_dusk:330,st_ocean:195,st_forest:150,st_ember:20,st_rose:335,st_mesh1:275,st_mesh2:175,st_sunset:20,st_dots:220,st_lines:220,st_stripes:230,st_carbon:240,st_grain:230,st_noir:220},BHC={};
-function bhBase(){const k=cfg.bg;if(!k||k=='off'||!BHS)return 0;if(k=='st_pal')return hueOf(cfg.ac||'#4d8dff').h;if(BHS[k]!=null)return BHS[k];let src='';try{src=k=='img'?window.__bi:BGV[k]}catch(e){return 0}if(!src)return 0;const ck=k+(k=='img'?src.length:'');if(BHC[ck]===null)return 0;if(BHC[ck]!=null)return BHC[ck];BHC[ck]=null;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=24;c.height=15;const g=c.getContext('2d');g.drawImage(im,0,0,24,15);const d=g.getImageData(0,0,24,15).data;let x=0,y=0;for(let i=0;i<d.length;i+=4){const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),dl=mx-mn;if(dl<.04)continue;let hh=mx==r?((gg-b)/dl)%6:mx==gg?(b-r)/dl+2:(r-gg)/dl+4;hh*=60;const w=(dl/(mx||1))*mx;x+=w*Math.cos(hh*Math.PI/180);y+=w*Math.sin(hh*Math.PI/180)}BHC[ck]=Math.abs(x)+Math.abs(y)<.5?0:(Math.atan2(y,x)*180/Math.PI+360)%360;apply()};im.src=src;return 0}
+function bhBase(){const k=cfg.bg;if(!k||k=='off'||!BHS)return 0;if(k=='st_pal')return hueOf(cfg.ac||'#4d8dff').h;if(BHS[k]!=null)return BHS[k];let src='';try{src=k=='img'?window.__bi:BGV[k]}catch(e){return 0}if(!src)return 0;const ck=k+(k=='img'?src.length:'');if(BHC[ck]===null)return 0;if(BHC[ck]!=null)return BHC[ck];BHC[ck]=null;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=24;c.height=15;const g=c.getContext('2d');g.drawImage(im,0,0,24,15);let d;try{d=g.getImageData(0,0,24,15).data}catch(er){BHC[ck]=0;return}let x=0,y=0;for(let i=0;i<d.length;i+=4){const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),dl=mx-mn;if(dl<.04)continue;let hh=mx==r?((gg-b)/dl)%6:mx==gg?(b-r)/dl+2:(r-gg)/dl+4;hh*=60;const w=(dl/(mx||1))*mx;x+=w*Math.cos(hh*Math.PI/180);y+=w*Math.sin(hh*Math.PI/180)}BHC[ck]=Math.abs(x)+Math.abs(y)<.5?0:(Math.atan2(y,x)*180/Math.PI+360)%360;apply()};im.src=src;return 0}
 function bhShift(){if(cfg.bt==null||cfg.bt==='')return 0;return((+cfg.bt-bhBase())%360+360)%360}
 /* ===== v60 Hintergruende: statisch + Tabs ===== */
 const STB={"st_slate":["Slate","linear-gradient(160deg,#1f2a38,#0d1117)"],
@@ -3441,7 +3442,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v175';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v176';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5005,7 +5006,7 @@ function errAdm(){const L=AC.err;if(!L)return'<div class="cmm">...</div>';if(!L.
 async function adExtra(){try{const[a,b]=await Promise.all([api('GET','/api/admin/reports'),api('GET','/api/admin/errs')]);AC.rep=a.list;AC.err=b.list}catch(e){}paintAd()}
 function paintAd(){const w=q('#adw');if(!w)return;w.dataset.t=ADT;const t=q('#adtw');if(t)t.innerHTML=tabsHtml();const r=q('#adrep');if(r)r.innerHTML=repAdm();const e=q('#aderr');if(e)e.innerHTML=errAdm();const n=q('#adann');if(n&&!n.contains(document.activeElement))n.innerHTML=annAdm()}
 if(typeof cmAdmin=='function'){const o=cmAdmin;cmAdmin=function(){const H=o.apply(this,arguments);const m=H.match(/^<div id="adfbw">[\s\S]*?<\/div>(?=<div class="cmm" id="ads">)/);const fb=m?m[0]:'',rest=m?H.slice(fb.length):H;
- return`<div id="adtw">${tabsHtml()}</div><div id="adw" data-t="${ADT}"><div class="adsec" data-s="u">${rest}</div><div class="adsec" data-s="fb">${fb}</div><div class="adsec" data-s="rep"><div class="cmk">${T('Gemeldete Nachrichten','Reported messages')}</div><div id="adrep">${repAdm()}</div></div><div class="adsec" data-s="err"><div class="cmk">${T('Fehler aus der App','Errors from the app')}</div><div id="aderr">${errAdm()}</div></div><div class="adsec" data-s="ann"><div id="adann">${annAdm()}</div></div><div class="adsec" data-s="dc"><div id="addc">${dcAdm()}</div></div></div>`}}
+ return`<div class="chips adcl"><button class="chip on" data-adclaude>${T('Feedback und Fehler für Claude kopieren','Copy feedback and errors for Claude')}</button></div><div id="adtw">${tabsHtml()}</div><div id="adw" data-t="${ADT}"><div class="adsec" data-s="u">${rest}</div><div class="adsec" data-s="fb">${fb}</div><div class="adsec" data-s="rep"><div class="cmk">${T('Gemeldete Nachrichten','Reported messages')}</div><div id="adrep">${repAdm()}</div></div><div class="adsec" data-s="err"><div class="cmk">${T('Fehler aus der App','Errors from the app')}</div><div id="aderr">${errAdm()}</div></div><div class="adsec" data-s="ann"><div id="adann">${annAdm()}</div></div><div class="adsec" data-s="dc"><div id="addc">${dcAdm()}</div></div></div>`}}
 if(typeof adLoad=='function'){const o=adLoad;adLoad=function(){adExtra();annLoad().then(paintAd);return o.apply(this,arguments)}}
 let AK='info';
 document.addEventListener('click',async e=>{const t=e.target;
@@ -5014,6 +5015,30 @@ document.addEventListener('click',async e=>{const t=e.target;
  const an=t.closest('[data-ann]');if(an){try{if(an.dataset.ann=='clear')await api('POST','/api/admin/ann',{clear:1});else{const txt=q('#annt').value.trim();if(!txt)return;await api('POST','/api/admin/ann',{txt,kind:AK,hours:+q('#annh').value});try{localStorage.removeItem('nt.annx')}catch(er){}}await annLoad();const n=q('#adann');if(n)n.innerHTML=annAdm();const s=q('#annst');if(s&&an.dataset.ann!='clear'){s.className='cmm ok';s.textContent=T('Gesendet. Alle sehen es oben als Banner.','Sent. Everyone sees it as a banner at the top.')}}catch(er){}return}
  const ra=t.closest('[data-rpa]');if(ra){const a=ra.dataset.rpa,v=ra.dataset.v;try{if(a=='del'){await api('POST','/api/admin/delmsg',{id:+v});await api('POST','/api/admin/reports/clear',{msg:+v})}else if(a=='ok')await api('POST','/api/admin/reports/clear',{msg:+v});else if(a=='user'){const x=document.createElement('button');x.dataset.cm='o-user';x.dataset.v=v;x.hidden=true;q('#cmb').appendChild(x);x.click();x.remove();return}}catch(er){}adExtra();return}
  const er=t.closest('[data-era]');if(er){try{await api('POST','/api/admin/errs/clear',er.dataset.era=='all'?{all:1}:{id:+er.dataset.v})}catch(x){}adExtra();return}});
+/* v176: Feedback und Fehler als Text kopieren, zum Einfügen im Chat mit Claude */
+async function adClaudeText(){const[e,f]=await Promise.all([api('GET','/api/admin/errs').catch(()=>({list:[]})),api('GET','/api/admin/fb?f=open').catch(()=>({list:[]}))]);
+ const os=u=>((u||'').match(/iPhone OS [\d_]+|iPad|Android [\d.]+|Mac OS X [\d_]+|Windows NT [\d.]+/)||[''])[0];
+ const meta=m=>[m.v,m.pwa?'App':'Browser',m.view,m.cm,m.th,m.scr,os(m.ua)].filter(Boolean).join(' · ');
+ const K={bug:'Bug',prob:'Problem',idea:'Idee',other:'Sonstiges'};
+ const fb=(f.list||[]);const er=(e.list||[]);
+ let t='NOBTIME '+BUILD+' – Feedback und Fehler ('+new Date().toLocaleString()+')\n\n';
+ t+='=== FEEDBACK ('+fb.length+' offen) ===\n';
+ fb.forEach((r,i)=>{t+='\n['+(i+1)+'] '+(K[r.kind]||r.kind)+' von '+(r.u?'@'+r.u:'Anonym')+' · '+new Date(r.ts).toLocaleString()+(r.ni?' · '+r.ni+' Bild(er)':'')+'\n'+String(r.txt||'').trim()+'\n'+(meta(r.meta||{})?'('+meta(r.meta||{})+')\n':'')+(r.rep?'Meine Antwort: '+r.rep+'\n':'')});
+ if(!fb.length)t+='keins\n';
+ t+='\n=== FEHLER ('+er.length+') ===\n';
+ er.forEach((r,i)=>{t+='\n['+(i+1)+'] '+r.msg+'\n'+r.n+'x · zuletzt '+new Date(r.last).toLocaleString()+' · '+meta(r.meta||{})+'\n'+(r.stack?String(r.stack).split('\n').slice(0,8).join('\n')+'\n':'')});
+ if(!er.length)t+='keine\n';
+ return t}
+function adClaudeShow(t,ok){if(!window.sheetOpen)return;sheetOpen(`<div class="nxh"><b>${ok?T('Kopiert','Copied'):T('Text zum Kopieren','Text to copy')}</b><span>${ok?T('Füge den Text jetzt im Chat mit Claude ein.','Now paste the text in your chat with Claude.'):T('Text markieren und kopieren, dann im Chat mit Claude einfügen.','Select and copy the text, then paste it in your chat with Claude.')}</span></div><textarea id="adclt" class="cmi" readonly style="width:100%;height:46vh;margin-top:10px;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap">${esc(t)}</textarea><div class="chips" style="margin-top:10px"><button class="chip on" data-adclcp>${T('Nochmal kopieren','Copy again')}</button>${navigator.share?`<button class="chip" data-adclsh>${T('Teilen','Share')}</button>`:''}<button class="chip" data-nbx>${T('Schließen','Close')}</button></div>`)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-adclaude],[data-adclcp],[data-adclsh]');if(!b)return;
+ if(b.hasAttribute('data-adclsh')){const t=(q('#adclt')||{}).value||'';try{await navigator.share({text:t})}catch(x){}return}
+ if(b.hasAttribute('data-adclcp')){const a=q('#adclt');if(!a)return;let ok=false;try{await navigator.clipboard.writeText(a.value);ok=true}catch(x){a.select();try{ok=document.execCommand('copy')}catch(y){}}b.textContent=ok?T('Kopiert','Copied'):T('Bitte selbst markieren','Please select it yourself');return}
+ const old=b.textContent;b.textContent=T('Wird gesammelt …','Collecting …');let txt='';const p=adClaudeText().then(t=>(txt=t));let ok=false;
+ // Safari: Zwischenablage nur direkt im Tipp erlaubt -> ClipboardItem mit Promise
+ try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/plain':p.then(t=>new Blob([t],{type:'text/plain'}))})]);ok=true}}catch(x){}
+ try{await p}catch(x){b.textContent=old;return}
+ if(!ok){try{await navigator.clipboard.writeText(txt);ok=true}catch(x){}}
+ b.textContent=old;adClaudeShow(txt,ok)});
 /* Admin-Knopf: Summe offener Dinge */
 setInterval(async()=>{try{if(!(typeof ME!='undefined'&&ME)||!ME.adm||document.hidden)return;const[a,b]=await Promise.all([api('GET','/api/admin/reports'),api('GET','/api/admin/errs')]);AC.rep=a.list;AC.err=b.list;const n=a.list.filter(r=>!r.del).length;const btn=q('.cmadm');if(btn){let s=btn.querySelector('.rpnb');if(n){if(!s){s=document.createElement('i');s.className='rpnb';btn.appendChild(s)}s.textContent=n}else if(s)s.remove()}}catch(e){}},90000);
 
