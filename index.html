@@ -763,8 +763,8 @@ body:not(.nd) .nse,body:not(.nd) #nst,body:not(.nd) #ntr{display:none}
 .ndt.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}.ndt.on i{display:grid}
 /* ===== v105 Looks ===== */
 #lkbg{position:fixed;inset:0 0 -160px;z-index:0;pointer-events:none;display:none;overflow:hidden}
-body.lkon #lkbg{display:block}
-body.lkon #bg,body.lkon #gl,body.lkon #fs,body.lkon #bgi,body.lkon #bgfx,body.lkon #bgs{display:none!important}
+body.lkon:not(.lkown) #lkbg{display:block}
+body.lkon:not(.lkown) #bg,body.lkon:not(.lkown) #gl,body.lkon:not(.lkown) #fs,body.lkon:not(.lkown) #bgi,body.lkon:not(.lkown) #bgfx,body.lkon:not(.lkown) #bgs{display:none!important}
 #lkbg i,#lkbg u,#lkbg s{position:absolute;display:none}
 /* Auswahl */
 #lkcard{padding:14px}.lkh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.lkh b{font-size:16px}
@@ -1186,7 +1186,7 @@ html[lang=en] .bgt.nw::before{content:'NEW'}
 /* v141 eigene Hintergruende */
 #bgv{position:fixed;top:0;left:0;width:100vw;height:100lvh;object-fit:cover;z-index:0;display:none;pointer-events:none}
 body.cmo #bgv{filter:blur(16px) brightness(.62) saturate(1.15)!important}
-body.lkon #bgv{display:none!important}
+body.lkon:not(.lkown) #bgv{display:none!important}
 #bgi{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 #bmg{margin-bottom:10px}
 .bmadd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px dashed rgba(255,255,255,.3)!important;background:rgba(255,255,255,.04)!important;color:inherit}
@@ -1513,6 +1513,30 @@ html body[data-wbg=none] #v-timer #wid>.card,html body[data-wbg=none] #v-timer #
 .cxa{flex:none!important}
 .dlrow>.cxa,.dlrow .cxa span{flex:none!important}
 #v-timer.tmlock,#v-timer.tmlock *{touch-action:none}
+body:not(.lkon) .lkbgrow{display:none}.lkbgrow{margin:0 0 12px}.lkbgrow .cmm{margin-bottom:8px}
+body.lkon:not(.lkown) .lkbgrow [data-lkbg]{background:var(--ac);color:#fff;border-color:transparent}
+/* v170: Im Browser (mit Adress- und Tab-Leiste) ist 100vh größer als der sichtbare Bereich -> Fenster-Köpfe mit Fertig-Knopf rutschten oben raus. dvh = wirklich sichtbare Höhe. */
+@supports (height:1dvh){@media (orientation:portrait),(min-height:521px){
+#popsh{max-height:64dvh}#pop.bgp #popsh{height:58dvh;max-height:58dvh}
+.nxc{max-height:86dvh}.nxc.lkwide{max-height:58dvh}#nx .nxc.anw{max-height:88dvh}
+.nxc.tcwide{max-height:78dvh!important}.nxc.cxwide{max-height:80dvh!important}.nxc.fbwide,.nxc.auwide{max-height:88dvh!important}
+body.inpopen #v-set>.inpcard{max-height:82dvh}.rsa{max-height:46dvh}#afview img{max-height:78dvh}.cxfx{height:100dvh}
+}}
+@supports (height:1dvh){html,body{height:100dvh}}
+/* v170: Stackmat-Pads */
+#smat{display:none}
+body.smon #smat{display:block;position:absolute;inset:0;pointer-events:none;z-index:6}
+body.smon #smat .smp{pointer-events:auto;position:absolute;bottom:calc(var(--navh,62px) + 14px);width:min(26vw,230px);height:min(42vh,170px);border-radius:26px;border:2px solid color-mix(in srgb,var(--fg,#fff) 22%,transparent);background:color-mix(in srgb,var(--card,#141821) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:color-mix(in srgb,var(--fg,#fff) 55%,transparent);display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;transition:background .12s,border-color .12s,transform .12s}
+body.smon #smat .smp svg{width:46px;height:46px}
+body.smon #smat .smp[data-p=l]{left:max(14px,env(safe-area-inset-left,0px))}
+body.smon #smat .smp[data-p=r]{right:max(14px,env(safe-area-inset-right,0px))}
+body.smon #smat .smp[data-p=r] svg{transform:scaleX(-1)}
+body.smon #smat .smp.dn{transform:scale(.97);border-color:color-mix(in srgb,var(--ac) 70%,transparent);color:var(--ac)}
+body.smon #smat[data-st=hold] .smp.dn{border-color:#ff4d5e;color:#ff4d5e;background:rgba(255,77,94,.14)}
+body.smon #smat[data-st=ready] .smp.dn{border-color:#2fd47a;color:#2fd47a;background:rgba(47,212,122,.16)}
+body.smon #smat[data-st=run] .smp{opacity:.55}
+body.smon.run #smat .smp{opacity:.35}
+body.smon #v-timer #wid>*{opacity:.28;pointer-events:none}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3408,7 +3432,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v169';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v170';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5088,6 +5112,41 @@ tm.addEventListener('touchcancel',()=>{try{if(st=='hold'){clearTimeout(hold);st=
 try{if(!document.querySelector('meta[name=ntv]'))document.head.insertAdjacentHTML('beforeend','<meta name="ntv" content="'+BUILD+'">')}catch(e){}
 /* v169: Timer-Seite ohne Scroll-Inhalt -> Browser darf gar nicht scrollen/zoomen, sonst bricht Android das Halten ab (auch mit zwei Händen) */
 (function(){const tm=document.getElementById('v-timer');if(!tm)return;const f=()=>{try{tm.classList.toggle('tmlock',tm.scrollHeight<=tm.clientHeight+2)}catch(e){}};setInterval(f,1500);addEventListener('resize',()=>setTimeout(f,80));setTimeout(f,500)})();
+/* ===== v170: Eigener Hintergrund auch bei Themes (Looks) ===== */
+(function(){
+let lastL=cfg.look||'std';
+const tag=()=>{const L=cfg.look||'std';if(L!==lastL){lastL=L;cfg.lkown=0;try{S('nt.c',cfg)}catch(e){}}document.body.classList.toggle('lkown',L!='std'&&!!cfg.lkown)};
+try{const o=apply;apply=function(){const r=o.apply(this,arguments);try{tag()}catch(e){}return r}}catch(e){}
+tag();
+const own=()=>{if((cfg.look||'std')!='std'){cfg.lkown=1;try{S('nt.c',cfg)}catch(e){}document.body.classList.add('lkown')}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-k=bg],.bgt'))own();const b=e.target.closest('[data-lkbg]');if(b){e.preventDefault();cfg.lkown=0;try{S('nt.c',cfg)}catch(er){}document.body.classList.remove('lkown');try{apply()}catch(er){}}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.type=='file'&&t.closest&&(t.closest('.bgt,.popsrc,#popb')||/bg|bild|img|vid/i.test(t.id||'')))own()},true);
+const first=document.querySelector('.bgt');const ps=first&&first.closest('.popsrc');
+if(ps&&!ps.querySelector('.lkbgrow'))ps.insertAdjacentHTML('afterbegin',`<div class="lkbgrow"><div class="cmm">${T('Dein Theme hat einen eigenen Hintergrund. Tippe auf einen Hintergrund, um ihn trotzdem zu nehmen.','Your theme has its own background. Tap any background to use it anyway.')}</div><div class="chips"><button class="chip" data-lkbg>${T('Theme-Hintergrund nutzen','Use theme background')}</button></div></div>`);
+})();
+/* ===== v170: Stackmat-Modus im Querformat – zwei Hand-Pads wie beim echten Stackmat ===== */
+(function(){
+const card=document.querySelector('.inpcard');
+if(card&&!card.querySelector('.smrow'))card.insertAdjacentHTML('beforeend',`<div class="smrow"><div class="k sub">${T('Zwei Hände wie Stackmat','Two hands like a Stackmat')}</div><div class="cmm" style="margin:2px 0 8px">${T('Nur im Querformat: Leg beide Hände auf die Pads, warte bis sie grün werden, heb die Hände zum Starten. Zum Stoppen beide Hände wieder drauf.','Landscape only: put both hands on the pads, wait for green, lift to start. Put both hands back down to stop.')}</div><div class="chips"><button class="chip" data-smat="1">${T('An','On')}</button><button class="chip" data-smat="0">${T('Aus','Off')}</button></div></div>`);
+const HAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14"/><path d="M8 13l-1.6-1.7a1.6 1.6 0 0 0-2.4 2.1L7.5 18A6 6 0 0 0 12 20h1a5 5 0 0 0 5-5v-1"/></svg>';
+const tm=document.getElementById('v-timer');if(!tm)return;
+const box=document.createElement('div');box.id='smat';box.innerHTML=`<button class="smp" data-p="l" aria-label="Pad links">${HAND}</button><button class="smp" data-p="r" aria-label="Pad rechts">${HAND}</button>`;tm.appendChild(box);
+const LQ=matchMedia('(orientation:landscape)');
+const on=()=>!!cfg.smat&&LQ.matches&&(typeof view=='undefined'||view=='timer');
+const sync=()=>{const a=on();document.body.classList.toggle('smon',a);document.querySelectorAll('[data-smat]').forEach(b=>b.classList.toggle('on',(b.dataset.smat=='1')==!!cfg.smat))};
+const P={l:new Set(),r:new Set()};const both=()=>P.l.size>0&&P.r.size>0;
+const paint=()=>{box.querySelectorAll('.smp').forEach(b=>{b.classList.toggle('dn',P[b.dataset.p].size>0)});const s=(typeof st!='undefined')?st:'idle';box.dataset.st=s=='hold'?(typeof ready!='undefined'&&ready?'ready':'hold'):s};
+box.addEventListener('pointerdown',e=>{const b=e.target.closest('.smp');if(!b)return;e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(er){}P[b.dataset.p].add(e.pointerId);
+ if(both()){try{if(st=='run'||st=='idle')down()}catch(er){}}paint()});
+const rel=e=>{let hit=false;['l','r'].forEach(k=>{if(P[k].delete(e.pointerId))hit=true});if(!hit)return;e.stopPropagation();try{if(st=='hold')up()}catch(er){}paint()};
+box.addEventListener('pointerup',rel);box.addEventListener('pointercancel',rel);box.addEventListener('lostpointercapture',rel);
+box.addEventListener('contextmenu',e=>e.preventDefault());
+/* normale Tipp-Steuerung auf der Timer-Fläche aus, solange die Pads aktiv sind */
+tm.addEventListener('pointerdown',e=>{if(document.body.classList.contains('smon')&&!e.target.closest('#smat,button,a,select,input,.top'))e.stopImmediatePropagation()},true);
+tm.addEventListener('touchend',e=>{if(document.body.classList.contains('smon')&&!e.target.closest('#smat'))e.stopImmediatePropagation()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-smat]');if(!b)return;cfg.smat=b.dataset.smat=='1';try{S('nt.c',cfg)}catch(er){}sync()});
+setInterval(()=>{sync();paint()},200);addEventListener('resize',()=>setTimeout(sync,60));sync();
+})();
 
 </script>
 </body></html>
