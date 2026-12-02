@@ -1507,6 +1507,8 @@ html body[data-wbg=none] #v-timer #wid>.card,html body[data-wbg=none] #v-timer #
 #v-timer #wid>#wp.wpsolo svg{margin:0 auto!important;width:var(--pvw,140px)!important}
 #v-timer #wid>#wp.wpsolo .pvl{text-align:center}
 .wmvbox{margin-top:14px}
+/* v168: auf der Zeit-Fläche nie scrollen, damit der Browser den Tipp nicht abbricht */
+#v-timer>.stage,#v-timer #time{touch-action:none}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3402,7 +3404,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v167';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v168';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5071,6 +5073,12 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-wmv]'),r=e
  try{popClose()}catch(er){}try{const p=document.getElementById('pop');if(p)p.hidden=true}catch(er){}
  if(m){setTimeout(()=>{try{const b=document.getElementById('ed');if(b)b.click();else edOn()}catch(er){}},60)}
  else{const b=document.getElementById('lr');if(b)b.click()}},true);
+})();
+/* ===== v168: Android – Timer blieb nach kleinem Finger-Wackeln in "hold" hängen ===== */
+(function(){const tm=document.getElementById('v-timer');if(!tm)return;
+/* Chrome bricht den Pointer ab (pointercancel), sobald er Scrollen vermutet; dann kam nie ein pointerup. touchend kommt trotzdem. */
+tm.addEventListener('touchend',()=>{try{if(st=='hold')up()}catch(e){}},{passive:true});
+tm.addEventListener('touchcancel',()=>{try{if(st=='hold'){clearTimeout(hold);st='idle';document.getElementById('time').className=''}}catch(e){}},{passive:true});
 })();
 
 </script>
