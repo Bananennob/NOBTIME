@@ -1509,6 +1509,10 @@ html body[data-wbg=none] #v-timer #wid>.card,html body[data-wbg=none] #v-timer #
 .wmvbox{margin-top:14px}
 /* v168: auf der Zeit-Fläche nie scrollen, damit der Browser den Tipp nicht abbricht */
 #v-timer>.stage,#v-timer #time{touch-action:none}
+/* v169: Avatar-Rahmen in Listen nicht in die Breite ziehen (.dlrow span{flex:1} hat den Rahmen gestreckt) */
+.cxa{flex:none!important}
+.dlrow>.cxa,.dlrow .cxa span{flex:none!important}
+#v-timer.tmlock,#v-timer.tmlock *{touch-action:none}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3404,7 +3408,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v168';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v169';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4811,7 +4815,7 @@ const AF={f:'open',list:null,neu:0};
 function fbAdmHtml(){const L=AF.list;return`<div class="cmk fbah"><span>Feedback${AF.neu?` <em class="fbnew">${AF.neu} ${T('neu','new')}</em>`:''}</span><span class="fbf"><button class="${AF.f=='open'?'on':''}" data-afb="f" data-v="open">${T('Offen','Open')}</button><button class="${AF.f=='all'?'on':''}" data-afb="f" data-v="all">${T('Alle','All')}</button></span></div><div id="adfb">${!L?'<div class="cmm">...</div>':!L.length?`<div class="cmm">${T('Kein offenes Feedback.','No open feedback.')}</div>`:L.map(r=>{const o=r.uid?uObj(r.uid):null;return`<div class="afb ${r.st}">
  <div class="afh">${o?`<button class="chav" data-cm="o-user" data-v="${r.uid}">${avSvg(o,34)}</button><div class="afn"><button class="aflk" data-cm="o-user" data-v="${r.uid}">${nameHtml(o)}</button><small>@${esc(r.u||'')} · ${ago(r.ts)}</small></div>`:`<div class="afn"><b>${T('Anonym','Anonymous')}</b><small>${ago(r.ts)}</small></div>`}<span class="fbtag t-${r.kind}">${(KN[r.kind]||KN.other)[0]}</span></div>
  ${r.txt?`<p class="aft">${esc(r.txt)}</p>`:''}${r.ni?`<div class="afi">${Array.from({length:r.ni},(_,i)=>`<button data-afimg="${r.id}:${i}" class="afth"></button>`).join('')}</div>`:''}
- <div class="afm">${[r.meta.v,r.meta.pwa?'App':'Browser',r.meta.scr,r.meta.view,(r.meta.ua||'').match(/iPhone|iPad|Android|Mac|Windows|Linux/)?.[0]].filter(Boolean).map(esc).join(' · ')}</div>
+ <div class="afm">${[r.meta.v,r.meta.pwa?'App':'Browser',r.meta.scr,r.meta.view,(u=>(u.match(/Android [\d.]+|iPhone OS [\d_]+|iPad/)||u.match(/Mac|Windows|Linux/)||[])[0])(r.meta.ua||'')].filter(Boolean).map(esc).join(' · ')}</div>
  ${r.rep?`<div class="fbrep"><b>${T('Deine Antwort','Your reply')} · ${ago(r.rts)}</b><p>${esc(r.rep)}</p></div>`:''}
  ${r.uid?`<div class="afr"><textarea class="cmi" id="afr${r.id}" rows="2" maxlength="2000" placeholder="${r.rep?T('Nochmal antworten ...','Reply again ...'):T('Antworten ...','Reply ...')}"></textarea><button class="chip on" data-afb="rep" data-v="${r.id}">${T('Senden','Send')}</button></div>`:''}
  <div class="chips">${r.st!='done'?`<button class="chip" data-afb="done" data-v="${r.id}">${T('Erledigt','Done')}</button>`:`<button class="chip" data-afb="open" data-v="${r.id}">${T('Wieder öffnen','Reopen')}</button>`}<button class="chip" data-afb="del" data-v="${r.id}">${T('Löschen','Delete')}</button></div></div>`}).join('')}</div>`}
@@ -5080,6 +5084,10 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-wmv]'),r=e
 tm.addEventListener('touchend',()=>{try{if(st=='hold')up()}catch(e){}},{passive:true});
 tm.addEventListener('touchcancel',()=>{try{if(st=='hold'){clearTimeout(hold);st='idle';document.getElementById('time').className=''}}catch(e){}},{passive:true});
 })();
+/* v169: Version im Feedback mitschicken */
+try{if(!document.querySelector('meta[name=ntv]'))document.head.insertAdjacentHTML('beforeend','<meta name="ntv" content="'+BUILD+'">')}catch(e){}
+/* v169: Timer-Seite ohne Scroll-Inhalt -> Browser darf gar nicht scrollen/zoomen, sonst bricht Android das Halten ab (auch mit zwei Händen) */
+(function(){const tm=document.getElementById('v-timer');if(!tm)return;const f=()=>{try{tm.classList.toggle('tmlock',tm.scrollHeight<=tm.clientHeight+2)}catch(e){}};setInterval(f,1500);addEventListener('resize',()=>setTimeout(f,80));setTimeout(f,500)})();
 
 </script>
 </body></html>
