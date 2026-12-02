@@ -1522,7 +1522,8 @@ body.lkon:not(.lkown) .lkbgrow [data-lkbg]{background:var(--ac);color:#fff;borde
 .nxc.tcwide{max-height:78dvh!important}.nxc.cxwide{max-height:80dvh!important}.nxc.fbwide,.nxc.auwide{max-height:88dvh!important}
 body.inpopen #v-set>.inpcard{max-height:82dvh}.rsa{max-height:46dvh}#afview img{max-height:78dvh}.cxfx{height:100dvh}
 }}
-@supports (height:1dvh){html,body{height:100dvh}}
+/* v172: html,body auf 100dvh war auf dem iPhone (App vom Startbildschirm) zu hoch -> Leiste unten abgeschnitten. Nur noch im normalen Browser-Tab. */
+@supports (height:1dvh){html.inbrowser,html.inbrowser body{height:100dvh}}
 /* v170: Stackmat-Pads */
 #smat{display:none}
 body.smon #smat{display:block;position:absolute;inset:0;pointer-events:none;z-index:6}
@@ -3433,7 +3434,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v171';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v172';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5148,6 +5149,7 @@ tm.addEventListener('touchend',e=>{if(document.body.classList.contains('smon')&&
 document.addEventListener('click',e=>{const b=e.target.closest('[data-smat]');if(!b)return;cfg.smat=b.dataset.smat=='1';try{S('nt.c',cfg)}catch(er){}sync()});
 setInterval(()=>{sync();paint()},200);addEventListener('resize',()=>setTimeout(sync,60));sync();
 })();
+try{const sa=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);document.documentElement.classList.toggle('inbrowser',!sa)}catch(e){}
 
 </script>
 </body></html>
