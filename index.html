@@ -1755,14 +1755,17 @@ let CHL=null;const scr=()=>CHL?chScr():PR?prScr():PZ[D.ses[D.cur].pz][1]();
 function scrOld(){const ax=[0,0,1,1,2,2],f='UDLRFB',m=['',"'",'2'],o=[];let l=-1,p=-1;while(o.length<20){const i=Math.random()*6|0;if(i==l||(l>=0&&ax[i]==ax[l]&&i==p))continue;o.push(f[i]+m[Math.random()*3|0]);p=l;l=i}return o.join(' ')}
 let cur=scr(),st='idle',ready=false,hold,t0=0,raf,iT,i0=0,inspecting=false,pen=0,view='timer';
 const setT=(x,c='')=>{const e=$('#time');e.textContent=x;e.className=c};
-function down(){if(document.body.classList.contains('edit')||SX.open)return;if(st=='run'){stop();return}if(st!='idle')return;st='hold';ready=false;$('#time').className='hold';hold=setTimeout(()=>{ready=true;$('#time').className='ready';cfg.vib&&navigator.vibrate&&navigator.vibrate(20);cfg.snd&&beep(880,.07)},+cfg.hold)}
+function down(el){if(document.body.classList.contains('edit')||SX.open)return;if(st=='run'){stop();return}if(st!='idle')return;st='hold';ready=false;$('#time').className='hold';const rd=()=>{ready=true;$('#time').className='ready';cfg.vib&&navigator.vibrate&&navigator.vibrate(20);cfg.snd&&beep(880,.07)},hd=Math.max(0,(+cfg.hold||0)-(+el||0));if(el&&hd==0)rd();else hold=setTimeout(rd,hd)}
 function up(){if(st!='hold')return;clearTimeout(hold);if(!ready&&!(cfg.insp&&!inspecting&&cfg.instap!==false)){st='idle';$('#time').className='';return}$('#time').className='';if(cfg.insp&&!inspecting){inspecting=true;i0=performance.now();st='idle';iS=0;const IL=inspLen();iT=setInterval(()=>{const s=IL-(performance.now()-i0)/1000;inspSay(IL-s);setT(s>0?Math.ceil(s):s>-2?'+2':'DNF')},100);setT(IL)}else go()}
 function inspLen(){try{if(typeof BT!='undefined'&&BT.on)return 15}catch(e){}const v=+cfg.inss;return v>=3&&v<=60?v:15}
 function go(){clearInterval(iT);if(inspecting){const o=(performance.now()-i0)/1000-inspLen();pen=o>2?2:o>0?1:0}st='run';t0=performance.now();document.body.classList.add('run');const tick=()=>{setT(cfg.live?F(performance.now()-t0):'läuft');raf=requestAnimationFrame(tick)};tick()}
 function stop(){cancelAnimationFrame(raf);const t=Math.round(performance.now()-t0);st='idle';document.body.classList.remove('run');solves.push(Object.assign({t,p:pen,s:cur,d:Date.now()},SCrc()));pen=0;inspecting=false;cur=scr();save();setT(F(E(solves.at(-1))));render();cfg.snd&&beep(440,.12);celebrate();PR&&prShow();COMP&&compStep();CHL&&chStep()}
 const tm=$('#v-timer');
-tm.addEventListener('pointerdown',e=>{if(e.target.closest('button')||document.body.classList.contains('edit'))return;down()});
-tm.addEventListener('pointerup',up);
+tm.addEventListener('pointerdown',e=>{if(e.target.closest('button')||document.body.classList.contains('edit'))return;
+ /* v178: Finger landet auf einem Widget -> erst kurz schauen, ob gescrollt wird. Stoppen eines laufenden Timers bleibt sofort. */
+ if(e.pointerType!='mouse'&&st=='idle'&&e.target.closest('#wid')){clearTimeout(window.__wdT);window.__wd0=performance.now();window.__wdT=setTimeout(()=>{window.__wdT=0;if(!window.__tmv)down(performance.now()-window.__wd0)},140);return}
+ down()});
+tm.addEventListener('pointerup',()=>{if(window.__wdT)return;up()});
 tm.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.code=='Space'&&!e.repeat&&view=='timer'){e.preventDefault();down()}});
 addEventListener('keyup',e=>{if(e.code=='Space'&&view=='timer')up()});
@@ -3446,7 +3449,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v177';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v178';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4959,7 +4962,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})();
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v152'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -4992,8 +4995,8 @@ const NEWS=[[T('Bananennob auf Discord','Bananennob on Discord'),T('Voice, Chall
  [T('Pass und Cosmetics','Pass and cosmetics'),T('Animierte Rahmen, Namenseffekte und PB-Effekte im Profil.','Animated frames, name effects and PB effects in your profile.')],
  ['Day One',T('Wer in der ersten Woche ein Konto erstellt, bekommt einen Badge, den es nie wieder gibt.','Create an account in the first week and get a badge that will never come back.')]];
 function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu','What is new')}</b></div><div class="wnl">${NEWS.map(([h,d],i)=>`<div class="wni" style="animation-delay:${.08+i*.07}s"><i>${i+1}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es','Let us go')}</button></div>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',NTV)}catch(er){}sheetClose()}});
-function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==NTV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',NTV);return}if(q('#nx')||q('#intro'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
+document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',WNV)}catch(er){}sheetClose()}});
+function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==WNV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',WNV);return}if(q('#nx')||q('#intro'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
 window.wnOpen=()=>sheetOpen(wnHtml(),'wn');
 /* ---------- Admin: Tabs ---------- */
 let ADT='u';const AC={rep:null,err:null};
@@ -5152,17 +5155,17 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-wmv]'),r=e
 (function(){const tm=document.getElementById('v-timer');if(!tm)return;
 /* Chrome bricht den Pointer ab (pointercancel), sobald er Scrollen vermutet; dann kam nie ein pointerup. touchend kommt trotzdem. */
 /* v177: Wer scrollt, will nicht starten. Finger bewegt sich deutlich oder die Seite scrollt -> Halten abbrechen */
-let tx0=0,ty0=0,tsc=0,tmv=false;const tmCancel=()=>{if(st=='hold'){clearTimeout(hold);st='idle';ready=false;document.getElementById('time').className=''}};
-tm.addEventListener('touchstart',e=>{const t=e.touches[0];tx0=t.clientX;ty0=t.clientY;tsc=tm.scrollTop;tmv=false},{passive:true,capture:true});
-tm.addEventListener('touchmove',e=>{if(tmv)return;const t=e.touches[0],lim=tm.classList.contains('tmlock')?40:14;if(Math.hypot(t.clientX-tx0,t.clientY-ty0)>lim||Math.abs(tm.scrollTop-tsc)>2){tmv=true;try{tmCancel()}catch(x){}}},{passive:true});
-tm.addEventListener('scroll',()=>{if(Math.abs(tm.scrollTop-tsc)>2){tmv=true;try{tmCancel()}catch(x){}}},{passive:true});
-tm.addEventListener('touchend',()=>{try{if(st=='hold'&&!tmv)up();else if(tmv)tmCancel()}catch(e){}},{passive:true});
-tm.addEventListener('touchcancel',()=>{try{if(st=='hold'){clearTimeout(hold);st='idle';document.getElementById('time').className=''}}catch(e){}},{passive:true});
+let tx0=0,ty0=0,tsc=0,tmv=false,onW=false,tgt=null;const tmCancel=()=>{window.__tmv=true;if(window.__wdT){clearTimeout(window.__wdT);window.__wdT=0}if(st=='hold'){clearTimeout(hold);st='idle';ready=false;document.getElementById('time').className=''}};
+tm.addEventListener('touchstart',e=>{const t=e.touches[0];tx0=t.clientX;ty0=t.clientY;tsc=tm.scrollTop;tmv=false;window.__tmv=false;tgt=e.target;onW=!!(e.target.closest&&e.target.closest('#wid'))},{passive:true,capture:true});
+tm.addEventListener('touchmove',e=>{if(tmv)return;const t=e.touches[0],lim=onW?10:tm.classList.contains('tmlock')?40:14;if(Math.hypot(t.clientX-tx0,t.clientY-ty0)>lim||Math.abs(tm.scrollTop-tsc)>2){tmv=true;try{tmCancel()}catch(x){}}},{passive:true});
+tm.addEventListener('scroll',e=>{if(st!='hold'&&!window.__wdT)return;if(e.target===tm?Math.abs(tm.scrollTop-tsc)>2:(tgt&&e.target.contains&&e.target.contains(tgt))){tmv=true;try{tmCancel()}catch(x){}}},{passive:true,capture:true});
+tm.addEventListener('touchend',()=>{try{if(window.__wdT&&!tmv){clearTimeout(window.__wdT);window.__wdT=0;down(performance.now()-window.__wd0);up();return}if(st=='hold'&&!tmv)up();else if(tmv)tmCancel()}catch(e){}},{passive:true});
+tm.addEventListener('touchcancel',()=>{try{if(window.__wdT){clearTimeout(window.__wdT);window.__wdT=0}if(st=='hold'){clearTimeout(hold);st='idle';document.getElementById('time').className=''}}catch(e){}},{passive:true});
 })();
 /* v169: Version im Feedback mitschicken */
 try{if(!document.querySelector('meta[name=ntv]'))document.head.insertAdjacentHTML('beforeend','<meta name="ntv" content="'+BUILD+'">')}catch(e){}
 /* v169: Timer-Seite ohne Scroll-Inhalt -> Browser darf gar nicht scrollen/zoomen, sonst bricht Android das Halten ab (auch mit zwei Händen) */
-(function(){const tm=document.getElementById('v-timer');if(!tm)return;const f=()=>{try{tm.classList.toggle('tmlock',tm.scrollHeight<=tm.clientHeight+2)}catch(e){}};setInterval(f,1500);addEventListener('resize',()=>setTimeout(f,80));setTimeout(f,500)})();
+(function(){const tm=document.getElementById('v-timer');if(!tm)return;const f=()=>{try{const w=document.getElementById('wid');tm.classList.toggle('tmlock',tm.scrollHeight<=tm.clientHeight+2&&!(w&&w.scrollHeight>w.clientHeight+2))}catch(e){}};setInterval(f,1500);addEventListener('resize',()=>setTimeout(f,80));setTimeout(f,500)})();
 /* ===== v170: Eigener Hintergrund auch bei Themes (Looks) ===== */
 (function(){
 let lastL=cfg.look||'std';
