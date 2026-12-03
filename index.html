@@ -1,23 +1,41 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><script>
-/* v188: Querformat-Knopf – dreht die ganze App per CSS, wenn das Handy die Drehung nicht mitmacht (Ausrichtungssperre, manche Browser) */
-(function(){var on=false;try{on=localStorage.getItem('nt.fland')=='1'}catch(e){}
+/* v188/v190: Querformat ohne Drehung vom System – per Knopf oder automatisch über den Lagesensor (auch bei Drehsperre) */
+(function(){var man=false,auto=true;try{man=localStorage.getItem('nt.fland')=='1';auto=localStorage.getItem('nt.flauto')!='0'}catch(e){}
+var sens=false,dir='l';
 var rmm=window.matchMedia.bind(window),D=document.documentElement;
 var realPortrait=function(){return rmm('(orientation:portrait)').matches};
-var act=function(){return on&&realPortrait()};
+var act=function(){return (man||sens)&&realPortrait()};
 var swap=function(q){return String(q).replace(/landscape|portrait|max-width|min-width|max-height|min-height|max-aspect-ratio|min-aspect-ratio|max-device-width|min-device-width|max-device-height|min-device-height/g,function(m){return{landscape:'portrait',portrait:'landscape','max-width':'max-height','min-width':'min-height','max-height':'max-width','min-height':'min-width','max-aspect-ratio':'min-aspect-ratio','min-aspect-ratio':'max-aspect-ratio','max-device-width':'max-device-height','min-device-width':'min-device-height','max-device-height':'max-device-width','min-device-height':'min-device-width'}[m]})};
 var L=[];
 window.matchMedia=function(q){var real=rmm(q),sw=null,ls=[],o={media:q,get matches(){if(act()){sw=sw||rmm(swap(q));return sw.matches}return real.matches},addEventListener:function(t,f){if(t=='change')ls.push(f)},removeEventListener:function(t,f){var i=ls.indexOf(f);if(i>=0)ls.splice(i,1)},addListener:function(f){ls.push(f)},removeListener:function(f){var i=ls.indexOf(f);if(i>=0)ls.splice(i,1)},onchange:null,dispatchEvent:function(){return true}};var last=o.matches;var fire=function(){var m=o.matches;if(m===last)return;last=m;var ev={matches:m,media:q};ls.forEach(function(f){try{f.call(o,ev)}catch(e){}});if(typeof o.onchange=='function')try{o.onchange(ev)}catch(e){}};try{real.addEventListener('change',fire)}catch(e){try{real.addListener(fire)}catch(_){}}L.push(fire);return o};
 var dW=Object.getOwnPropertyDescriptor(window,'innerWidth'),dH=Object.getOwnPropertyDescriptor(window,'innerHeight');
-try{Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return act()?dH.get.call(window):dW.get.call(window)}});Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return act()?dW.get.call(window):dH.get.call(window)}})}catch(e){}
-var cssSwapped=false;var gb=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(){var q=gb.call(this);if(!D.classList.contains('fakeland'))return q;var h=dW.get.call(window);try{return new DOMRect(q.top,h-q.right,q.height,q.width)}catch(e){return{left:q.top,top:h-q.right,right:q.bottom,bottom:h-q.left,width:q.height,height:q.width,x:q.top,y:h-q.right}}};
+var RW=function(){return dW.get.call(window)},RH=function(){return dH.get.call(window)};
+var ins={t:0,b:0};function readIns(){try{var p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';(document.body||D).appendChild(p);var c=getComputedStyle(p);ins.t=parseFloat(c.paddingTop)||0;ins.b=parseFloat(c.paddingBottom)||0;p.remove()}catch(e){}}
+var lw=function(){return Math.max(200,RH()-ins.t-ins.b)};
+try{Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return act()?lw():RW()}});Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return act()?RW():RH()}})}catch(e){}
+var cssSwapped=false;var gb=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(){var q=gb.call(this);if(!D.classList.contains('fakeland'))return q;var W=RW(),w=lw(),x,y;if(dir=='r'){x=ins.t+w-q.bottom;y=q.left}else{x=q.top-ins.t;y=W-q.right}try{return new DOMRect(x,y,q.height,q.width)}catch(e){return{left:x,top:y,right:x+q.height,bottom:y+q.width,width:q.height,height:q.width,x:x,y:y}}};
 function swapCss(want){cssSwapped=want;for(var i=0;i<document.styleSheets.length;i++){var r;try{r=document.styleSheets[i].cssRules}catch(e){continue}walk(r)}}
 var VS=function(v){return v.replace(/(\d)(d|s|l)?v([wh])\b/g,function(m,d,p,a){return d+(p||'')+'v'+(a=='w'?'h':'w')})};
 function walk(rs){for(var j=0;j<rs.length;j++){var r=rs[j];if(r.style&&r.selectorText&&r.selectorText.indexOf('fakeland')<0){try{if(!r.__ov){var ov=null;for(var k=0;k<r.style.length;k++){var pn=r.style[k],pv=r.style.getPropertyValue(pn);if(/\dd?s?l?v[wh]\b/.test(pv)){ov=ov||{};ov[pn]=[pv,r.style.getPropertyPriority(pn)]}}r.__ov=ov||0}if(r.__ov)for(var pn2 in r.__ov){var o2=r.__ov[pn2];r.style.setProperty(pn2,cssSwapped?VS(o2[0]):o2[0],o2[1])}}catch(e){}}if(r.media&&r.cssRules&&r.media.mediaText&&/orientation|width|height|aspect/.test(r.media.mediaText)){try{if(r.__o==null)r.__o=r.media.mediaText;r.media.mediaText=cssSwapped?swap(r.__o):r.__o}catch(e){}}if(r.cssRules)walk(r.cssRules)}}
-function apply(){var a=act();D.classList.toggle('fakeland',a);swapCss(a);L.forEach(function(f){f()});try{window.dispatchEvent(new Event('resize'))}catch(e){}}
-window.ntLand={get on(){return on},set:function(v){on=!!v;try{localStorage.setItem('nt.fland',on?'1':'0')}catch(e){}apply()},apply:apply};
+function apply(){var a=act();if(a)readIns();D.classList.toggle('fakeland',a);D.classList.toggle('fl-r',a&&dir=='r');D.style.setProperty('--flw',lw()+'px');D.style.setProperty('--flh',RW()+'px');D.style.setProperty('--flt',ins.t+'px');swapCss(a);L.forEach(function(f){f()});try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+/* Lagesensor: Handy seitlich gehalten, Bildschirm bleibt hochkant -> selbst drehen */
+var sgn=/iPhone|iPad|iPod/.test(navigator.userAgent)?-1:1,cand=null,candT=0,listening=false;
+function onMot(e){var g=e.accelerationIncludingGravity;if(!g||g.x==null)return;var x=g.x,y=g.y,z=g.z||0;if(!realPortrait()){cand=null;return}
+ if(Math.abs(y)>8&&Math.abs(x)<3)sgn=y>0?1:-1;var sx=x*sgn,want=null;if(Math.abs(z)>7.5)return;
+ if(Math.abs(sx)>6.8&&Math.abs(y)<4.5)want=sx>0?'l':'r';else if(Math.abs(y)>7.2&&Math.abs(sx)<4)want='p';else return;
+ var now=Date.now();if(want!==cand){cand=want;candT=now;return}if(now-candT<450)return;
+ if(want=='p'){if(sens){sens=false;apply()}}else if(!sens||dir!==want){if(!auto)return;sens=true;dir=want;apply()}}
+function listen(){if(listening||!auto)return;listening=true;window.addEventListener('devicemotion',onMot)}
+var needPerm=typeof DeviceMotionEvent!='undefined'&&typeof DeviceMotionEvent.requestPermission=='function';
+window.ntLand={get on(){return man},get act(){return act()},get auto(){return auto},
+ set:function(v){man=!!v;if(man&&!sens)dir='l';try{localStorage.setItem('nt.fland',man?'1':'0')}catch(e){}apply()},
+ setAuto:function(v){auto=!!v;try{localStorage.setItem('nt.flauto',auto?'1':'0')}catch(e){}if(!auto&&sens){sens=false;apply()}if(auto)ntLand.ask()},
+ ask:function(){if(!auto)return Promise.resolve(false);if(needPerm){try{return DeviceMotionEvent.requestPermission().then(function(r){if(r=='granted'){try{localStorage.setItem('nt.flperm','1')}catch(e){}listen();return true}return false}).catch(function(){return false})}catch(e){return Promise.resolve(false)}}listen();return Promise.resolve(true)},
+ needPerm:needPerm,apply:apply};
+if(!needPerm)listen();else{try{DeviceMotionEvent.requestPermission().then(function(r){if(r=='granted')listen()}).catch(function(){})}catch(e){}try{if(localStorage.getItem('nt.flperm')=='1'){/* iOS merkt sich die Erlaubnis nicht immer: beim ersten Tippen nochmal still fragen */document.addEventListener('touchend',function f(){document.removeEventListener('touchend',f,true);ntLand.ask()},true)}}catch(e){}}
 rmm('(orientation:portrait)').addEventListener('change',function(){setTimeout(apply,50)});
-/* v189: Styles, die erst später dazukommen (Looks, eigenes Theme, Timer-Stil), auch umrechnen */var moT=0;try{new MutationObserver(function(ms){if(!cssSwapped)return;for(var i=0;i<ms.length;i++){var t=ms[i].target,n=ms[i].addedNodes;if((t&&(t.nodeName=='STYLE'||(t.parentNode&&t.parentNode.nodeName=='STYLE')))||[].some.call(n||[],function(x){return x.nodeName=='STYLE'||x.nodeName=='LINK'})){clearTimeout(moT);moT=setTimeout(function(){swapCss(true)},30);return}}}).observe(D,{childList:true,subtree:true})}catch(e){}
-if(on){D.classList.add('fakeland');document.addEventListener('DOMContentLoaded',function(){apply()});window.addEventListener('load',function(){setTimeout(apply,50)})}
+var moT=0;try{new MutationObserver(function(ms){if(!cssSwapped)return;for(var i=0;i<ms.length;i++){var t=ms[i].target,n=ms[i].addedNodes;if((t&&(t.nodeName=='STYLE'||(t.parentNode&&t.parentNode.nodeName=='STYLE')))||[].some.call(n||[],function(x){return x.nodeName=='STYLE'||x.nodeName=='LINK'})){clearTimeout(moT);moT=setTimeout(function(){swapCss(true)},30);return}}}).observe(D,{childList:true,subtree:true})}catch(e){}
+if(man){D.classList.add('fakeland');document.addEventListener('DOMContentLoaded',function(){apply()});window.addEventListener('load',function(){setTimeout(apply,50)})}
 })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -1456,7 +1474,7 @@ body.run #pbt,body.insp #pbt{opacity:0!important;pointer-events:none}
 /* Querformat: Hintergruende mit einem Mittelpunkt (Warp, Tunnel, Pulse ...) lagen fast am unteren Rand, weil die Leinwand 160px nach unten verlaengert ist. Im Querformat jetzt mittig. Hochformat bleibt wie es war. */
 @media (orientation:landscape){body[data-bg="warp"] #bg,body[data-bg="warp"] #fs,body[data-bg="tunnel"] #bg,body[data-bg="tunnel"] #fs,body[data-bg="pulse"] #bg,body[data-bg="pulse"] #fs,body[data-bg="vortex"] #bg,body[data-bg="vortex"] #fs,body[data-bg="prism"] #bg,body[data-bg="prism"] #fs,body[data-bg="kaleido"] #bg,body[data-bg="kaleido"] #fs,body[data-bg="galaxy"] #bg,body[data-bg="galaxy"] #fs,body[data-bg="cubes"] #bg,body[data-bg="cubes"] #fs,body[data-bg="colorcubes"] #bg,body[data-bg="colorcubes"] #fs{top:-80px!important;bottom:-80px!important}}
 @media (orientation:landscape) and (max-height:520px){
- body.run #v-timer>.stage{grid-column:1/-1!important;justify-self:stretch}
+ body.run:not(.wrun) #v-timer>.stage{grid-column:1/-1!important;justify-self:stretch}
  #pbt{left:auto!important;right:calc(12px + env(safe-area-inset-right,0px))!important;width:min(400px,46vw);bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;margin:0!important}
 }
 /* Helle Looks (Swiss Mono, Sketchbook): Namen und Level im Chat waren weiss auf hell */
@@ -1730,12 +1748,17 @@ html body.lkon #cmtabs,html body.lkon #chr{padding-top:8px!important;padding-bot
 
 /* v188: Querformat per Knopf */
 html.fakeland,html.fakeland body{overflow:hidden}
-html.fakeland body{position:fixed!important;top:0;left:0;width:100vh!important;height:100vw!important;max-width:none!important;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+html.fakeland body{position:fixed!important;top:0;left:0;width:var(--flw,100vh)!important;height:var(--flh,100vw)!important;max-width:none!important;transform-origin:0 0;transform:translateY(var(--flt,0px)) rotate(90deg) translateY(-100%)}
+html.fakeland.fl-r body{transform:translateY(var(--flt,0px)) rotate(-90deg) translateX(-100%)}
+html.fakeland{background:#000}
 #lsb.on{background:var(--ac);color:#fff;border-color:transparent}
 
 /* v189: Leuchten um die Zeit abschaltbar */
 body.noglow #v-timer .stage::before{display:none!important}
 body.noglow #time{filter:none!important;text-shadow:none!important}
+
+/* v190: Widgets während dem Solve zeigen (ohne Scramble) */
+body.run.wrun #wid{opacity:1!important;pointer-events:none}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3646,7 +3669,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v189';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v190';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5476,11 +5499,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rpl]');if(
 /* v188: Querformat-Knopf */
 (function(){const b=document.getElementById('lsb');if(!b)return;const pm=window.matchMedia.call?null:null;
 const sync=()=>{b.classList.toggle('on',!!(window.ntLand&&ntLand.on));b.title=T('Querformat an/aus','Landscape on/off')};
-b.addEventListener('click',e=>{e.stopPropagation();if(!window.ntLand)return;ntLand.set(!ntLand.on);sync();try{render()}catch(er){}if(ntLand.on&&!document.documentElement.classList.contains('fakeland')){}},true);
+b.addEventListener('click',e=>{e.stopPropagation();if(!window.ntLand)return;try{if(ntLand.needPerm)ntLand.ask()}catch(er){}ntLand.set(!ntLand.on);sync();try{render()}catch(er){}if(ntLand.on&&!document.documentElement.classList.contains('fakeland')){}},true);
 b.addEventListener('pointerdown',e=>e.stopPropagation(),true);sync()})();
 </script><script>
 /* v189: Leuchten um die Zeit an/aus (Timer-Stil) */
 (function(){const sync=()=>{document.body.classList.toggle('noglow',cfg.tglow===false);document.querySelectorAll('[data-tglow]').forEach(b=>b.classList.toggle('on',(b.dataset.tglow=='1')==(cfg.tglow!==false)))};
 const inj=()=>{document.querySelectorAll('#tcsh [data-tcf]:first-child').forEach(f=>{const ch=f.closest('.chips');const box=ch&&ch.parentElement;if(!box||box.querySelector('.tglowrow'))return;const d=document.createElement('div');d.className='tglowrow';d.innerHTML=`<div class="k sub">${T('Leuchten','Glow')}</div><div class="chips"><button class="chip" data-tglow="1">${T('An','On')}</button><button class="chip" data-tglow="0">${T('Aus','Off')}</button></div>`;ch.after(d)});sync()};
 inj();setTimeout(inj,800);document.addEventListener('click',e=>{const b=e.target.closest('[data-tglow]');if(b){cfg.tglow=b.dataset.tglow=='1';try{S('nt.c',cfg)}catch(er){}sync()}else if(e.target.closest('.prow'))setTimeout(()=>{inj();sync()},60)});sync()})();
+</script><script>
+/* v190: Einstellungen im Layout-Stil: Widgets beim Solven, Automatisch drehen */
+(function(){const sync=()=>{document.body.classList.toggle('wrun',cfg.wrun===true);document.querySelectorAll('[data-wrun]').forEach(b=>b.classList.toggle('on',(b.dataset.wrun=='1')==(cfg.wrun===true)));document.querySelectorAll('[data-flauto]').forEach(b=>b.classList.toggle('on',(b.dataset.flauto=='1')==!!(window.ntLand&&ntLand.auto)))};
+const inj=()=>{const box=document.querySelector('.wmvbox');if(!box||box.querySelector('.wrunrow'))return;box.insertAdjacentHTML('beforeend',`<div class="wrunrow"><div class="k sub" style="margin-top:12px">${T('Widgets beim Solven zeigen','Show widgets while solving')}</div><div class="cmm" style="margin:2px 0 8px">${T('Der Scramble bleibt beim Solven trotzdem weg.','The scramble still hides while solving.')}</div><div class="chips"><button class="chip" data-wrun="1">${T('An','On')}</button><button class="chip" data-wrun="0">${T('Aus','Off')}</button></div><div class="k sub" style="margin-top:12px">${T('Querformat automatisch','Auto landscape')}</div><div class="cmm" style="margin:2px 0 8px">${T('Dreht die App, wenn du das Handy zur Seite drehst, auch wenn die Bildschirmdrehung gesperrt ist.','Rotates the app when you turn your phone sideways, even with rotation lock on.')}</div><div class="chips"><button class="chip" data-flauto="1">${T('An','On')}</button><button class="chip" data-flauto="0">${T('Aus','Off')}</button></div></div>`);sync()};
+inj();setTimeout(inj,600);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-wrun]'),b=e.target.closest('[data-flauto]');if(a){cfg.wrun=a.dataset.wrun=='1';try{S('nt.c',cfg)}catch(er){}sync()}else if(b){try{ntLand.setAuto(b.dataset.flauto=='1')}catch(er){}sync()}else if(e.target.closest('.prow'))setTimeout(()=>{inj();sync()},60)});sync()})();
 </script></body></html>
