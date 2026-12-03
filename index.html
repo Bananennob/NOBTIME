@@ -1550,17 +1550,17 @@ body.smon #v-timer #wid>*{display:none!important}
 body.smon #smat .smp{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:calc(var(--navh,62px) + 14px);height:auto;width:min(27vw,250px)}
 
 /* ===== v181: Liquid Glass Pro – nur Look "Liquid Glass" (body.lk-lg). Andere Themes unberührt. ===== */
-body.lk-lg{--lgi:1.7;--lga:.12;--lgb:20px;--lgf:1.7;--lgg:1.6;--lgd:1.7;--lgs:1.3;--lgt:#ffffff;--lx:30%;--ly:0%}
+body.lk-lg{--lgi:1.7;--lga:.04;--lgb:1px;--lgf:1.7;--lgg:1.6;--lgd:1.7;--lgs:1.3;--lgt:#ffffff;--lx:30%;--ly:0%}
 html body.lk-lg :is(.card,.chip,.pill,.nse,.nbt>div,.nset,.ntoday,.prow,.lkt,.rpm),html body.lk-lg #sxo,html body.lk-lg #nav#nav,html body.lk-lg .nxc{
  --k:1;
  background-color:rgba(255,255,255,.10)!important;
  background-color:color-mix(in srgb,var(--lgt) calc(var(--lga)*100%),transparent)!important;
  background-image:
-  radial-gradient(55% 75% at var(--lx) var(--ly),rgba(255,255,255,calc(.42*var(--lgf)*var(--lgi))),rgba(255,255,255,0) 62%),
-  linear-gradient(180deg,rgba(255,255,255,calc(.30*var(--lgg)*var(--lgi))) 0%,rgba(255,255,255,calc(.07*var(--lgg))) 36%,rgba(255,255,255,0) 52%),
+  radial-gradient(40% 55% at var(--lx) var(--ly),rgba(255,255,255,calc(.16*var(--lgf)*var(--lgi))),rgba(255,255,255,0) 62%),
+  linear-gradient(180deg,rgba(255,255,255,calc(.16*var(--lgg)*var(--lgi))) 0%,rgba(255,255,255,calc(.03*var(--lgg))) 16%,rgba(255,255,255,0) 26%),
   linear-gradient(112deg,rgba(255,255,255,0) 22%,rgba(255,90,200,calc(.11*var(--lgf))) 33%,rgba(90,210,255,calc(.12*var(--lgf))) 41%,rgba(255,232,100,calc(.09*var(--lgf))) 49%,rgba(255,255,255,0) 60%),
-  radial-gradient(85% 55% at 50% 118%,rgba(255,255,255,calc(.24*var(--lgf)*var(--lgi))),rgba(255,255,255,0) 70%),
-  linear-gradient(135deg,rgba(255,255,255,calc(.14*var(--lgi))),rgba(255,255,255,.02) 46%,rgba(255,255,255,calc(.09*var(--lgi))))!important;
+  radial-gradient(85% 40% at 50% 112%,rgba(255,255,255,calc(.12*var(--lgf)*var(--lgi))),rgba(255,255,255,0) 70%),
+  linear-gradient(135deg,rgba(255,255,255,calc(.05*var(--lgi))),rgba(255,255,255,0) 40%,rgba(255,255,255,calc(.04*var(--lgi))))!important;
  background-size:100% 100%,100% 100%,260% 100%,100% 100%,100% 100%!important;
  background-position:0 0,0 0,var(--lx) 0,0 0,0 0!important;
  background-repeat:no-repeat!important;
@@ -1581,14 +1581,13 @@ html body.lk-lg :is(.card,.chip,.pill,.nse,.nbt>div,.nset,.ntoday,.prow,.lkt,.rp
  color:#fff;
  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,background-color .3s ease,border-color .3s ease;
 }
+/* Feine Struktur im Hintergrund, damit die Lichtbrechung sichtbar wird */
+body.lk-lg #lkbg s{display:block;position:absolute;inset:0;opacity:1;background:radial-gradient(circle,rgba(255,255,255,.9) 0 1.6px,transparent 2.4px) 0 0/30px 30px,repeating-linear-gradient(90deg,rgba(255,255,255,.20) 0 1.2px,transparent 1.2px 30px),repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1.2px,transparent 1.2px 30px),repeating-linear-gradient(90deg,rgba(255,200,120,.10) 0 6px,transparent 6px 90px)}
 /* Unterschiedliche Glasdicken */
 html body.lk-lg #nav#nav{--k:1.35}
 html body.lk-lg .nxc{--k:1.2;background-color:rgba(16,18,28,.55)!important;background-color:color-mix(in srgb,color-mix(in srgb,var(--lgt) 12%,#10121c) calc(40% + var(--lga)*150%),transparent)!important}
 html body.lk-lg :is(.chip,.pill,.prow){--k:.6}
-/* Chromium: echte Lichtbrechung über SVG-Filter */
-html body.lk-lg.lgref #nav#nav,html body.lk-lg.lgref .nxc,html body.lk-lg.lgref #wid>.card,html body.lk-lg.lgref .stage .card{
- -webkit-backdrop-filter:url(#lgRefr) blur(var(--lgb)) saturate(calc(1.5 + .35*var(--lgi))) brightness(1.06)!important;
- backdrop-filter:url(#lgRefr) blur(var(--lgb)) saturate(calc(1.5 + .35*var(--lgi))) brightness(1.06)!important}
+/* Chromium: echte Linsen-Lichtbrechung kommt per JS (lgLens) als Inline-Filter */
 /* Aktiver Zustand: flüssiges Akzent-Glas */
 html body.lk-lg .chip.on,html body.lk-lg #nav#nav button.on{
  background-color:color-mix(in srgb,var(--ac) 82%,#ffffff 8%)!important;
@@ -3523,7 +3522,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v181';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v182';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4119,14 +4118,44 @@ document.addEventListener('click',e=>{
  else{cfg.look=k;delete cfg.lkp;delete cfg.lgx;if(['paper','pixel','term','blue'].includes(cfg.sty))cfg.sty='classic'}
  S('nt.c',cfg);lkApply();try{apply();render()}catch(er){}lkRefresh()});
 /* Editor für eigene Themes */
-const LGXD={i:170,a:12,b:20,r:60,f:170,g:160,d:170,s:130,t:'#ffffff'};
+const LGXD={i:170,a:4,b:1,r:80,f:170,g:160,d:170,s:130,t:'#ffffff'};
 const ED={look:'lg',ac:'#4d8dff',bg:'st_lines',lgx:Object.assign({},LGXD)};
 /* v181: Liquid Glass Pro – Werte auf CSS-Variablen und SVG-Brechungsfilter */
 const LGX_CHROMIUM=(()=>{try{const u=navigator.userAgent;return /Chrome\/|Chromium\//.test(u)&&!/CriOS|FxiOS|EdgiOS/.test(u)&&!/iPhone|iPad|iPod/.test(u)}catch(e){return false}})();
 {if(!document.getElementById('lgRefrSvg')){const d=document.createElement('div');d.innerHTML='<svg id="lgRefrSvg" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false"><filter id="lgRefr" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="11" result="n"></feTurbulence><feGaussianBlur in="n" stdDeviation="3" result="nb"></feGaussianBlur><feDisplacementMap id="lgRefrD" in="SourceGraphic" in2="nb" scale="30" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter></svg>';document.body.appendChild(d.firstChild)}}
 window.lgxApply=function(v){const b=document.body,st=b.style;v=Object.assign({},LGXD,v||((cfg.look=='lg'&&cfg.lgx)||{}));const n=k=>Math.max(0,+v[k]||0);
  st.setProperty('--lgi',(n('i')/100).toFixed(2));st.setProperty('--lga',(n('a')/100).toFixed(3));st.setProperty('--lgb',n('b')+'px');st.setProperty('--lgf',(n('f')/100).toFixed(2));st.setProperty('--lgg',(n('g')/100).toFixed(2));st.setProperty('--lgd',(n('d')/100).toFixed(2));st.setProperty('--lgs',(n('s')/100).toFixed(2));st.setProperty('--lgt',/^#[0-9a-f]{6}$/i.test(v.t||'')?v.t:'#ffffff');
- const D=document.getElementById('lgRefrD');if(D)D.setAttribute('scale',String(Math.round(n('r')*1.2)));b.classList.toggle('lgref',LGX_CHROMIUM&&n('r')>0)};
+ const D=document.getElementById('lgRefrD');if(D)D.setAttribute('scale',String(Math.round(n('r')*1.2)));b.classList.toggle('lgref',LGX_CHROMIUM&&n('r')>0);try{if(typeof lgLens=='function')lgLens(Math.round(n('r')*1.6))}catch(e){}};
+
+/* v182: Linsenglas – pro Element eine Verzerrungskarte (Rand bricht stark, Mitte klar) + Farbaufspaltung. Nur Chromium. */
+const LENS={on:new Map(),n:0,svg:null,ro:null,t:0,sel:'#nav,#wid>.card,.stage .card,.nxc,#sxo'};
+function lensSvg(){if(LENS.svg&&LENS.svg.isConnected)return LENS.svg;const d=document.createElement('div');d.innerHTML='<svg width="0" height="0" style="position:absolute;width:0;height:0;pointer-events:none" aria-hidden="true" focusable="false"></svg>';LENS.svg=d.firstChild;document.body.appendChild(LENS.svg);return LENS.svg}
+function lensMap(w,h,r,B){const sc=w*h>90000?.5:1,W=Math.max(8,Math.round(w*sc)),H=Math.max(8,Math.round(h*sc)),R=r*sc,Bz=Math.max(2,B*sc);
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),d=im.data,hx=W/2,hy=H/2;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=x+.5-hx,py=y+.5-hy,qx=Math.abs(px)-(hx-R),qy=Math.abs(py)-(hy-R);
+  const ox=Math.max(qx,0),oy=Math.max(qy,0),sd=Math.hypot(ox,oy)+Math.min(Math.max(qx,qy),0)-R,dist=-sd;let nx=0,ny=0;
+  if(qx>0&&qy>0){const l=Math.hypot(qx,qy)||1;nx=qx/l*Math.sign(px);ny=qy/l*Math.sign(py)}else if(qx>qy)nx=Math.sign(px);else ny=Math.sign(py);
+  let m=0;if(dist>0&&dist<Bz){const t=dist/Bz;m=Math.pow(1-t,1.7)}const i=(y*W+x)*4;
+  d[i]=Math.round(128-nx*m*127);d[i+1]=Math.round(128-ny*m*127);d[i+2]=128;d[i+3]=255}
+ g.putImageData(im,0,0);return c.toDataURL()}
+function lensBuild(el,f){const b=el.getBoundingClientRect(),w=Math.round(b.width),h=Math.round(b.height);if(w<8||h<8)return;
+ const cs=getComputedStyle(el),r=Math.min(parseFloat(cs.borderTopLeftRadius)||0,w/2,h/2),st=getComputedStyle(document.body),dep=parseFloat(st.getPropertyValue('--lgd'))||1.7;
+ const B=Math.min(Math.max(10,22*dep),Math.min(w,h)/2);const key=w+'x'+h+'r'+r+'b'+B;if(f.dataset.k===key)return;f.dataset.k=key;
+ const id=f.id,url=lensMap(w,h,r,B),S=LENS.s||96;
+ f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width',w);f.setAttribute('height',h);
+ f.innerHTML=`<feImage href="${url}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"></feImage>
+ <feDisplacementMap in="SourceGraphic" in2="m" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="dr"></feDisplacementMap><feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"></feColorMatrix>
+ <feDisplacementMap in="SourceGraphic" in2="m" scale="${S*.9}" xChannelSelector="R" yChannelSelector="G" result="dg"></feDisplacementMap><feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"></feColorMatrix>
+ <feDisplacementMap in="SourceGraphic" in2="m" scale="${S*.8}" xChannelSelector="R" yChannelSelector="G" result="db"></feDisplacementMap><feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"></feColorMatrix>
+ <feBlend in="r" in2="g" mode="screen" result="rg"></feBlend><feBlend in="rg" in2="b" mode="screen"></feBlend>`;
+ const v=`blur(var(--lgb)) url(#${id}) saturate(calc(1.5 + .35*var(--lgi))) brightness(1.06)`;el.style.setProperty('backdrop-filter',v,'important');el.style.setProperty('-webkit-backdrop-filter',v,'important')}
+function lensOff(el){const f=LENS.on.get(el);if(f)f.remove();LENS.on.delete(el);el.style.removeProperty('backdrop-filter');el.style.removeProperty('-webkit-backdrop-filter');if(LENS.ro)try{LENS.ro.unobserve(el)}catch(e){}}
+function lensScan(){const want=LGX_CHROMIUM&&document.body.classList.contains('lk-lg')&&(LENS.s||0)>0;
+ for(const [el] of LENS.on)if(!want||!el.isConnected||!el.matches(LENS.sel))lensOff(el);if(!want)return;
+ if(!LENS.ro)LENS.ro=new ResizeObserver(es=>{for(const e of es){const f=LENS.on.get(e.target);if(f)lensBuild(e.target,f)}});
+ document.querySelectorAll(LENS.sel).forEach(el=>{if(LENS.on.has(el)||el.offsetParent===null&&getComputedStyle(el).position!='fixed')return;const f=document.createElementNS('http://www.w3.org/2000/svg','filter');f.id='lgl'+(++LENS.n);f.setAttribute('filterUnits','userSpaceOnUse');f.setAttribute('primitiveUnits','userSpaceOnUse');f.setAttribute('color-interpolation-filters','sRGB');lensSvg().appendChild(f);LENS.on.set(el,f);lensBuild(el,f);LENS.ro.observe(el)})}
+window.lgLens=function(s){LENS.s=s;for(const [el,f] of LENS.on){f.dataset.k='';lensBuild(el,f)}lensScan()};
+setInterval(()=>{if(document.body.classList.contains('lk-lg')||LENS.on.size)lensScan()},1200);
 {const o=lkApply;lkApply=function(){const r=o.apply(this,arguments);try{lgxApply()}catch(e){}return r}}
 try{lgxApply()}catch(e){}
 const ACS=['#4d8dff','#37e8ff','#47e891','#ffd23f','#ff8a1f','#ff4d6d','#ff3df2','#b47cff','#ffffff'];
