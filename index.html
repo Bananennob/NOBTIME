@@ -1550,7 +1550,7 @@ body.smon #v-timer #wid>*{display:none!important}
 body.smon #smat .smp{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:calc(var(--navh,62px) + 14px);height:auto;width:min(27vw,250px)}
 
 /* ===== v181: Liquid Glass Pro – nur Look "Liquid Glass" (body.lk-lg). Andere Themes unberührt. ===== */
-body.lk-lg{--lgi:1;--lga:.10;--lgb:22px;--lgf:1;--lgg:1;--lgd:1;--lgs:1;--lgt:#ffffff;--lx:30%;--ly:0%}
+body.lk-lg{--lgi:1.7;--lga:.12;--lgb:20px;--lgf:1.7;--lgg:1.6;--lgd:1.7;--lgs:1.3;--lgt:#ffffff;--lx:30%;--ly:0%}
 html body.lk-lg :is(.card,.chip,.pill,.nse,.nbt>div,.nset,.ntoday,.prow,.lkt,.rpm),html body.lk-lg #sxo,html body.lk-lg #nav#nav,html body.lk-lg .nxc{
  --k:1;
  background-color:rgba(255,255,255,.10)!important;
@@ -1591,7 +1591,7 @@ html body.lk-lg.lgref #nav#nav,html body.lk-lg.lgref .nxc,html body.lk-lg.lgref 
  backdrop-filter:url(#lgRefr) blur(var(--lgb)) saturate(calc(1.5 + .35*var(--lgi))) brightness(1.06)!important}
 /* Aktiver Zustand: flüssiges Akzent-Glas */
 html body.lk-lg .chip.on,html body.lk-lg #nav#nav button.on{
- background-color:color-mix(in srgb,var(--ac) 62%,transparent)!important;
+ background-color:color-mix(in srgb,var(--ac) 82%,#ffffff 8%)!important;
  background-image:radial-gradient(70% 90% at var(--lx) 0,rgba(255,255,255,calc(.55*var(--lgf))),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,calc(.45*var(--lgg))),rgba(255,255,255,0) 55%),radial-gradient(90% 60% at 50% 120%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%)!important;
  color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important;
  border-color:rgba(255,255,255,.7)!important;
@@ -4119,7 +4119,7 @@ document.addEventListener('click',e=>{
  else{cfg.look=k;delete cfg.lkp;delete cfg.lgx;if(['paper','pixel','term','blue'].includes(cfg.sty))cfg.sty='classic'}
  S('nt.c',cfg);lkApply();try{apply();render()}catch(er){}lkRefresh()});
 /* Editor für eigene Themes */
-const LGXD={i:100,a:10,b:22,r:35,f:100,g:100,d:100,s:100,t:'#ffffff'};
+const LGXD={i:170,a:12,b:20,r:60,f:170,g:160,d:170,s:130,t:'#ffffff'};
 const ED={look:'lg',ac:'#4d8dff',bg:'st_lines',lgx:Object.assign({},LGXD)};
 /* v181: Liquid Glass Pro – Werte auf CSS-Variablen und SVG-Brechungsfilter */
 const LGX_CHROMIUM=(()=>{try{const u=navigator.userAgent;return /Chrome\/|Chromium\//.test(u)&&!/CriOS|FxiOS|EdgiOS/.test(u)&&!/iPhone|iPad|iPod/.test(u)}catch(e){return false}})();
