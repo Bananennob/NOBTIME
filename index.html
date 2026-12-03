@@ -10,12 +10,13 @@ window.matchMedia=function(q){var real=rmm(q),sw=null,ls=[],o={media:q,get match
 var dW=Object.getOwnPropertyDescriptor(window,'innerWidth'),dH=Object.getOwnPropertyDescriptor(window,'innerHeight');
 try{Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return act()?dH.get.call(window):dW.get.call(window)}});Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return act()?dW.get.call(window):dH.get.call(window)}})}catch(e){}
 var cssSwapped=false;var gb=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(){var q=gb.call(this);if(!D.classList.contains('fakeland'))return q;var h=dW.get.call(window);try{return new DOMRect(q.top,h-q.right,q.height,q.width)}catch(e){return{left:q.top,top:h-q.right,right:q.bottom,bottom:h-q.left,width:q.height,height:q.width,x:q.top,y:h-q.right}}};
-function swapCss(want){if(want===cssSwapped)return;cssSwapped=want;for(var i=0;i<document.styleSheets.length;i++){var r;try{r=document.styleSheets[i].cssRules}catch(e){continue}walk(r)}}
+function swapCss(want){cssSwapped=want;for(var i=0;i<document.styleSheets.length;i++){var r;try{r=document.styleSheets[i].cssRules}catch(e){continue}walk(r)}}
 var VS=function(v){return v.replace(/(\d)(d|s|l)?v([wh])\b/g,function(m,d,p,a){return d+(p||'')+'v'+(a=='w'?'h':'w')})};
 function walk(rs){for(var j=0;j<rs.length;j++){var r=rs[j];if(r.style&&r.selectorText&&r.selectorText.indexOf('fakeland')<0){try{if(!r.__ov){var ov=null;for(var k=0;k<r.style.length;k++){var pn=r.style[k],pv=r.style.getPropertyValue(pn);if(/\dd?s?l?v[wh]\b/.test(pv)){ov=ov||{};ov[pn]=[pv,r.style.getPropertyPriority(pn)]}}r.__ov=ov||0}if(r.__ov)for(var pn2 in r.__ov){var o2=r.__ov[pn2];r.style.setProperty(pn2,cssSwapped?VS(o2[0]):o2[0],o2[1])}}catch(e){}}if(r.media&&r.cssRules&&r.media.mediaText&&/orientation|width|height|aspect/.test(r.media.mediaText)){try{if(r.__o==null)r.__o=r.media.mediaText;r.media.mediaText=cssSwapped?swap(r.__o):r.__o}catch(e){}}if(r.cssRules)walk(r.cssRules)}}
 function apply(){var a=act();D.classList.toggle('fakeland',a);swapCss(a);L.forEach(function(f){f()});try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 window.ntLand={get on(){return on},set:function(v){on=!!v;try{localStorage.setItem('nt.fland',on?'1':'0')}catch(e){}apply()},apply:apply};
 rmm('(orientation:portrait)').addEventListener('change',function(){setTimeout(apply,50)});
+/* v189: Styles, die erst später dazukommen (Looks, eigenes Theme, Timer-Stil), auch umrechnen */var moT=0;try{new MutationObserver(function(ms){if(!cssSwapped)return;for(var i=0;i<ms.length;i++){var t=ms[i].target,n=ms[i].addedNodes;if((t&&(t.nodeName=='STYLE'||(t.parentNode&&t.parentNode.nodeName=='STYLE')))||[].some.call(n||[],function(x){return x.nodeName=='STYLE'||x.nodeName=='LINK'})){clearTimeout(moT);moT=setTimeout(function(){swapCss(true)},30);return}}}).observe(D,{childList:true,subtree:true})}catch(e){}
 if(on){D.classList.add('fakeland');document.addEventListener('DOMContentLoaded',function(){apply()});window.addEventListener('load',function(){setTimeout(apply,50)})}
 })();
 </script>
@@ -1731,6 +1732,10 @@ html body.lkon #cmtabs,html body.lkon #chr{padding-top:8px!important;padding-bot
 html.fakeland,html.fakeland body{overflow:hidden}
 html.fakeland body{position:fixed!important;top:0;left:0;width:100vh!important;height:100vw!important;max-width:none!important;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
 #lsb.on{background:var(--ac);color:#fff;border-color:transparent}
+
+/* v189: Leuchten um die Zeit abschaltbar */
+body.noglow #v-timer .stage::before{display:none!important}
+body.noglow #time{filter:none!important;text-shadow:none!important}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -3641,7 +3646,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v188';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v189';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4692,9 +4697,23 @@ function impCsv(txt,name){const lines=String(txt||'').replace(/^\uFEFF/,'').spli
  return T(`${n} Zeiten importiert`,`${n} solves imported`)+(Object.keys(by).length>1?T(` in ${Object.keys(by).length} Sessions`,` into ${Object.keys(by).length} sessions`):'')+(skip?T(` · ${skip} Zeilen übersprungen`,` · ${skip} lines skipped`):'')}
 window.impCsv=impCsv;
 {const o=impCs;impCs=function(txt){const t=String(txt||'').trim();if(t.startsWith('{')||t.startsWith('['))return o.apply(this,arguments);return impCsv(txt,window.__impName)}}
+/* v189: JSON von anderen Timern (CubeDesk, Cubic Timer, Twisty-JSON usw.): sucht Listen mit Zeit-Feldern */
+function impJson(j,name){const list=[];const seen=new Set();const walk=(x,dep)=>{if(!x||dep>4||seen.has(x))return;if(typeof x=='object')seen.add(x);if(Array.isArray(x)){if(x.length&&x.slice(0,5).every(o=>o&&typeof o=='object'&&!Array.isArray(o)&&Object.keys(o).some(k=>/^(time|raw_time|duration|result|ms|millis|solve_time|solvetime|value)$/i.test(k))))list.push(x);else x.forEach(y=>walk(y,dep+1));return}if(typeof x=='object')Object.values(x).forEach(y=>walk(y,dep+1))};walk(j,0);
+ if(!list.length)return null;const sesN={};const sesArr=(j&&(j.sessions||j.Sessions))||[];if(Array.isArray(sesArr))sesArr.forEach(o=>{if(o&&o.id!=null)sesN[o.id]=o.name||o.title||''});
+ const by={};let n=0,skip=0;const num=v=>typeof v=='number'?v:typeof v=='string'&&v.trim()!==''&&!isNaN(+v)?+v:NaN;
+ list.forEach(arr=>arr.forEach(o=>{const k=Object.keys(o),g=re=>{const f=k.find(x=>re.test(x));return f==null?undefined:o[f]};let tv=g(/^(time|raw_time|solve_time|solvetime|duration|result|value|ms|millis)$/i);let t=num(tv);if(!(t>0)){const p=typeof tv=='string'&&parseT(tv);if(p){t=p.t}else{skip++;return}}else{const km=k.find(x=>/^(time|raw_time|solve_time|solvetime|duration|result|value|ms|millis)$/i.test(x))||'';if(/ms|millis/i.test(km)||t>=1000)t=Math.round(t);else t=Math.round(t*1000)}
+  let p=0;const dnf=g(/^(dnf|is_dnf|isdnf)$/i),p2=g(/^(plus_two|plustwo|plus2|is_plus_two|\+2)$/i),pen=g(/^(penalty|penalties|pen)$/i);if(dnf===true||dnf==1||String(pen).toLowerCase()=='dnf'||pen==2&&String(pen)!=='2000'&&dnf==null&&p2==null&&false)p=2;else if(p2===true||p2==1||pen==1||pen==2000||String(pen)=='+2')p=1;if(String(pen).toLowerCase()=='dnf'||pen===-1)p=2;
+  const s={t,p};const sc=g(/^(scramble|scr)$/i);if(typeof sc=='string')s.s=sc.slice(0,1200);let dv=g(/^(started_at|created_at|ended_at|date|timestamp|time_stamp|datetime|ts)$/i);if(dv!=null){let dn=num(dv);if(!(dn>0))dn=Date.parse(dv);if(dn>0){if(dn<1e11)dn*=1000;s.d=Math.round(dn)}}
+  const cm=g(/^(comment|note|notes)$/i);if(typeof cm=='string'&&cm)s.nt=cm.slice(0,200);
+  const ct=g(/^(cube_type|cubetype|puzzle|event|type|category)$/i),sid=g(/^(session_id|sessionid|session)$/i);const z=(ct&&pzOf(String(ct)))||D.ses[D.cur].pz;const key=z+'|'+(sid!=null?(sesN[sid]||sid):'');(by[key]=by[key]||{z,n:sid!=null?(sesN[sid]||''):'',sv:[]}).sv.push(s);n++}));
+ if(!n)return null;const nm=(name||'Import').replace(/\.[a-z0-9]+$/i,'').slice(0,24);const ks=Object.keys(by);
+ ks.forEach(k=>{const g=by[k];if(g.sv.every(x=>x.d))g.sv.sort((a,b)=>a.d-b.d);D.ses.push({n:(g.n?String(g.n).slice(0,24):'Import '+nm)+(ks.length>1&&!g.n?' '+(PZ[g.z]||[g.z])[0]:''),pz:g.z,sv:g.sv})});
+ try{saveNow()}catch(e){save()}try{window.ntCleanSes&&ntCleanSes()}catch(e){}try{render()}catch(e){}
+ return T(`${n} Zeiten importiert`,`${n} solves imported`)+(ks.length>1?T(` in ${ks.length} Sessions`,` into ${ks.length} sessions`):'')+(skip?T(` · ${skip} übersprungen`,` · ${skip} skipped`):'')}
+{const o=impCs;impCs=function(txt){const t=String(txt||'').trim();if(t.startsWith('{')||t.startsWith('[')){let j=null;try{j=JSON.parse(t)}catch(e){}if(j&&!(typeof j=='object'&&!Array.isArray(j)&&Object.keys(j).some(k=>/^session\d+$/.test(k)))){const r=impJson(j,window.__impName);if(r)return r}}return o.apply(this,arguments)}}
 {const f=q('#impf');if(f){f.accept='.txt,.json,.csv,.tsv,text/plain,text/csv,application/json';f.addEventListener('change',e=>{const x=e.target.files&&e.target.files[0];window.__impName=x?x.name:''},true)}
  const b=q('#impb');if(b)b.textContent=T('Datei importieren','Import file');
- const c=b&&b.closest('.card');if(c&&!c.querySelector('.impx')){const d=document.createElement('div');d.className='k sub impx';d.textContent=T('csTimer (.txt/.json), Twisty Timer, CubeTime und andere Timer als CSV. Jede Datei kommt in eine eigene Session.','csTimer (.txt/.json), Twisty Timer, CubeTime and other timers as CSV. Each file goes into its own session.');b.closest('.chips').after(d)}
+ const c=b&&b.closest('.card');if(c&&!c.querySelector('.impx')){const d=document.createElement('div');d.className='k sub impx';d.textContent=T('csTimer, CubeDesk, Twisty Timer, CubeTime, Cubic Timer und andere Timer (.txt, .json, .csv). Jede Datei kommt in eine eigene Session.','csTimer, CubeDesk, Twisty Timer, CubeTime, Cubic Timer and other timers (.txt, .json, .csv). Each file goes into its own session.');b.closest('.chips').after(d)}
  setTimeout(()=>{const r=c&&c.querySelector('.prow span');if(r)r.textContent=T('Zeiten importieren','Import times')},50)}
 })();
 
@@ -5459,4 +5478,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rpl]');if(
 const sync=()=>{b.classList.toggle('on',!!(window.ntLand&&ntLand.on));b.title=T('Querformat an/aus','Landscape on/off')};
 b.addEventListener('click',e=>{e.stopPropagation();if(!window.ntLand)return;ntLand.set(!ntLand.on);sync();try{render()}catch(er){}if(ntLand.on&&!document.documentElement.classList.contains('fakeland')){}},true);
 b.addEventListener('pointerdown',e=>e.stopPropagation(),true);sync()})();
+</script><script>
+/* v189: Leuchten um die Zeit an/aus (Timer-Stil) */
+(function(){const sync=()=>{document.body.classList.toggle('noglow',cfg.tglow===false);document.querySelectorAll('[data-tglow]').forEach(b=>b.classList.toggle('on',(b.dataset.tglow=='1')==(cfg.tglow!==false)))};
+const inj=()=>{document.querySelectorAll('#tcsh [data-tcf]:first-child').forEach(f=>{const ch=f.closest('.chips');const box=ch&&ch.parentElement;if(!box||box.querySelector('.tglowrow'))return;const d=document.createElement('div');d.className='tglowrow';d.innerHTML=`<div class="k sub">${T('Leuchten','Glow')}</div><div class="chips"><button class="chip" data-tglow="1">${T('An','On')}</button><button class="chip" data-tglow="0">${T('Aus','Off')}</button></div>`;ch.after(d)});sync()};
+inj();setTimeout(inj,800);document.addEventListener('click',e=>{const b=e.target.closest('[data-tglow]');if(b){cfg.tglow=b.dataset.tglow=='1';try{S('nt.c',cfg)}catch(er){}sync()}else if(e.target.closest('.prow'))setTimeout(()=>{inj();sync()},60)});sync()})();
 </script></body></html>
