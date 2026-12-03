@@ -1902,8 +1902,13 @@ function up(){if(st!='hold')return;clearTimeout(hold);if(!ready&&!(cfg.insp&&!in
 let WL=null,WLb=false;async function wlSet(){if(!('wakeLock' in navigator)||WLb)return;const tv=document.getElementById('v-timer'),want=cfg.wake!==false&&document.visibilityState=='visible'&&!!tv&&tv.classList.contains('on');WLb=true;try{if(want&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!want&&WL){const w=WL;WL=null;await w.release()}}catch(e){}WLb=false}
 document.addEventListener('visibilitychange',wlSet);addEventListener('pointerdown',()=>{if(!WL)wlSet()},true);setInterval(wlSet,4000);setTimeout(wlSet,800);
 function inspLen(){try{if(typeof BT!='undefined'&&BT.on)return 15}catch(e){}const v=+cfg.inss;return v>=3&&v<=60?v:15}
-function go(){clearInterval(iT);if(inspecting){const o=(performance.now()-i0)/1000-inspLen();pen=o>2?2:o>0?1:0}st='run';t0=performance.now();document.body.classList.add('run');const tick=()=>{setT(cfg.live?F(performance.now()-t0):'läuft');raf=requestAnimationFrame(tick)};tick()}
-function stop(){cancelAnimationFrame(raf);const t=Math.round(performance.now()-t0);st='idle';document.body.classList.remove('run');solves.push(Object.assign({t,p:pen,s:cur,d:Date.now()},SCrc()));pen=0;inspecting=false;cur=scr();save();setT(F(E(solves.at(-1))));render();cfg.snd&&beep(440,.12);celebrate();PR&&prShow();COMP&&compStep();CHL&&chStep()}
+function go(){clearInterval(iT);if(inspecting){const o=(performance.now()-i0)/1000-inspLen();pen=o>2?2:o>0?1:0}st='run';t0=evT();document.body.classList.add('run');const tick=()=>{setT(cfg.live?F(performance.now()-t0):'läuft');raf=requestAnimationFrame(tick)};tick()}
+/* v184: Zeit vom Moment der Berührung nehmen (event.timeStamp), nicht vom Moment, in dem der Code drankommt. Bei vollem Handy (Hintergrund-Animation, viele Solves) kam der Code bis zu einigen 100 ms zu spät -> Zeit zu lang. */
+let __evTs=0;['pointerdown','pointerup','touchstart','touchend','keydown','keyup'].forEach(k=>addEventListener(k,e=>{const ts=e.timeStamp,n=performance.now();if(ts>0&&ts<=n+5&&n-ts<1000)__evTs=ts},{capture:true,passive:true}));
+function evT(){const n=performance.now(),ts=__evTs;__evTs=0;return ts&&n-ts<600&&n-ts>=0?ts:n}
+function stop(){cancelAnimationFrame(raf);const t=Math.max(0,Math.round(evT()-t0));st='idle';document.body.classList.remove('run');solves.push(Object.assign({t,p:pen,s:cur,d:Date.now()},SCrc()));pen=0;inspecting=false;cur=scr();save();setT(F(E(solves.at(-1))));cfg.snd&&beep(440,.12);
+ /* v184: Endzeit sofort zeigen, die schwere Arbeit (Liste, Statistik, Effekte) erst im nächsten Frame */
+ requestAnimationFrame(()=>setTimeout(()=>{try{render()}catch(e){}try{celebrate()}catch(e){}try{PR&&prShow()}catch(e){}try{COMP&&compStep()}catch(e){}try{CHL&&chStep()}catch(e){}},0))}
 const tm=$('#v-timer');
 tm.addEventListener('pointerdown',e=>{if(e.target.closest('button')||document.body.classList.contains('edit'))return;
  /* v178: Finger landet auf einem Widget -> erst kurz schauen, ob gescrollt wird. Stoppen eines laufenden Timers bleibt sofort. */
@@ -3593,7 +3598,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v183';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v184';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5349,7 +5354,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('[data-wmv]'),r=e
 /* v177: Wer scrollt, will nicht starten. Finger bewegt sich deutlich oder die Seite scrollt -> Halten abbrechen */
 let tx0=0,ty0=0,tsc=0,tmv=false,onW=false,tgt=null;const tmCancel=()=>{window.__tmv=true;if(window.__wdT){clearTimeout(window.__wdT);window.__wdT=0}if(st=='hold'){clearTimeout(hold);st='idle';ready=false;document.getElementById('time').className=''}};
 tm.addEventListener('touchstart',e=>{const t=e.touches[0];tx0=t.clientX;ty0=t.clientY;tsc=tm.scrollTop;tmv=false;window.__tmv=false;tgt=e.target;onW=!!(e.target.closest&&e.target.closest('#wid'))},{passive:true,capture:true});
-tm.addEventListener('touchmove',e=>{if(tmv)return;const t=e.touches[0],lim=onW?10:tm.classList.contains('tmlock')?40:14;if(Math.hypot(t.clientX-tx0,t.clientY-ty0)>lim||Math.abs(tm.scrollTop-tsc)>2){tmv=true;try{tmCancel()}catch(x){}}},{passive:true});
+tm.addEventListener('touchmove',e=>{if(tmv)return;const t=e.touches[0],lim=tm.classList.contains('tmlock')?40:onW?10:14;if(Math.hypot(t.clientX-tx0,t.clientY-ty0)>lim||Math.abs(tm.scrollTop-tsc)>2){tmv=true;try{tmCancel()}catch(x){}}},{passive:true});
 tm.addEventListener('scroll',e=>{if(st!='hold'&&!window.__wdT)return;if(e.target===tm?Math.abs(tm.scrollTop-tsc)>2:(tgt&&e.target.contains&&e.target.contains(tgt))){tmv=true;try{tmCancel()}catch(x){}}},{passive:true,capture:true});
 tm.addEventListener('touchend',()=>{try{if(window.__wdT&&!tmv){clearTimeout(window.__wdT);window.__wdT=0;down(performance.now()-window.__wd0);up();return}if(st=='hold'&&!tmv)up();else if(tmv)tmCancel()}catch(e){}},{passive:true});
 tm.addEventListener('touchcancel',()=>{try{if(window.__wdT){clearTimeout(window.__wdT);window.__wdT=0}if(st=='hold'){clearTimeout(hold);st='idle';document.getElementById('time').className=''}}catch(e){}},{passive:true});
