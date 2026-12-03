@@ -1548,6 +1548,76 @@ body.smon #smat[data-st=run] .smp{opacity:.55}
 body.smon.run #smat .smp{opacity:.35}
 body.smon #v-timer #wid>*{display:none!important}
 body.smon #smat .smp{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:calc(var(--navh,62px) + 14px);height:auto;width:min(27vw,250px)}
+
+/* ===== v181: Liquid Glass Pro – nur Look "Liquid Glass" (body.lk-lg). Andere Themes unberührt. ===== */
+body.lk-lg{--lgi:1;--lga:.10;--lgb:22px;--lgf:1;--lgg:1;--lgd:1;--lgs:1;--lgt:#ffffff;--lx:30%;--ly:0%}
+html body.lk-lg :is(.card,.chip,.pill,.nse,.nbt>div,.nset,.ntoday,.prow,.lkt,.rpm),html body.lk-lg #sxo,html body.lk-lg #nav#nav,html body.lk-lg .nxc{
+ --k:1;
+ background-color:rgba(255,255,255,.10)!important;
+ background-color:color-mix(in srgb,var(--lgt) calc(var(--lga)*100%),transparent)!important;
+ background-image:
+  radial-gradient(55% 75% at var(--lx) var(--ly),rgba(255,255,255,calc(.42*var(--lgf)*var(--lgi))),rgba(255,255,255,0) 62%),
+  linear-gradient(180deg,rgba(255,255,255,calc(.30*var(--lgg)*var(--lgi))) 0%,rgba(255,255,255,calc(.07*var(--lgg))) 36%,rgba(255,255,255,0) 52%),
+  linear-gradient(112deg,rgba(255,255,255,0) 22%,rgba(255,90,200,calc(.11*var(--lgf))) 33%,rgba(90,210,255,calc(.12*var(--lgf))) 41%,rgba(255,232,100,calc(.09*var(--lgf))) 49%,rgba(255,255,255,0) 60%),
+  radial-gradient(85% 55% at 50% 118%,rgba(255,255,255,calc(.24*var(--lgf)*var(--lgi))),rgba(255,255,255,0) 70%),
+  linear-gradient(135deg,rgba(255,255,255,calc(.14*var(--lgi))),rgba(255,255,255,.02) 46%,rgba(255,255,255,calc(.09*var(--lgi))))!important;
+ background-size:100% 100%,100% 100%,260% 100%,100% 100%,100% 100%!important;
+ background-position:0 0,0 0,var(--lx) 0,0 0,0 0!important;
+ background-repeat:no-repeat!important;
+ -webkit-backdrop-filter:blur(var(--lgb)) saturate(calc(1.5 + .35*var(--lgi))) brightness(1.06)!important;
+ backdrop-filter:blur(var(--lgb)) saturate(calc(1.5 + .35*var(--lgi))) brightness(1.06)!important;
+ border:1px solid rgba(255,255,255,calc(.20*var(--lgi)))!important;
+ border-top-color:rgba(255,255,255,calc(.75*var(--lgg)))!important;
+ border-bottom-color:rgba(255,255,255,calc(.14*var(--lgf)))!important;
+ box-shadow:
+  inset 0 calc(2px*var(--lgd)*var(--k)) 0 rgba(255,255,255,calc(.62*var(--lgg))),
+  inset 0 calc(-1.5px*var(--lgd)*var(--k)) 0 rgba(255,255,255,calc(.22*var(--lgf))),
+  inset calc(1.5px*var(--lgd)*var(--k)) 0 0 rgba(255,110,210,calc(.30*var(--lgf))),
+  inset calc(-1.5px*var(--lgd)*var(--k)) 0 0 rgba(100,210,255,calc(.32*var(--lgf))),
+  inset 0 calc(16px*var(--lgd)*var(--k)) calc(22px*var(--lgd)*var(--k)) calc(-14px*var(--lgd)*var(--k)) rgba(255,255,255,calc(.24*var(--lgg))),
+  inset 0 calc(-18px*var(--lgd)*var(--k)) calc(26px*var(--lgd)*var(--k)) calc(-14px*var(--lgd)*var(--k)) rgba(0,0,0,calc(.30*var(--lgd))),
+  0 calc(22px*var(--lgs)*var(--k)) calc(48px*var(--lgs)*var(--k)) rgba(0,0,0,calc(.36*var(--lgs))),
+  0 calc(2px*var(--lgs)) calc(6px*var(--lgs)) rgba(0,0,0,calc(.22*var(--lgs)))!important;
+ color:#fff;
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,background-color .3s ease,border-color .3s ease;
+}
+/* Unterschiedliche Glasdicken */
+html body.lk-lg #nav#nav{--k:1.35}
+html body.lk-lg .nxc{--k:1.2;background-color:rgba(16,18,28,.55)!important;background-color:color-mix(in srgb,color-mix(in srgb,var(--lgt) 12%,#10121c) calc(40% + var(--lga)*150%),transparent)!important}
+html body.lk-lg :is(.chip,.pill,.prow){--k:.6}
+/* Chromium: echte Lichtbrechung über SVG-Filter */
+html body.lk-lg.lgref #nav#nav,html body.lk-lg.lgref .nxc,html body.lk-lg.lgref #wid>.card,html body.lk-lg.lgref .stage .card{
+ -webkit-backdrop-filter:url(#lgRefr) blur(var(--lgb)) saturate(calc(1.5 + .35*var(--lgi))) brightness(1.06)!important;
+ backdrop-filter:url(#lgRefr) blur(var(--lgb)) saturate(calc(1.5 + .35*var(--lgi))) brightness(1.06)!important}
+/* Aktiver Zustand: flüssiges Akzent-Glas */
+html body.lk-lg .chip.on,html body.lk-lg #nav#nav button.on{
+ background-color:color-mix(in srgb,var(--ac) 62%,transparent)!important;
+ background-image:radial-gradient(70% 90% at var(--lx) 0,rgba(255,255,255,calc(.55*var(--lgf))),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,calc(.45*var(--lgg))),rgba(255,255,255,0) 55%),radial-gradient(90% 60% at 50% 120%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%)!important;
+ color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important;
+ border-color:rgba(255,255,255,.7)!important;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.8),inset 0 -2px 4px rgba(0,0,0,.25),inset 1.5px 0 0 rgba(255,120,210,.35),inset -1.5px 0 0 rgba(100,210,255,.4),0 0 calc(22px*var(--lgf)) color-mix(in srgb,var(--ac) 65%,transparent),0 8px 22px rgba(0,0,0,.3)!important}
+/* Eingabefelder: eingelassenes Glas */
+html body.lk-lg :is(input:not([type=range]):not([type=color]):not([type=checkbox]),textarea,select,.cmi){
+ background:rgba(0,0,0,.18)!important;border:1px solid rgba(255,255,255,.22)!important;border-bottom-color:rgba(255,255,255,.5)!important;color:#fff!important;
+ box-shadow:inset 0 2px 6px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.25)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* Hover und Drücken: zusätzliche Tiefe */
+@media (hover:hover) and (pointer:fine){
+ html body.lk-lg :is(.chip,.prow,.lkt,#wid>.card):hover{transform:translateY(-2px);filter:brightness(1.08)}
+}
+html body.lk-lg :is(.chip,.prow,.lkt,button.pill):active{transform:scale(.965);transition-duration:.08s}
+/* Zeit: Glas-Schrift */
+body.lk-lg #time{text-shadow:0 1px 0 rgba(255,255,255,.6),0 8px 40px rgba(255,255,255,calc(.35*var(--lgf))),0 0 2px rgba(0,0,0,.25)}
+/* Während des Solves: keine teuren Effekte */
+html body.lk-lg.run :is(.card,.chip,#nav,.nxc){transition:none!important;background-image:none!important}
+@media (prefers-reduced-motion:reduce){html body.lk-lg :is(.card,.chip,.prow,.lkt){transition:none!important}}
+html body.lk-lg .nse input:not([type=range]):not([type=color]):not([type=checkbox]){background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Regler im Theme-Editor */
+.lgxs{display:grid;grid-template-columns:1fr;gap:8px;margin:4px 0 8px}
+.lgxs label{display:grid;grid-template-columns:118px 1fr 38px;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.lgxs label b{font-weight:600;color:var(--fg);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.lgxs input[type=range]{width:100%;accent-color:var(--ac);min-height:28px}
+.lgxs input[type=color]{width:100%;height:30px;border:1px solid var(--line);border-radius:10px;background:none;padding:0}
+.lgxs .lgxr{display:flex;gap:8px;flex-wrap:wrap}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
@@ -2704,7 +2774,7 @@ function rcSeg2(sc,toks){try{if(!sc||!toks.length||toks.some(t=>!/^[URFDLB][2']?
  cut.forEach(([a,b,nm])=>{const x=Math.max(p,tk(a)),y=Math.max(x,tk(b));if(y>x){L.push(toks.slice(x,y).join(' ')+' // '+nm);p=y}});if(p<toks.length)L.push(toks.slice(p).join(' '));return L.join('\n')}catch(e){return null}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(b){$('#rcl').value=b.dataset.rk;rcUp()}});
 /* ===== Liquid Glass: Licht folgt Finger/Neigung ===== */
-{let q=0,lx=25,ly=0,last=0;const up=(x,y)=>{lx=x;ly=y;if(q)return;q=requestAnimationFrame(()=>{q=0;const n=performance.now();if(n-last<70||!cfg.lg||document.body.classList.contains('run'))return;last=n;const s=document.documentElement.style;s.setProperty('--lx',lx.toFixed(0)+'%');s.setProperty('--ly',ly.toFixed(0)+'%')})};
+{let q=0,lx=25,ly=0,last=0;const up=(x,y)=>{lx=x;ly=y;if(q)return;q=requestAnimationFrame(()=>{q=0;const n=performance.now();if(n-last<70||!(cfg.lg||document.body.classList.contains('lk-lg'))||document.body.classList.contains('run'))return;last=n;const s=document.documentElement.style;s.setProperty('--lx',lx.toFixed(0)+'%');s.setProperty('--ly',ly.toFixed(0)+'%')})};
  addEventListener('pointermove',e=>up(e.clientX/innerWidth*100,e.clientY/innerHeight*60),{passive:true});
  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;up(50+Math.max(-45,Math.min(45,e.gamma))*1.1,Math.max(0,Math.min(60,(e.beta||0)-20)))},{passive:true});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-k=lg]');if(!b)return;if(cfg.lg){if(cfg.bg=='off'){cfg.bg='blobs';S('nt.c',cfg);apply()}try{if(typeof DeviceOrientationEvent!='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(_){}}});}
@@ -3453,7 +3523,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v180';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v181';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4035,28 +4105,41 @@ function lkPaint(){const c=q('#lkcard');if(!c)return;c.classList.add('popcard');
 window.lkUse=function(k){const b=document.createElement('button');b.dataset.look=k;b.hidden=true;document.body.appendChild(b);b.click();b.remove()};
 window.lkObHtml=()=>`<div class="lkob">${SHOW.map(o=>`<button class="lkt" data-nx="ob-th" data-v="${o.k}">${tileArt(o.k)}<b>${o.n}</b></button>`).join('')}</div>`;
 function setStd(){cfg.look='std';delete cfg.lkp;cfg.sty='classic';cfg.theme='nacht';['ac','ac2','bgc','pv'].forEach(x=>delete cfg[x]);cfg.bg='st_lines'}
-function useCustom(t){cfg.ctk=t.id;if(t.look=='std'){setStd();cfg.bg=t.bg||'pulse'}else{cfg.look=t.look;delete cfg.lkp;if(['paper','pixel','term','blue'].includes(cfg.sty))cfg.sty='classic'}if(t.ac){cfg.ac=t.ac;cfg.ac2=t.ac2||t.ac}}
+function useCustom(t){cfg.ctk=t.id;if(t.look=='lg'&&t.lgx)cfg.lgx=Object.assign({},t.lgx);else delete cfg.lgx;if(t.look=='std'){setStd();cfg.bg=t.bg||'pulse'}else{cfg.look=t.look;delete cfg.lkp;if(['paper','pixel','term','blue'].includes(cfg.sty))cfg.sty='classic'}if(t.ac){cfg.ac=t.ac;cfg.ac2=t.ac2||t.ac}}
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-lkopen]')){lkSheet();return}
  const del=e.target.closest('[data-lkdel]');if(del){e.stopPropagation();cfg.cth=(cfg.cth||[]).filter(x=>x.id!=del.dataset.lkdel);if(cfg.ctk==del.dataset.lkdel)delete cfg.ctk;S('nt.c',cfg);lkRefresh();return}
  if(e.target.closest('[data-lknew]')){lkEditor();return}
- const sv=e.target.closest('[data-lksave]');if(sv){const n=(q('#lken').value||'').trim()||T('Mein Theme','My theme'),t={id:Date.now().toString(36),n:n.slice(0,18),look:ED.look,ac:ED.ac,ac2:ED.ac,bg:ED.bg};cfg.cth=[...(cfg.cth||[]),t].slice(-12);useCustom(t);S('nt.c',cfg);lkApply();try{apply();render()}catch(er){}lkSheet();return}
- const el=e.target.closest('[data-ed]');if(el){ED[el.dataset.ed]=el.dataset.v;lkEdPaint();return}
+ const sv=e.target.closest('[data-lksave]');if(sv){const n=(q('#lken').value||'').trim()||T('Mein Theme','My theme'),t={id:Date.now().toString(36),n:n.slice(0,18),look:ED.look,ac:ED.ac,ac2:ED.ac,bg:ED.bg};if(ED.look=='lg')t.lgx=Object.assign({},ED.lgx);cfg.cth=[...(cfg.cth||[]),t].slice(-12);useCustom(t);S('nt.c',cfg);lkApply();try{apply();render()}catch(er){}lkSheet();return}
+ const el=e.target.closest('[data-ed]');if(el){ED[el.dataset.ed]=el.dataset.v;lkEdPaint();if(el.dataset.ed=='look'){ED.live=1;try{ED.look=='lg'?lgxApply(ED.lgx):lgxApply()}catch(x){}}if(el.dataset.ed=='ac'){ED.live=1;try{document.body.style.setProperty('--ac',el.dataset.v)}catch(x){}}return}
  const b=e.target.closest('[data-look]');if(!b)return;const k=b.dataset.look;delete cfg.ctk;
  if(k.startsWith('c:')){const t=(cfg.cth||[]).find(x=>x.id==k.slice(2));if(t)useCustom(t)}
  else if(k=='std')setStd();
  else if(k.startsWith('p:')){const p=k.slice(2),Q=(typeof PRE!='undefined'&&PRE[p])||null;if(!Q)return;cfg.look='std';cfg.lkp=p;['theme','bg','bo','ac','ac2','tg','tc'].forEach(x=>{if(Q[x]!==undefined)cfg[x]=Q[x]});cfg.sty=Q.sty||'classic'}
- else{cfg.look=k;delete cfg.lkp;if(['paper','pixel','term','blue'].includes(cfg.sty))cfg.sty='classic'}
+ else{cfg.look=k;delete cfg.lkp;delete cfg.lgx;if(['paper','pixel','term','blue'].includes(cfg.sty))cfg.sty='classic'}
  S('nt.c',cfg);lkApply();try{apply();render()}catch(er){}lkRefresh()});
 /* Editor für eigene Themes */
-const ED={look:'lg',ac:'#4d8dff',bg:'st_lines'};
+const LGXD={i:100,a:10,b:22,r:35,f:100,g:100,d:100,s:100,t:'#ffffff'};
+const ED={look:'lg',ac:'#4d8dff',bg:'st_lines',lgx:Object.assign({},LGXD)};
+/* v181: Liquid Glass Pro – Werte auf CSS-Variablen und SVG-Brechungsfilter */
+const LGX_CHROMIUM=(()=>{try{const u=navigator.userAgent;return /Chrome\/|Chromium\//.test(u)&&!/CriOS|FxiOS|EdgiOS/.test(u)&&!/iPhone|iPad|iPod/.test(u)}catch(e){return false}})();
+{if(!document.getElementById('lgRefrSvg')){const d=document.createElement('div');d.innerHTML='<svg id="lgRefrSvg" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false"><filter id="lgRefr" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="11" result="n"></feTurbulence><feGaussianBlur in="n" stdDeviation="3" result="nb"></feGaussianBlur><feDisplacementMap id="lgRefrD" in="SourceGraphic" in2="nb" scale="30" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter></svg>';document.body.appendChild(d.firstChild)}}
+window.lgxApply=function(v){const b=document.body,st=b.style;v=Object.assign({},LGXD,v||((cfg.look=='lg'&&cfg.lgx)||{}));const n=k=>Math.max(0,+v[k]||0);
+ st.setProperty('--lgi',(n('i')/100).toFixed(2));st.setProperty('--lga',(n('a')/100).toFixed(3));st.setProperty('--lgb',n('b')+'px');st.setProperty('--lgf',(n('f')/100).toFixed(2));st.setProperty('--lgg',(n('g')/100).toFixed(2));st.setProperty('--lgd',(n('d')/100).toFixed(2));st.setProperty('--lgs',(n('s')/100).toFixed(2));st.setProperty('--lgt',/^#[0-9a-f]{6}$/i.test(v.t||'')?v.t:'#ffffff');
+ const D=document.getElementById('lgRefrD');if(D)D.setAttribute('scale',String(Math.round(n('r')*1.2)));b.classList.toggle('lgref',LGX_CHROMIUM&&n('r')>0)};
+{const o=lkApply;lkApply=function(){const r=o.apply(this,arguments);try{lgxApply()}catch(e){}return r}}
+try{lgxApply()}catch(e){}
 const ACS=['#4d8dff','#37e8ff','#47e891','#ffd23f','#ff8a1f','#ff4d6d','#ff3df2','#b47cff','#ffffff'];
-function lkEditor(){if(!window.sheetOpen)return;sheetOpen(`<div class="nxh"><b>${T('Eigenes Theme','Custom theme')}</b><span>${T('Look, Farbe und Hintergrund wählen','Pick a look, colour and background')}</span></div><div id="lked"></div><input id="lken" class="cmi" maxlength="18" placeholder="${T('Name, z. B. Mein Blau','Name, e.g. My blue')}" style="margin-top:10px"><div class="chips" style="margin-top:12px"><button class="chip on" data-lksave>${T('Speichern und nutzen','Save and use')}</button><button class="chip" data-lkopen>${T('Zurück','Back')}</button></div>`,'lkwide lkedw');lkEdPaint()}
+function lkEditor(){if(!window.sheetOpen)return;ED.lgx=Object.assign({},LGXD,(cfg.look=='lg'&&cfg.lgx)||{});sheetOpen(`<div class="nxh"><b>${T('Eigenes Theme','Custom theme')}</b><span>${T('Look, Farbe und Hintergrund wählen','Pick a look, colour and background')}</span></div><div id="lked"></div><input id="lken" class="cmi" maxlength="18" placeholder="${T('Name, z. B. Mein Blau','Name, e.g. My blue')}" style="margin-top:10px"><div class="chips" style="margin-top:12px"><button class="chip on" data-lksave>${T('Speichern und nutzen','Save and use')}</button><button class="chip" data-lkopen>${T('Zurück','Back')}</button></div>`,'lkwide lkedw');lkEdPaint()}
 function lkEdPaint(){const d=q('#lked');if(!d)return;const bgs=typeof BN!='undefined'?Object.keys(BN).filter(k=>k!='img'&&!k.startsWith('st_')):['pulse','off'];
  d.innerHTML=`<div class="lkprev">${tileArt(ED.look,ED.ac)}</div>
  <div class="k">Look</div><div class="chips">${SHOW.filter(o=>!o.p).map(o=>`<button class="chip${ED.look==o.k?' on':''}" data-ed="look" data-v="${o.k}">${o.n}</button>`).join('')}</div>
- <div class="k">${T('Farbe','Colour')}</div><div class="lksw">${ACS.map(c=>`<button class="${ED.ac==c?'on':''}" data-ed="ac" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
+ ${ED.look=='lg'?`<div class="k">${T('Liquid Glass anpassen','Customize Liquid Glass')}</div><div class="lgxs">${[['i',T('Glasintensität','Glass intensity'),20,200],['a',T('Transparenz (Füllung)','Fill opacity'),0,45],['b',T('Unschärfe','Blur'),0,48],['r',T('Lichtbrechung','Refraction'),0,100],['f',T('Reflexionen','Reflections'),0,200],['g',T('Glanz','Gloss'),0,200],['d',T('Glastiefe','Glass depth'),0,250],['s',T('Schatten','Shadow'),0,200]].map(([k,l,mn,mx])=>`<label><span>${l}</span><input type="range" min="${mn}" max="${mx}" step="1" value="${ED.lgx[k]}" data-lgx="${k}" aria-label="${l}"><b id="lgxv-${k}">${ED.lgx[k]}${k=='b'?'px':k=='a'?'%':''}</b></label>`).join('')}<label><span>${T('Glasfarbton','Glass tint')}</span><input type="color" value="${ED.lgx.t}" data-lgx="t" aria-label="${T('Glasfarbton','Glass tint')}"><b></b></label><label><span>${T('Akzentfarbe','Accent colour')}</span><input type="color" value="${ED.ac}" data-lgxac aria-label="${T('Akzentfarbe','Accent colour')}"><b></b></label><div class="lgxr"><button class="chip" data-lgxreset>${T('Zurücksetzen','Reset')}</button></div>${LGX_CHROMIUM?'':`<div class="nmu">${T('Lichtbrechung wirkt nur in Chrome und der Android-App. Auf dem iPhone siehst du die anderen Effekte.','Refraction only works in Chrome and the Android app. On iPhone you see the other effects.')}</div>`}</div>`:''}<div class="k">${T('Farbe','Colour')}</div><div class="lksw">${ACS.map(c=>`<button class="${ED.ac==c?'on':''}" data-ed="ac" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
  ${ED.look=='std'?`<div class="k">${T('Hintergrund','Background')}</div><div class="chips lkbgs">${bgs.map(k=>`<button class="chip${ED.bg==k?' on':''}" data-ed="bg" data-v="${k}">${esc(BN[k]||k)}</button>`).join('')}</div>`:`<div class="nmu">${T('Der Hintergrund gehört bei diesem Look dazu.','The background is part of this look.')}</div>`}`}
+document.addEventListener('input',e=>{const r=e.target;if(r.dataset&&r.dataset.lgx){const k=r.dataset.lgx;ED.lgx[k]=k=='t'?r.value:+r.value;const o=document.getElementById('lgxv-'+k);if(o)o.textContent=r.value+(k=='b'?'px':k=='a'?'%':'');ED.live=1;try{lgxApply(ED.lgx)}catch(x){}return}if(r.dataset&&r.hasAttribute('data-lgxac')){ED.ac=r.value;ED.live=1;try{document.body.style.setProperty('--ac',r.value)}catch(x){}}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-lgxreset]')){ED.lgx=Object.assign({},LGXD);ED.live=1;lgxApply(ED.lgx);lkEdPaint()}});
+/* Editor geschlossen ohne Speichern: gespeicherte Werte wieder anwenden */
+new MutationObserver(()=>{if(ED.live&&!document.getElementById('lked')){ED.live=0;try{lgxApply();document.body.style.removeProperty('--ac')}catch(x){}}}).observe(document.body,{childList:true,subtree:true});
 /* alte Themes-Auswahl ausblenden */
 function hideOld(){try{document.querySelectorAll('#v-set>.card').forEach(c=>{if(c.dataset.hn=='Themes'||c.dataset.hn=='Style')c.classList.add('lkhide')})}catch(e){}}
 hideOld();setTimeout(hideOld,500);setTimeout(hideOld,2000);
