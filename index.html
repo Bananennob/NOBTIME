@@ -1,4 +1,24 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><script>
+/* v188: Querformat-Knopf – dreht die ganze App per CSS, wenn das Handy die Drehung nicht mitmacht (Ausrichtungssperre, manche Browser) */
+(function(){var on=false;try{on=localStorage.getItem('nt.fland')=='1'}catch(e){}
+var rmm=window.matchMedia.bind(window),D=document.documentElement;
+var realPortrait=function(){return rmm('(orientation:portrait)').matches};
+var act=function(){return on&&realPortrait()};
+var swap=function(q){return String(q).replace(/landscape|portrait|max-width|min-width|max-height|min-height|max-aspect-ratio|min-aspect-ratio|max-device-width|min-device-width|max-device-height|min-device-height/g,function(m){return{landscape:'portrait',portrait:'landscape','max-width':'max-height','min-width':'min-height','max-height':'max-width','min-height':'min-width','max-aspect-ratio':'min-aspect-ratio','min-aspect-ratio':'max-aspect-ratio','max-device-width':'max-device-height','min-device-width':'min-device-height','max-device-height':'max-device-width','min-device-height':'min-device-width'}[m]})};
+var L=[];
+window.matchMedia=function(q){var real=rmm(q),sw=null,ls=[],o={media:q,get matches(){if(act()){sw=sw||rmm(swap(q));return sw.matches}return real.matches},addEventListener:function(t,f){if(t=='change')ls.push(f)},removeEventListener:function(t,f){var i=ls.indexOf(f);if(i>=0)ls.splice(i,1)},addListener:function(f){ls.push(f)},removeListener:function(f){var i=ls.indexOf(f);if(i>=0)ls.splice(i,1)},onchange:null,dispatchEvent:function(){return true}};var last=o.matches;var fire=function(){var m=o.matches;if(m===last)return;last=m;var ev={matches:m,media:q};ls.forEach(function(f){try{f.call(o,ev)}catch(e){}});if(typeof o.onchange=='function')try{o.onchange(ev)}catch(e){}};try{real.addEventListener('change',fire)}catch(e){try{real.addListener(fire)}catch(_){}}L.push(fire);return o};
+var dW=Object.getOwnPropertyDescriptor(window,'innerWidth'),dH=Object.getOwnPropertyDescriptor(window,'innerHeight');
+try{Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return act()?dH.get.call(window):dW.get.call(window)}});Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return act()?dW.get.call(window):dH.get.call(window)}})}catch(e){}
+var cssSwapped=false;var gb=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(){var q=gb.call(this);if(!D.classList.contains('fakeland'))return q;var h=dW.get.call(window);try{return new DOMRect(q.top,h-q.right,q.height,q.width)}catch(e){return{left:q.top,top:h-q.right,right:q.bottom,bottom:h-q.left,width:q.height,height:q.width,x:q.top,y:h-q.right}}};
+function swapCss(want){if(want===cssSwapped)return;cssSwapped=want;for(var i=0;i<document.styleSheets.length;i++){var r;try{r=document.styleSheets[i].cssRules}catch(e){continue}walk(r)}}
+var VS=function(v){return v.replace(/(\d)(d|s|l)?v([wh])\b/g,function(m,d,p,a){return d+(p||'')+'v'+(a=='w'?'h':'w')})};
+function walk(rs){for(var j=0;j<rs.length;j++){var r=rs[j];if(r.style&&r.selectorText&&r.selectorText.indexOf('fakeland')<0){try{if(!r.__ov){var ov=null;for(var k=0;k<r.style.length;k++){var pn=r.style[k],pv=r.style.getPropertyValue(pn);if(/\dd?s?l?v[wh]\b/.test(pv)){ov=ov||{};ov[pn]=[pv,r.style.getPropertyPriority(pn)]}}r.__ov=ov||0}if(r.__ov)for(var pn2 in r.__ov){var o2=r.__ov[pn2];r.style.setProperty(pn2,cssSwapped?VS(o2[0]):o2[0],o2[1])}}catch(e){}}if(r.media&&r.cssRules&&r.media.mediaText&&/orientation|width|height|aspect/.test(r.media.mediaText)){try{if(r.__o==null)r.__o=r.media.mediaText;r.media.mediaText=cssSwapped?swap(r.__o):r.__o}catch(e){}}if(r.cssRules)walk(r.cssRules)}}
+function apply(){var a=act();D.classList.toggle('fakeland',a);swapCss(a);L.forEach(function(f){f()});try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+window.ntLand={get on(){return on},set:function(v){on=!!v;try{localStorage.setItem('nt.fland',on?'1':'0')}catch(e){}apply()},apply:apply};
+rmm('(orientation:portrait)').addEventListener('change',function(){setTimeout(apply,50)});
+if(on){D.classList.add('fakeland');document.addEventListener('DOMContentLoaded',function(){apply()});window.addEventListener('load',function(){setTimeout(apply,50)})}
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>NOBTIME</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0e12"><link rel="apple-touch-icon" href="icon-n-180.png"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="192x192" href="icon-n-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Orbitron:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Caveat:wght@500;700&family=VT323&family=Press+Start+2P&family=Bebas+Neue&family=Sora:wght@500;700&display=swap" rel="stylesheet">
@@ -1706,11 +1726,16 @@ html body.lkon .nse #ssq,html body.lkon .nse input{background:transparent!import
 /* v186: Bei den Looks wurde der große Schatten der Tab-Knöpfe am Rand der Scroll-Leiste abgeschnitten -> dunkles Rechteck hinter den Tabs */
 html body.lkon #cmtabs>*,html body.lkon #chr>*{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.22),0 2px 5px rgba(0,0,0,.16)!important}
 html body.lkon #cmtabs,html body.lkon #chr{padding-top:8px!important;padding-bottom:9px!important;margin-top:-8px!important;margin-bottom:-9px!important}
+
+/* v188: Querformat per Knopf */
+html.fakeland,html.fakeland body{overflow:hidden}
+html.fakeland body{position:fixed!important;top:0;left:0;width:100vh!important;height:100vw!important;max-width:none!important;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+#lsb.on{background:var(--ac);color:#fff;border-color:transparent}
 </style></head><body>
 <div id="bgi"></div><canvas id="fs"></canvas><canvas id="gl"></canvas><canvas id="bg"></canvas>
 <div id="app">
 <section class="view on" id="v-timer">
- <div class="top"><div class="brand"><span class="logo"></span>NOBTIME</div><div class="hd"><button class="pill" id="bte" aria-label="Battle">VS</button><button class="pill" id="sxe" aria-label="Smartcube"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill" id="bgb"></button><button class="pill" id="ses"></button></div></div>
+ <div class="top"><div class="brand"><span class="logo"></span>NOBTIME</div><div class="hd"><button class="pill" id="bte" aria-label="Battle">VS</button><button class="pill" id="sxe" aria-label="Smartcube"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill" id="bgb"></button><button class="pill" id="lsb" aria-label="Querformat"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="11" rx="2.5"/><path d="M8 4.5h3"/><path d="M17.5 3.2l1.3 1.3-1.3 1.3"/></svg></button><button class="pill" id="ses"></button></div></div>
  <div id="cpb" hidden><span id="cpt"></span><button class="pill" id="cpx">Stop</button></div>
  <div id="btb" class="card" hidden><div id="btl"></div><button class="pill" id="btr" hidden>Ready</button><button class="pill" id="btx">Leave</button><div id="bts"></div><div id="bth"></div></div>
  <div id="prb" hidden><span id="prt">Üben</span><button class="pill" id="prx">Stop</button></div>
@@ -3616,7 +3641,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v187';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v188';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5428,4 +5453,10 @@ function rpClear(){CH.rp=0;const b=document.getElementById('rpbar');if(b)b.remov
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rpl]');if(b){e.preventDefault();e.stopPropagation();const id=+b.dataset.rpl,row=b.closest('.chm');if(!row)return;const nm=(row.querySelector('.chn>button')||{}).textContent||'',tx=(row.querySelector('.cht')||{}).textContent||(row.querySelector('.stkm')?'[Sticker]':row.querySelector('.cha,.pbc')?T('[Zeit]','[Time]'):'');CH.rp=id;let bar=document.getElementById('rpbar');const box=document.querySelector('#cmb .chin');if(!box)return;if(!bar){bar=document.createElement('div');bar.id='rpbar';box.before(bar)}bar.innerHTML=`<div><b>${T('Antwort an','Reply to')} ${esc(nm.trim())}</b><span>${esc(tx.trim().slice(0,90))}</span></div><button aria-label="${T('Abbrechen','Cancel')}">&times;</button>`;bar.querySelector('button').onclick=rpClear;const i=document.getElementById('chi');if(i)i.focus();return}
  const q=e.target.closest('[data-rpj]');if(q){e.preventDefault();const r=document.querySelector(`#chl .rxr[data-m="${q.dataset.rpj}"]`);const row=r&&r.closest('.chm');if(row){row.scrollIntoView({block:'center',behavior:'smooth'});row.classList.remove('rpfl');void row.offsetWidth;row.classList.add('rpfl')}}},true);
 {let lastRoom=null;setInterval(()=>{try{if(CH.room!==lastRoom){lastRoom=CH.room;rpClear()}if(CH.rp&&!document.getElementById('rpbar'))CH.rp=0}catch(e){}},500)}
+</script><script>
+/* v188: Querformat-Knopf */
+(function(){const b=document.getElementById('lsb');if(!b)return;const pm=window.matchMedia.call?null:null;
+const sync=()=>{b.classList.toggle('on',!!(window.ntLand&&ntLand.on));b.title=T('Querformat an/aus','Landscape on/off')};
+b.addEventListener('click',e=>{e.stopPropagation();if(!window.ntLand)return;ntLand.set(!ntLand.on);sync();try{render()}catch(er){}if(ntLand.on&&!document.documentElement.classList.contains('fakeland')){}},true);
+b.addEventListener('pointerdown',e=>e.stopPropagation(),true);sync()})();
 </script></body></html>
