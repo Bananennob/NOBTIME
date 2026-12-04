@@ -1579,13 +1579,17 @@ body.smon #smat .smp{pointer-events:auto;position:absolute;bottom:calc(var(--nav
 body.smon #smat .smp svg{width:46px;height:46px}
 body.smon #smat .smp[data-p=l]{left:max(14px,env(safe-area-inset-left,0px))}
 body.smon #smat .smp[data-p=r]{right:max(14px,env(safe-area-inset-right,0px))}
-body.smon #smat .smp[data-p=r] svg{transform:scaleX(-1)}
+body.smon #smat .smp[data-p=l] svg{transform:scaleX(-1)}
 body.smon #smat .smp.dn{transform:scale(.97);border-color:color-mix(in srgb,var(--ac) 70%,transparent);color:var(--ac)}
 body.smon #smat[data-st=hold] .smp.dn{border-color:#ff4d5e;color:#ff4d5e;background:rgba(255,77,94,.14)}
 body.smon #smat[data-st=ready] .smp.dn{border-color:#2fd47a;color:#2fd47a;background:rgba(47,212,122,.16)}
 body.smon #smat[data-st=run] .smp{opacity:.55}
 body.smon.run #smat .smp{opacity:.35}
-body.smon #v-timer #wid>*{display:none!important}
+body.smon:not(.smw) #v-timer #wid>*{display:none!important}
+body.smon:has(#sh:not([hidden])) #smat,body.smon:has(.sheet:not([hidden])) #smat{display:none!important}
+body.smon.smw #smat .smp{top:auto!important;height:min(36vh,150px)!important}
+body.smon.smw #v-timer #wid>.smhid{display:none!important}
+body.smon.smw #v-timer #wid>*{max-height:var(--smwh,120px);overflow:hidden}
 body.smon #smat .smp{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:calc(var(--navh,62px) + 14px);height:auto;width:min(27vw,250px)}
 
 /* ===== v181: Liquid Glass Pro – nur Look "Liquid Glass" (body.lk-lg). Andere Themes unberührt. ===== */
@@ -1973,7 +1977,7 @@ function up(){if(st!='hold')return;clearTimeout(hold);if(!ready&&!(cfg.insp&&!in
 let WL=null,WLb=false;async function wlSet(){if(!('wakeLock' in navigator)||WLb)return;const tv=document.getElementById('v-timer'),want=cfg.wake!==false&&document.visibilityState=='visible'&&!!tv&&tv.classList.contains('on');WLb=true;try{if(want&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!want&&WL){const w=WL;WL=null;await w.release()}}catch(e){}WLb=false}
 document.addEventListener('visibilitychange',wlSet);addEventListener('pointerdown',()=>{if(!WL)wlSet()},true);setInterval(wlSet,4000);setTimeout(wlSet,800);
 function inspLen(){try{if(typeof BT!='undefined'&&BT.on)return 15}catch(e){}const v=+cfg.inss;return v>=3&&v<=60?v:15}
-function go(){clearInterval(iT);if(inspecting){const o=(performance.now()-i0)/1000-inspLen();pen=o>2?2:o>0?1:0}st='run';t0=evT();document.body.classList.add('run');const tick=()=>{setT(cfg.live?F(performance.now()-t0):'läuft');raf=requestAnimationFrame(tick)};tick()}
+function go(){clearInterval(iT);try{speechSynthesis.cancel()}catch(e){}if(inspecting){const o=(performance.now()-i0)/1000-inspLen();pen=o>2?2:o>0?1:0}st='run';t0=evT();document.body.classList.add('run');const tick=()=>{setT(cfg.live?F(performance.now()-t0):'läuft');raf=requestAnimationFrame(tick)};tick()}
 /* v184: Zeit vom Moment der Berührung nehmen (event.timeStamp), nicht vom Moment, in dem der Code drankommt. Bei vollem Handy (Hintergrund-Animation, viele Solves) kam der Code bis zu einigen 100 ms zu spät -> Zeit zu lang. */
 let __evTs=0;['pointerdown','pointerup','touchstart','touchend','keydown','keyup'].forEach(k=>addEventListener(k,e=>{const ts=e.timeStamp,n=performance.now();if(ts>0&&ts<=n+5&&n-ts<1000)__evTs=ts},{capture:true,passive:true}));
 function evT(){const n=performance.now(),ts=__evTs;__evTs=0;return ts&&n-ts<600&&n-ts>=0?ts:n}
@@ -2609,7 +2613,7 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#bgb')){const l=Object.keys(BN);cfg.bg=l[(l.indexOf(cfg.bg)+1)%l.length];apply();return}
  const z=t.closest('[data-pz]');if(z){const k=z.dataset.pz;let i=D.ses.map(s=>s.pz).lastIndexOf(k);if(i<0){D.ses.push({n:'Session 1',pz:k,sv:[]});i=D.ses.length-1}goSes(i);sheet();return}
  if(t.id=='ns'){const pz=D.ses[D.cur].pz;D.ses.push({n:'Session '+(D.ses.filter(s=>s.pz==pz).length+1),pz,sv:[]});goSes(D.ses.length-1);sheet();return}
- const si=t.closest('[data-si]');if(si){goSes(+si.dataset.si);sheet();return}
+ const si=t.closest('[data-si]');if(si){goSes(+si.dataset.si);sheet();$('#sh').hidden=true;return}
  const sd=t.closest('[data-sd]');if(sd&&D.ses.length>1&&st=='idle'&&!sd.dataset.ok){ask('Session löschen?',()=>{sd.dataset.ok=1;sd.click()});return}if(sd&&D.ses.length>1&&st=='idle'){const i=+sd.dataset.sd;D.ses.splice(i,1);D.cur=Math.min(i<D.cur?D.cur-1:D.cur,D.ses.length-1);solves=D.ses[D.cur].sv;cur=scr();setT(solves.length?F(E(solves.at(-1))):'0.00');save();render();sheet()}});
 function ordApply(){cfg.ord=cfg.ord.filter(id=>$('#'+id));['wt','wg','wa','wl','wp','wr'].forEach(id=>{if(!cfg.ord.includes(id))cfg.ord.push(id)});cfg.ord.forEach((id,i)=>{const m=$('#'+id);m.style.order=i;m.classList.toggle('f',(cfg.sz[id]||(id=='wt'||id=='wl'||id=='wc'||id=='wr'?'f':'h'))=='f')});if(typeof gridApply=='function')gridApply()}
 const EWN={wt:['Trend','wTrend'],wg:['Goal','wGoal'],wa:['Stats','wAvg'],wl:['List','wList'],wp:['Scramble',null],wr:['Recent','wRecent']},IDS=['wt','wg','wa','wl','wp','wr'],dsz=id=>cfg.sz[id]||(id=='wt'||id=='wl'||id=='wc'||id=='wr'?'f':'h'),wvis=id=>!$('#'+id).hidden;let ewSel=null;
@@ -2691,7 +2695,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-fcm]')){cfg.cmpm=b.dataset.fcm;S('nt.c',cfg);featRender();return}
  if(t.closest('[data-go=stats]'))setTimeout(featRender,30);
  if(t.id=='cps')compStart();else if(t.id=='cpx'){COMP=null;if(CHL){CHL=null;cur=scr()}$('#cpb').hidden=true}else if(t.id=='cpz')$('#cp').hidden=true;else if(t.id=='cpn'){$('#cp').hidden=true;compStart()}});
-let iS=0;function sayN(n){try{const u=new SpeechSynthesisUtterance(cfg.lang=='en'?n+' seconds':n+' Sekunden');u.lang=cfg.lang=='en'?'en-US':'de-DE';u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){beep(660,.2)}}
+let iS=0;function sayN(n){if(!inspecting||st=='run')return;try{const u=new SpeechSynthesisUtterance(cfg.lang=='en'?n+' seconds':n+' Sekunden');u.lang=cfg.lang=='en'?'en-US':'de-DE';u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){beep(660,.2)}}
 function inspSay(e){if(!cfg.ivo)return;const L=inspLen(),a=L-7,b=L-3;if(a>=3&&e>=a&&iS<1){iS=1;sayN(a)}if(b>0&&e>=b&&iS<2){iS=2;sayN(b)}}
 let COMP=null;const CR=L('nt.comp',[]);
 function compStart(){if(st!='idle')return;const pz=D.ses[D.cur].pz;D.ses.push({n:'Comp '+new Date().toLocaleDateString(),pz,sv:[]});goSes(D.ses.length-1);COMP={i:D.cur};$('#cpb').hidden=false;compBanner();$('#sh').hidden=true;$('[data-go=timer]').click()}
@@ -3669,7 +3673,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v198';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v199';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5469,13 +5473,13 @@ if(ps&&!ps.querySelector('.lkbgrow'))ps.insertAdjacentHTML('afterbegin',`<div cl
 /* ===== v170: Stackmat-Modus im Querformat – zwei Hand-Pads wie beim echten Stackmat ===== */
 (function(){
 const smInj=()=>{const card=document.querySelector('.inpcard');
-if(card&&!card.querySelector('.smrow'))card.insertAdjacentHTML('beforeend',`<div class="smrow"><div class="k sub">${T('Zwei Hände wie Stackmat','Two hands like a Stackmat')}</div><div class="cmm" style="margin:2px 0 8px">${T('Nur im Querformat: Leg beide Hände auf die Pads, warte bis sie grün werden, heb die Hände zum Starten. Zum Stoppen beide Hände wieder drauf.','Landscape only: put both hands on the pads, wait for green, lift to start. Put both hands back down to stop.')}</div><div class="chips"><button class="chip" data-smat="1">${T('An','On')}</button><button class="chip" data-smat="0">${T('Aus','Off')}</button></div></div>`);};smInj();try{new MutationObserver(()=>{smInj();const bd=document.getElementById('inpbd'),c=document.querySelector('#v-set>.inpcard');if(bd&&c&&bd.nextElementSibling!==c)c.before(bd)}).observe(document.getElementById('v-set'),{childList:true,subtree:true})}catch(e){}
+if(card&&!card.querySelector('.smrow'))card.insertAdjacentHTML('beforeend',`<div class="smrow"><div class="k sub">${T('Zwei Hände wie Stackmat','Two hands like a Stackmat')}</div><div class="cmm" style="margin:2px 0 8px">${T('Nur im Querformat: Leg beide Hände auf die Pads, warte bis sie grün werden, heb die Hände zum Starten. Zum Stoppen beide Hände wieder drauf.','Landscape only: put both hands on the pads, wait for green, lift to start. Put both hands back down to stop.')}</div><div class="chips"><button class="chip" data-smat="1">${T('An','On')}</button><button class="chip" data-smat="0">${T('Aus','Off')}</button></div><div class="k sub" style="margin-top:10px">${T('Widgets zwischen den Pads','Widgets between the pads')}</div><div class="chips"><button class="chip" data-smw="1">${T('Zeigen','Show')}</button><button class="chip" data-smw="0">${T('Ausblenden','Hide')}</button></div></div>`);};smInj();try{new MutationObserver(()=>{smInj();const bd=document.getElementById('inpbd'),c=document.querySelector('#v-set>.inpcard');if(bd&&c&&bd.nextElementSibling!==c)c.before(bd)}).observe(document.getElementById('v-set'),{childList:true,subtree:true})}catch(e){}
 const HAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14"/><path d="M8 13l-1.6-1.7a1.6 1.6 0 0 0-2.4 2.1L7.5 18A6 6 0 0 0 12 20h1a5 5 0 0 0 5-5v-1"/></svg>';
 const tm=document.getElementById('v-timer');if(!tm)return;
 const box=document.createElement('div');box.id='smat';box.innerHTML=`<button class="smp" data-p="l" aria-label="Pad links">${HAND}</button><button class="smp" data-p="r" aria-label="Pad rechts">${HAND}</button>`;tm.appendChild(box);
 const LQ=matchMedia('(orientation:landscape)');
 const on=()=>!!cfg.smat&&LQ.matches&&(typeof view=='undefined'||view=='timer');
-const sync=()=>{const a=on();document.body.classList.toggle('smon',a);document.querySelectorAll('[data-smat]').forEach(b=>b.classList.toggle('on',(b.dataset.smat=='1')==!!cfg.smat))};
+const sync=()=>{const a=on();document.body.classList.toggle('smon',a);document.body.classList.toggle('smw',!!cfg.smw);try{const W=document.getElementById('wid');if(W){const ch=[...W.children];ch.forEach(x=>x.classList.remove('smhid'));if(a&&cfg.smw){const pad=box.querySelector('.smp'),pt=pad?pad.getBoundingClientRect().top:innerHeight*.5,seen={};const vis=ch.filter(x=>getComputedStyle(x).display!='none').sort((x,y)=>(+getComputedStyle(x).order||0)-(+getComputedStyle(y).order||0));let top=1e9;vis.forEach(x=>{const r=x.getBoundingClientRect();top=Math.min(top,r.top);const c=r.left<innerWidth/2?'l':'r';if(seen[c])x.classList.add('smhid');else seen[c]=1});if(top<1e9)document.body.style.setProperty('--smwh',Math.max(60,Math.round(pt-top-12))+'px')}}}catch(er){}document.querySelectorAll('[data-smw]').forEach(b=>b.classList.toggle('on',(b.dataset.smw=='1')==!!cfg.smw));document.querySelectorAll('[data-smat]').forEach(b=>b.classList.toggle('on',(b.dataset.smat=='1')==!!cfg.smat))};
 const P={l:new Set(),r:new Set()};const both=()=>P.l.size>0&&P.r.size>0;
 const paint=()=>{box.querySelectorAll('.smp').forEach(b=>{b.classList.toggle('dn',P[b.dataset.p].size>0)});const s=(typeof st!='undefined')?st:'idle';box.dataset.st=s=='hold'?(typeof ready!='undefined'&&ready?'ready':'hold'):s};
 box.addEventListener('pointerdown',e=>{const b=e.target.closest('.smp');if(!b)return;e.preventDefault();e.stopPropagation();try{b.setPointerCapture(e.pointerId)}catch(er){}P[b.dataset.p].add(e.pointerId);
@@ -5486,7 +5490,7 @@ box.addEventListener('contextmenu',e=>e.preventDefault());
 /* normale Tipp-Steuerung auf der Timer-Fläche aus, solange die Pads aktiv sind */
 tm.addEventListener('pointerdown',e=>{if(document.body.classList.contains('smon')&&!e.target.closest('#smat,button,a,select,input,.top'))e.stopImmediatePropagation()},true);
 tm.addEventListener('touchend',e=>{if(document.body.classList.contains('smon')&&!e.target.closest('#smat'))e.stopImmediatePropagation()},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-smat]');if(!b)return;cfg.smat=b.dataset.smat=='1';try{S('nt.c',cfg)}catch(er){}sync()});
+document.addEventListener('click',e=>{const w=e.target.closest('[data-smw]');if(w){cfg.smw=w.dataset.smw=='1';try{S('nt.c',cfg)}catch(er){}sync();return}const b=e.target.closest('[data-smat]');if(!b)return;cfg.smat=b.dataset.smat=='1';try{S('nt.c',cfg)}catch(er){}sync()});
 setInterval(()=>{sync();paint()},200);addEventListener('resize',()=>setTimeout(sync,60));sync();
 })();
 try{const sa=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);document.documentElement.classList.toggle('inbrowser',!sa)}catch(e){}
