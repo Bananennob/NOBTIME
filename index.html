@@ -3492,7 +3492,7 @@ function chStop(){clearInterval(CH.tm);clearInterval(CH.tr)}
 async function chSend(){const i=$('#chi');if(!i||!i.value.trim())return;const t=i.value.trim();i.value='';const rp=CH.rp||0;try{await api('POST','/api/msg',{room:CH.room,txt:t,rp});rpClear();await chPoll(false)}catch(e){i.value=t;cmMsg(errTx(e),'bad');const m=$('#cmm');if(m){m.textContent=CM.msg;m.className='cmm bad'}}}
 /* Modals */
 function cmModal(h){$$('.cmpo').forEach(x=>x.remove());if(!h)return;const d=document.createElement('div');d.innerHTML=`<div class="cmpo" data-cm="o-mx"><div class="cmps">${h}</div></div>`;$('#cm').append(d.firstChild)}
-function mGroup(){return`<div class="pfn">${T('Gruppen','Groups')}</div><div class="cmk">${T('Neue Gruppe','New group')}</div><div class="cmf"><input id="gn1" maxlength="24" placeholder="${T('Gruppenname','Group name')}"><button class="chip on" data-cm="o-mkg">${T('Erstellen','Create')}</button></div><div class="chips gpubc" style="margin:-2px 0 6px"><button class="chip on" data-gnp="0">${T('Privat (nur mit Code)','Private (code only)')}</button><button class="chip" data-gnp="1">${T('Öffentlich (jeder kann mitlesen)','Public (anyone can read)')}</button></div><div class="cmk">${T('Mit Code beitreten','Join with code')}</div><div class="cmf"><input id="gj1" maxlength="8" placeholder="ABC123" autocapitalize="characters"><button class="chip on" data-cm="o-jn">${T('Beitreten','Join')}</button></div><div class="cmm" id="mm"></div><div class="chips"><button class="chip" data-cm="o-mx2">${T('Schließen','Close')}</button></div>`}
+function mGroup(){return`<div class="pfn">${T('Gruppen','Groups')}</div><div class="cmk">${T('Neue Gruppe','New group')}</div><div class="cmf"><input id="gn1" maxlength="24" placeholder="${T('Gruppenname','Group name')}"><button class="chip on" data-cm="o-mkg">${T('Erstellen','Create')}</button></div><div class="chips gpubc" style="margin:-2px 0 6px"><button class="chip on" data-gnp="1">${T('Öffentlich: jeder kann beitreten','Public: anyone can join')}</button><button class="chip" data-gnp="0">${T('Privat: nur mit Code','Private: code only')}</button></div><div class="cmf"><input id="gnt" class="gsin" maxlength="4" placeholder="TAG" autocapitalize="characters" style="flex:0 0 96px;min-width:96px;width:96px"><span class="pfs" style="align-self:center">${T('Gruppen-Tag neben jedem Mitglied (2 bis 4 Zeichen, optional)','Group tag next to every member (2 to 4 characters, optional)')}</span></div><div class="cmk">${T('Mit Code beitreten','Join with code')}</div><div class="cmf"><input id="gj1" maxlength="8" placeholder="ABC123" autocapitalize="characters"><button class="chip on" data-cm="o-jn">${T('Beitreten','Join')}</button></div><div class="cmm" id="mm"></div><div class="chips"><button class="chip" data-cm="o-mx2">${T('Schließen','Close')}</button></div>`}
 async function mInfo(){const r=CH.rooms.find(x=>x.id==CH.room);if(!r)return;cmModal(`<div class="pfn">${esc(r.name)}</div>${r.code?`<div class="cmk">${T('Einladungs-Code','Invite code')}</div><div class="cmrc" style="font-size:22px;padding:10px">${esc(r.code)}</div>`:''}<div class="cmk">${T('Mitglieder','Members')}</div><div id="mem" class="cmm">...</div><div class="chips"><button class="chip" data-cm="o-leave" style="color:var(--bad)">${T('Gruppe verlassen','Leave group')}</button><button class="chip" data-cm="o-mx2">${T('Schließen','Close')}</button></div>`);try{const j=await api('GET','/api/members?room='+encodeURIComponent(r.id));j.list.forEach(x=>UC[x.id]={...x,t:Date.now(),img:(UC[x.id]||{}).img});await ucFetch(j.list.map(x=>x.id));const el=$('#mem');if(el)el.innerHTML=j.list.map(x=>`<button class="pfr" data-cm="o-user" data-v="${x.id}" style="margin-bottom:6px">${avSvg(uObj(x.id),32)}<div class="pfn" style="font-size:14px">${nameHtml(uObj(x.id))}</div></button>`).join('')}catch(e){}}
 async function mUser(id){await ucFetch([id]);const o=uObj(id),f=FRI.concat(FRO,FRN).find(x=>x.id==id),st=f?f.st:'',me=ME&&ME.id==id;const pl=(UC[id]||{}).pub||{};cmModal(`${pfHead(o)}${statGrid(pl.st||{})}<div class="chips" style="margin-top:6px">${me?'':LOG()?(st=='ok'?`<button class="chip on" data-cm="o-dm" data-v="${id}">${T('Nachricht','Message')}</button>`:st=='out'?`<span class="cmm">${T('Anfrage gesendet','Request sent')}</span>`:st=='in'?`<button class="chip on" data-cm="o-acc" data-v="${id}">${T('Anfrage annehmen','Accept request')}</button>`:`<button class="chip on" data-cm="o-add" data-v="${id}">${T('Freund hinzufügen','Add friend')}</button>`):`<span class="cmm">${T('Melde dich an, um Freunde hinzuzufügen.','Log in to add friends.')}</span>`}<button class="chip" data-cm="o-mx2">${T('Schließen','Close')}</button></div><div class="cmm" id="mm"></div>`)}
 /* Freunde online */
@@ -3541,7 +3541,7 @@ case'o-url2':cfg.api='';S('nt.c',cfg);TK=null;ME=null;S('nt.tk',null);S('nt.me',
 case'o-send':chSend();break;
 case'o-room':CH.room=v;chRooms();const el=$('#chl');if(el)el.innerHTML='';chPoll(true);break;
 case'o-newg':cmModal(mGroup());break;
-case'o-mkg':{try{const pb=document.querySelector('[data-gnp].on'),j=await api('POST','/api/room',{name:gv('gn1'),pub:pb&&pb.dataset.gnp=='1'?1:0});try{PUB=null}catch(x){}CH.room=j.id;cmModal('');await chLoadRooms();chPoll(true)}catch(er){mm(errTx(er),'bad')}break}
+case'o-mkg':{try{const pb=document.querySelector('[data-gnp].on'),tg=String(gv('gnt')||'').toUpperCase().replace(/[^A-Z0-9]/g,''),j=await api('POST','/api/room',{name:gv('gn1'),pub:pb&&pb.dataset.gnp=='0'?0:1});if(tg.length>=2){try{await api('POST','/api/roomset',{room:j.id,tag:{t:tg,i:'bolt',c:'#8b5cf6'}})}catch(x){}}try{PUB=null}catch(x){}CH.room=j.id;cmModal('');await chLoadRooms();chPoll(true)}catch(er){mm(errTx(er),'bad')}break}
 case'o-jn':{try{const j=await api('POST','/api/join',{code:gv('gj1')});CH.room=j.id;cmModal('');await chLoadRooms();chPoll(true)}catch(er){mm(errTx(er),'bad')}break}
 case'o-mx':if(e.target===c)cmModal('');break;case'o-mx2':cmModal('');break;
 case'o-info':mInfo();break;
@@ -3673,7 +3673,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v199';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v200';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5593,19 +5593,19 @@ function syncTag(){try{if(!LOG()||!CH.rooms||!CH.rooms.length||CH.rooms.length==
 {const o=chLoadRooms;chLoadRooms=async function(){const r=await o.apply(this,arguments);try{const pv=CH.pv;if(pv){if(CH.rooms.some(x=>x.id==pv.id&&!x.pv))CH.pv=null;else{if(!CH.rooms.some(x=>x.id==pv.id))CH.rooms.push({id:pv.id,kind:'group',name:pv.name,n:pv.n,last:0,pv:1,tag:pv.tag});if(CH.pvOn&&CH.room!=pv.id){CH.room=pv.id;setTimeout(()=>chPoll(true),0)}chRooms()}}syncTag()}catch(e){}return r}}
 /* Eingabe ersetzen, wenn man nur mitliest */
 {const o=chRooms;chRooms=function(){const r=o.apply(this,arguments);try{const cur=(CH.rooms||[]).find(x=>x.id==CH.room),pv=!!(cur&&cur.pv),ci=document.querySelector('#cm .chin');if(ci)ci.style.display=pv?'none':'';let b=document.getElementById('pvbar');
- if(pv){if(!b){b=document.createElement('div');b.id='pvbar';b.className='pvbar';(ci||document.getElementById('chl')).insertAdjacentElement('afterend',b)}b.innerHTML=`<span>${T('Du liest nur mit. Tritt bei, um zu schreiben.','You are just reading. Join to write.')}</span><button class="chip on" data-gpj="${esc(cur.id)}">${T('Beitreten','Join')}</button>`}else if(b)b.remove();
+ if(pv){if(!b){b=document.createElement('div');b.id='pvbar';b.className='pvbar';(ci||document.getElementById('chl')).insertAdjacentElement('afterend',b)}b.innerHTML=`<span>${T('Öffentliche Gruppe. Tritt bei, um mitzuschreiben.','Public group. Join to write.')}</span><button class="chip on" data-gpj="${esc(cur.id)}">${T('Beitreten','Join')}</button>`}else if(b)b.remove();
  const inf=document.getElementById('chinfo');if(inf&&cur&&cur.kind=='group'){const sp=inf.querySelector('span');if(sp&&!sp.dataset.tg){sp.dataset.tg=1;sp.innerHTML=esc(cur.name)+tagHtml(cur.tag)+' · '+(cur.n||1)+' '+T('Mitglieder','members')+(cur.pub?' · '+T('Öffentlich','Public'):'')}}}catch(e){}return r}}
 /* Öffentliche Gruppen im Freunde-Tab */
 let PUB=null,pubT=0;
 function pubBlock(){if(!PUB)return`<div class="cmk">${T('Öffentliche Gruppen','Public groups')}</div><div class="cmm">...</div>`;const l=PUB.filter(x=>!x.me);
- return`<div class="cmk">${T('Öffentliche Gruppen','Public groups')}</div>${l.length?l.map(r=>`<div class="pfr"><span class="grpic"${isTag(r.tag)?` style="background:${mix(r.tag.c,.25)};color:${r.tag.c};font-size:13px"`:''}>${esc(isTag(r.tag)?r.tag.t:String(r.name||'G').trim().slice(0,1).toUpperCase())}</span><div style="flex:1;min-width:0"><div class="pfn">${esc(r.name)}${tagHtml(r.tag)}</div><div class="pfs">${r.n} ${r.n==1?T('Mitglied','member'):T('Mitglieder','members')}${r.lt?' · '+T('aktiv','active')+' '+ago(r.lt):''}</div></div><button class="chip" data-gpv="${esc(r.id)}">${T('Ansehen','View')}</button></div>`).join(''):`<div class="cmm">${T('Noch keine öffentlichen Gruppen. Mach deine Gruppe in der Gruppen-Info öffentlich.','No public groups yet. Make your group public in the group info.')}</div>`}`}
+ return`<div class="cmk">${T('Öffentliche Gruppen','Public groups')}</div>${l.length?l.map(r=>`<div class="pfr"><span class="grpic"${isTag(r.tag)?` style="background:${mix(r.tag.c,.25)};color:${r.tag.c};font-size:13px"`:''}>${esc(isTag(r.tag)?r.tag.t:String(r.name||'G').trim().slice(0,1).toUpperCase())}</span><div style="flex:1;min-width:0"><div class="pfn">${esc(r.name)}${tagHtml(r.tag)}</div><div class="pfs">${r.n} ${r.n==1?T('Mitglied','member'):T('Mitglieder','members')}${r.lt?' · '+T('aktiv','active')+' '+ago(r.lt):''}</div></div><button class="chip" data-gpv="${esc(r.id)}">${T('Ansehen','View')}</button><button class="chip on" data-gpj="${esc(r.id)}">${T('Beitreten','Join')}</button></div>`).join(''):`<div class="cmm">${T('Noch keine öffentlichen Gruppen. Erstelle eine!','No public groups yet. Create one!')}</div>`}`}
 function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<2?T('gerade','now'):m<60?T(`vor ${m} Min.`,`${m} min ago`):m<1440?T(`vor ${Math.round(m/60)} Std.`,`${Math.round(m/60)} h ago`):T(`vor ${Math.round(m/1440)} T.`,`${Math.round(m/1440)} d ago`)}
 async function pubLoad(force){if(!force&&PUB&&Date.now()-pubT<30000)return;pubT=Date.now();try{const j=await api('GET','/api/pubrooms');PUB=j.list||[]}catch(e){PUB=PUB||[]}const el=document.getElementById('frpub');if(el)el.innerHTML=pubBlock()}
 if(typeof cmFriendsOn=='function'){const o=cmFriendsOn;cmFriendsOn=function(){const h=o.apply(this,arguments);try{if(!LOG()||CM.fid)return h;setTimeout(()=>pubLoad(),0);return h+`<div id="frpub">${pubBlock()}</div>`}catch(e){return h}}}
 /* Gruppen-Info: Einstellungen und Tag-Auswahl */
 let GS=null;
 function gsHtml(r){const t=GS;return`<div class="cmk" style="margin-top:14px">${T('Einstellungen','Settings')}</div>
- <div class="pfr" style="justify-content:space-between"><div><div class="pfn" style="font-size:14px">${T('Öffentlich','Public')}</div><div class="pfs">${T('Jeder kann die Gruppe finden und mitlesen','Anyone can find the group and read along')}</div></div><button class="chip ${t.pub?'on':''}" data-gs="pub">${t.pub?T('An','On'):T('Aus','Off')}</button></div>
+ <div class="pfr" style="justify-content:space-between"><div><div class="pfn" style="font-size:14px">${T('Öffentlich','Public')}</div><div class="pfs">${T('Jeder kann die Gruppe finden und beitreten. Aus: nur mit Code.','Anyone can find and join the group. Off: code only.')}</div></div><button class="chip ${t.pub?'on':''}" data-gs="pub">${t.pub?T('An','On'):T('Aus','Off')}</button></div>
  <div class="cmk">${T('Gruppen-Tag','Group tag')}</div><div class="cmf"><input class="gsin" id="gst" maxlength="4" value="${esc(t.t||'')}" placeholder="TAG" autocapitalize="characters"><span class="pfs" style="align-self:center">${T('2 bis 4 Zeichen','2 to 4 characters')}</span></div>
  <div>${GI.map(i=>`<button class="gsico ${t.i==i?'on':''}" data-gs="i" data-v="${i}">${ico(i,t.c)}</button>`).join('')}</div>
  <div>${GC.map(c=>`<button class="gscol ${t.c==c?'on':''}" style="background:${c}" data-gs="c" data-v="${c}" aria-label="${c}"></button>`).join('')}</div>
@@ -5620,12 +5620,63 @@ async function gsSave(tagOverride){const r=(CH.rooms||[]).find(x=>x.id==CH.room)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cm="o-room"]');if(b)CH.pvOn=!!(CH.pv&&b.dataset.v==CH.pv.id)},true);
 document.addEventListener('click',async e=>{const t=e.target;
  const pv=t.closest('[data-gpv]');if(pv){e.preventDefault();const r=(PUB||[]).find(x=>x.id==pv.dataset.gpv);if(!r)return;CH.pv={id:r.id,name:r.name,n:r.n,tag:r.tag};if(!CH.rooms.some(x=>x.id==r.id))CH.rooms.push({id:r.id,kind:'group',name:r.name,n:r.n,last:0,pv:1,tag:r.tag});CH.room=r.id;CH.pvOn=1;CM.tab='chat';CM.fid=null;cmRender();return}
- const jn=t.closest('[data-gpj]');if(jn){e.preventDefault();jn.disabled=true;try{const j=await api('POST','/api/join',{room:jn.dataset.gpj});CH.pv=null;CH.room=j.id;PUB=null;await chLoadRooms();chRooms();chPoll(true)}catch(er){jn.disabled=false;try{cmMsg(errTx(er),'bad')}catch(x){}}return}
+ const jn=t.closest('[data-gpj]');if(jn){e.preventDefault();jn.disabled=true;try{const j=await api('POST','/api/join',{room:jn.dataset.gpj});CH.pv=null;CH.pvOn=0;CH.room=j.id;PUB=null;await chLoadRooms();if(CM.tab!='chat'){CM.tab='chat';CM.fid=null;cmRender()}else{chRooms();chPoll(true)}}catch(er){jn.disabled=false;try{cmMsg(errTx(er),'bad')}catch(x){}}return}
  const g=t.closest('[data-gs]');if(!g)return;e.preventDefault();const a=g.dataset.gs;
  if(a=='pub'){GS.pub=GS.pub?0:1;const r=(CH.rooms||[]).find(x=>x.id==CH.room);try{await api('POST','/api/roomset',{room:CH.room,pub:GS.pub});if(r)r.pub=GS.pub;PUB=null}catch(er){GS.pub=GS.pub?0:1}gsRedraw();return}
  if(a=='i'){GS.i=g.dataset.v;gsRedraw();return}if(a=='c'){GS.c=g.dataset.v;gsRedraw();return}
  if(a=='save'){gsSave();return}if(a=='clr'){GS.t='';gsSave(null);return}
  if(a=='mine'){const r=(CH.rooms||[]).find(x=>x.id==CH.room);if(!r||!isTag(r.tag))return;PF.cx=Object.assign({},PF.cx||{});if(PF.cx.gt&&PF.cx.gt.r==r.id){delete PF.cx.gt;PF.cx.gtoff=1}else{PF.cx.gt={r:r.id,...r.tag};delete PF.cx.gtoff}try{pfSave()}catch(er){}gsRedraw();return}});
+})();
+</script>
+<style>/* v200: Roux-Guide */
+#lrx{display:none}#v-learn.rxg #lrx{display:block}
+#v-learn.rxg #lg,#v-learn.rxg .lctl,#v-learn.rxg #lhint,#v-learn.rxg #lmt,#v-learn.rxg #lpl{display:none!important}
+.rxs{padding:14px 16px;margin-bottom:12px}.rxs h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px}
+.rxs h3 i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);font-size:14px;font-weight:800;flex:none}
+.rxs p{margin:6px 0;font-size:14px;line-height:1.5;opacity:.9}.rxs ul{margin:6px 0 2px;padding-left:18px;font-size:13.5px;line-height:1.5;opacity:.85}
+.rxa{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:8px;font-size:13.5px;align-items:baseline}
+.rxa b{font-weight:700;white-space:nowrap}.rxa code{font:600 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ac);word-spacing:2px}
+.rxin{font-size:13px;opacity:.75;margin:0 2px 12px;line-height:1.45}
+</style>
+<script>
+/* ===== v200: Roux-Guide im Lernen-Tab ===== */
+(function(){
+const tabs=document.getElementById('ltabs'),lv=document.getElementById('v-learn');if(!tabs||!lv)return;
+if(!tabs.querySelector('[data-lt=roux]')){const b=document.createElement('button');b.className='chip';b.dataset.lt='roux';b.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="14" rx="1.5" fill="#4D8DFF" stroke="none"/><rect x="15" y="5" width="6" height="14" rx="1.5" fill="#47E891" stroke="none"/><rect x="10" y="5" width="4" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/></svg>Roux';tabs.appendChild(b)}
+if(!document.getElementById('lrx')){const d=document.createElement('div');d.id='lrx';const g=document.getElementById('lg');g?g.before(d):lv.appendChild(d)}
+const A=(n,a)=>`<b>${n}</b><code>${a}</code>`;
+function rxRender(){const el=document.getElementById('lrx');if(!el)return;el.innerHTML=`
+<div class="rxin">${T('Roux ist eine Methode mit Blöcken statt Cross. Sie braucht sehr wenige Züge (etwa 48 im Schnitt) und fast nur R-, U-, r- und M-Züge. Vier Schritte:','Roux is a block-building method instead of a cross. It needs very few moves (about 48 on average) and mostly R, U, r and M moves. Four steps:')}</div>
+<div class="card rxs"><h3><i>1</i>${T('First Block (FB)','First Block (FB)')}</h3>
+<p>${T('Baue links einen 1x2x3-Block: die linke Mitte, zwei untere Kanten (DL-Seite) und zwei Ecken-Kanten-Paare. Am Ende ist die ganze linke untere Zone fertig.','Build a 1x2x3 block on the left: the left center, the DL edge and two corner-edge pairs. At the end the whole bottom left zone is solved.')}</p>
+<ul><li>${T('Starte mit der DL-Kante und der linken Mitte, das ist die Basis.','Start with the DL edge and the left center, that is the base.')}</li>
+<li>${T('Dann vorne und hinten je ein Paar aus Ecke und Kante einsetzen.','Then insert one corner-edge pair in front and one in back.')}</li>
+<li>${T('Plane in der Inspection mindestens die Basis und ein Paar.','In inspection plan at least the base and one pair.')}</li>
+<li>${T('Komplett intuitiv, keine Algorithmen. Ziel: unter 10 Züge.','Fully intuitive, no algorithms. Goal: under 10 moves.')}</li></ul></div>
+<div class="card rxs"><h3><i>2</i>${T('Second Block (SB)','Second Block (SB)')}</h3>
+<p>${T('Baue den gleichen 1x2x3-Block rechts. Den ersten Block darfst du jetzt nicht mehr kaputt machen, also nur noch R-, r-, U- und M-Züge.','Build the same 1x2x3 block on the right. You must not break the first block, so only use R, r, U and M moves.')}</p>
+<ul><li>${T('Erst die DR-Kante einsetzen, dann die zwei Paare wie bei F2L.','First insert the DR edge, then the two pairs like in F2L.')}</li>
+<li>${T('M-Züge helfen, Kanten von der Mitte nach rechts zu holen, ohne die Blöcke zu stören.','M moves help bring edges from the middle to the right without disturbing the blocks.')}</li>
+<li>${T('Ab jetzt sind die M-Schicht und die U-Schicht frei.','From now on the M slice and the U layer are free.')}</li></ul></div>
+<div class="card rxs"><h3><i>3</i>CMLL</h3>
+<p>${T('Löse die vier oberen Ecken in einem Schritt. Die Kanten oben und in der M-Schicht dürfen dabei durcheinanderkommen. Für den Anfang reicht die 2-Look-Version: erst Ecken drehen, dann tauschen.','Solve the four top corners in one step. The top and M-slice edges may get messed up. To start, the 2-look version is enough: first orient the corners, then permute them.')}</p>
+<div class="k" style="margin-top:8px">${T('Ecken drehen (gelb nach oben)','Orient corners (yellow up)')}</div>
+<div class="rxa">${A('Sune',"R U R' U R U2 R'")}${A('Antisune',"R U2 R' U' R U' R'")}${A('H',"R U R' U R U' R' U R U2 R'")}${A('Pi',"R U2 R2 U' R2 U' R2 U2 R")}${A('U',"R2 D R' U2 R D' R' U2 R'")}${A('T',"r U R' U' r' F R F'")}${A('L',"F' r U R' U' r' F R")}</div>
+<div class="k" style="margin-top:12px">${T('Ecken tauschen','Permute corners')}</div>
+<div class="rxa">${A(T('Benachbart','Adjacent'),"R U R' U' R' F R2 U' R' U' R U R' F'")}${A(T('Diagonal','Diagonal'),"F R U' R' U' R U R' F' R U R' U' R' F R F'")}</div>
+<ul><li>${T('Benachbart: halte die zwei richtigen Ecken (Scheinwerfer) links.','Adjacent: hold the two solved corners (headlights) on the left.')}</li>
+<li>${T('Später lernst du die 42 echten CMLL-Fälle, dann ist es nur noch ein Algorithmus.','Later you learn the 42 real CMLL cases, then it is a single algorithm.')}</li></ul></div>
+<div class="card rxs"><h3><i>4</i>${T('LSE (letzte 6 Kanten)','LSE (last six edges)')}</h3>
+<p>${T('Nur noch M- und U-Züge. Drei Teilschritte:','Only M and U moves. Three sub-steps:')}</p>
+<ul><li><b>4a EO:</b> ${T('Kanten ausrichten. Eine Kante ist falsch, wenn ihre gelbe oder weiße Farbe nicht nach oben oder unten zeigt. Mit M′ U M′ oder M U M′ drehst du immer zwei davon richtig.','Orient the edges. An edge is bad if its yellow or white sticker does not face up or down. M′ U M′ or M U M′ fixes two of them at a time.')}</li>
+<li><b>4b UL/UR:</b> ${T('Die zwei Kanten für links oben und rechts oben unten nebeneinander sammeln (DF und DB), dann mit U und M2 zusammen hochbringen.','Gather the two edges for top left and top right together at the bottom (DF and DB), then bring them up with U and M2.')}</li>
+<li><b>4c:</b> ${T('Die letzten vier Kanten in der M-Schicht und die Mitten mit M- und U2-Zügen lösen, zum Beispiel M2 U2 M2 U2 oder M′ U2 M U2 und Varianten.','Solve the last four M-slice edges and the centers with M and U2 moves, for example M2 U2 M2 U2 or M′ U2 M U2 and variants.')}</li></ul></div>
+<div class="card rxs"><h3><i>+</i>${T('Tipps','Tips')}</h3><ul>
+<li>${T('M-Züge mit dem Ringfinger von hinten schieben (M′) oder mit dem Zeigefinger von unten (M).','Push M′ with the ring finger from the back, or M with the index finger from below.')}</li>
+<li>${T('Den Würfel fast nie drehen, das macht Roux so schnell.','Almost never rotate the cube, that is what makes Roux fast.')}</li>
+<li>${T('Übe FB als eigenen Schritt: 5 Minuten am Tag nur First Blocks bauen.','Practice FB on its own: 5 minutes a day of just first blocks.')}</li></ul></div>`}
+let prev=null;
+{const o=lrender;lrender=function(){const on=lt=='roux';lv.classList.toggle('rxg',on);if(on){lv.classList.remove('pl','mt','cx','zb');rxRender();return}return o.apply(this,arguments)}}
 })();
 </script>
 </body></html>
