@@ -3669,7 +3669,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v196';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v197';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5557,4 +5557,70 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-wrun]'),b=
 @keyframes cxchr{40%{text-shadow:-1.5px 0 #ec4899,1.5px 0 #22d3ee}}
 .cxba{display:inline-flex;width:1.05em;height:1.05em;vertical-align:-.16em;margin-left:.3em;flex:none}.cxba svg{width:100%;height:100%;display:block}.cxbb{width:30px;height:30px;margin:0}</style>
 <script>/* v196 */try{BNA.push(['wv1','Violet'],['wv2','Deep Blue'],['wv3','Candy'],['wv4','Graphite'],['wv5','Amethyst'],['wv6','Lagoon'],['wv7','Gold Line'],['wv8','Indigo'],['wv9','Sky Silk'],['wv10','Sunset'],['wv11','Black Gold'],['wv12','Lavender']);Object.assign(SCN,{wv1:'#7c3aed',wv2:'#3b82f6',wv3:'#ec4899',wv4:'#3a3a55',wv5:'#8b5cf6',wv6:'#2dd4bf',wv7:'#f59e0b',wv8:'#a78bfa',wv9:'#60a5fa',wv10:'#fb7185',wv11:'#c9a227',wv12:'#ede9fe'})}catch(e){}</script>
+<style>/* v197: öffentliche Gruppen, Gruppen-Tag */
+.gtag{display:inline-flex;align-items:center;gap:2px;font-size:.62em;font-weight:800;padding:.08em .42em .08em .3em;border-radius:.45em;margin-left:.4em;vertical-align:.15em;letter-spacing:.03em;line-height:1.35;-webkit-text-fill-color:currentColor;text-shadow:none;font-style:normal;text-transform:none;flex:none;white-space:nowrap}
+.gtag svg{width:1.05em;height:1.05em}
+.pvbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:8px}
+.pvbar span{flex:1;font-size:13px;opacity:.75}
+.gsico{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:0 6px 6px 0}
+.gsico.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.gsico svg{width:20px;height:20px}
+.gscol{display:inline-block;width:28px;height:28px;border-radius:50%;margin:0 8px 6px 0;border:2px solid transparent}.gscol.on{border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
+#gsx{display:block;position:relative;padding-top:12px;clear:both}.cmps>*{flex-shrink:0}#mem .pfr{display:flex!important}
+.gsin{width:110px!important;text-transform:uppercase;font-weight:800;letter-spacing:.05em}
+</style>
+<script>
+/* ===== v197: öffentliche Gruppen, Mitlesen, Gruppen-Tag ===== */
+(function(){
+const GI=['bolt','star','crown','fire','heart','gem','leaf','shield','planet'],GC=['#8b5cf6','#14b8a6','#f59e0b','#ec4899','#3b82f6','#ef4444','#22c55e','#94a3b8'];
+const isTag=t=>t&&typeof t=='object'&&/^[A-Z0-9*]{2,4}$/.test(t.t||'')&&/^#[0-9a-f]{6}$/i.test(t.c||'');
+const ico=(i,c)=>{try{const s=window.baSvg?baSvg(i):'';return s?s.replace(/fill="#[0-9a-fA-F]{6}"/,`fill="${c}"`).replace(/stroke="#[0-9a-fA-F]{6}"/,`stroke="${c}"`).replace(/stroke="#fff"/,'stroke="rgba(0,0,0,.45)"'):''}catch(e){return''}};
+const mix=(c,a)=>{const n=parseInt(c.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+function tagHtml(t){if(!isTag(t))return'';return`<span class="gtag" style="background:${mix(t.c,.22)};color:${t.c}">${ico(t.i,t.c)}${esc(t.t)}</span>`}
+window.gtagHtml=tagHtml;
+/* Tag neben dem Namen */
+{const o=nameHtml;nameHtml=function(u){let h=o.apply(this,arguments);try{let cx=u&&u.cx;if(!cx&&u&&(u===PF||(typeof ME!='undefined'&&ME&&u.id&&u.id==ME.id)))cx=PF.cx;const g=cx&&cx.gt;if(isTag(g))h+=tagHtml(g)}catch(e){}return h}}
+/* Tag mit Gruppen-Liste abgleichen */
+function syncTag(){try{if(!LOG()||!CH.rooms||!CH.rooms.length||CH.rooms.length==1&&CH.rooms[0].id=='global')return;const cx=PF.cx||{},g=cx.gt;let nx=g;
+ if(g){const r=CH.rooms.find(x=>x.id==g.r&&!x.pv);nx=r&&isTag(r.tag)?{r:r.id,...r.tag}:null}
+ else if(!cx.gtoff){const r=CH.rooms.find(x=>x.kind=='group'&&!x.pv&&isTag(x.tag));if(r)nx={r:r.id,...r.tag}}
+ if(JSON.stringify(nx||null)!=JSON.stringify(g||null)){PF.cx=Object.assign({},cx);if(nx)PF.cx.gt=nx;else delete PF.cx.gt;try{pfSave()}catch(e){}}}catch(e){}}
+/* Vorschau-Raum in die Liste */
+{const o=chLoadRooms;chLoadRooms=async function(){const r=await o.apply(this,arguments);try{const pv=CH.pv;if(pv){if(CH.rooms.some(x=>x.id==pv.id&&!x.pv))CH.pv=null;else{if(!CH.rooms.some(x=>x.id==pv.id))CH.rooms.push({id:pv.id,kind:'group',name:pv.name,n:pv.n,last:0,pv:1,tag:pv.tag});if(CH.pvOn&&CH.room!=pv.id){CH.room=pv.id;setTimeout(()=>chPoll(true),0)}chRooms()}}syncTag()}catch(e){}return r}}
+/* Eingabe ersetzen, wenn man nur mitliest */
+{const o=chRooms;chRooms=function(){const r=o.apply(this,arguments);try{const cur=(CH.rooms||[]).find(x=>x.id==CH.room),pv=!!(cur&&cur.pv),ci=document.querySelector('#cm .chin');if(ci)ci.style.display=pv?'none':'';let b=document.getElementById('pvbar');
+ if(pv){if(!b){b=document.createElement('div');b.id='pvbar';b.className='pvbar';(ci||document.getElementById('chl')).insertAdjacentElement('afterend',b)}b.innerHTML=`<span>${T('Du liest nur mit. Tritt bei, um zu schreiben.','You are just reading. Join to write.')}</span><button class="chip on" data-gpj="${esc(cur.id)}">${T('Beitreten','Join')}</button>`}else if(b)b.remove();
+ const inf=document.getElementById('chinfo');if(inf&&cur&&cur.kind=='group'){const sp=inf.querySelector('span');if(sp&&!sp.dataset.tg){sp.dataset.tg=1;sp.innerHTML=esc(cur.name)+tagHtml(cur.tag)+' · '+(cur.n||1)+' '+T('Mitglieder','members')+(cur.pub?' · '+T('Öffentlich','Public'):'')}}}catch(e){}return r}}
+/* Öffentliche Gruppen im Freunde-Tab */
+let PUB=null,pubT=0;
+function pubBlock(){if(!PUB)return`<div class="cmk">${T('Öffentliche Gruppen','Public groups')}</div><div class="cmm">...</div>`;const l=PUB.filter(x=>!x.me);
+ return`<div class="cmk">${T('Öffentliche Gruppen','Public groups')}</div>${l.length?l.map(r=>`<div class="pfr"><span class="grpic"${isTag(r.tag)?` style="background:${mix(r.tag.c,.25)};color:${r.tag.c};font-size:13px"`:''}>${esc(isTag(r.tag)?r.tag.t:String(r.name||'G').trim().slice(0,1).toUpperCase())}</span><div style="flex:1;min-width:0"><div class="pfn">${esc(r.name)}${tagHtml(r.tag)}</div><div class="pfs">${r.n} ${r.n==1?T('Mitglied','member'):T('Mitglieder','members')}${r.lt?' · '+T('aktiv','active')+' '+ago(r.lt):''}</div></div><button class="chip" data-gpv="${esc(r.id)}">${T('Ansehen','View')}</button></div>`).join(''):`<div class="cmm">${T('Noch keine öffentlichen Gruppen. Mach deine Gruppe in der Gruppen-Info öffentlich.','No public groups yet. Make your group public in the group info.')}</div>`}`}
+function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<2?T('gerade','now'):m<60?T(`vor ${m} Min.`,`${m} min ago`):m<1440?T(`vor ${Math.round(m/60)} Std.`,`${Math.round(m/60)} h ago`):T(`vor ${Math.round(m/1440)} T.`,`${Math.round(m/1440)} d ago`)}
+async function pubLoad(force){if(!force&&PUB&&Date.now()-pubT<30000)return;pubT=Date.now();try{const j=await api('GET','/api/pubrooms');PUB=j.list||[]}catch(e){PUB=PUB||[]}const el=document.getElementById('frpub');if(el)el.innerHTML=pubBlock()}
+if(typeof cmFriendsOn=='function'){const o=cmFriendsOn;cmFriendsOn=function(){const h=o.apply(this,arguments);try{if(!LOG()||CM.fid)return h;setTimeout(()=>pubLoad(),0);return h+`<div id="frpub">${pubBlock()}</div>`}catch(e){return h}}}
+/* Gruppen-Info: Einstellungen und Tag-Auswahl */
+let GS=null;
+function gsHtml(r){const t=GS;return`<div class="cmk" style="margin-top:14px">${T('Einstellungen','Settings')}</div>
+ <div class="pfr" style="justify-content:space-between"><div><div class="pfn" style="font-size:14px">${T('Öffentlich','Public')}</div><div class="pfs">${T('Jeder kann die Gruppe finden und mitlesen','Anyone can find the group and read along')}</div></div><button class="chip ${t.pub?'on':''}" data-gs="pub">${t.pub?T('An','On'):T('Aus','Off')}</button></div>
+ <div class="cmk">${T('Gruppen-Tag','Group tag')}</div><div class="cmf"><input class="gsin" id="gst" maxlength="4" value="${esc(t.t||'')}" placeholder="TAG" autocapitalize="characters"><span class="pfs" style="align-self:center">${T('2 bis 4 Zeichen','2 to 4 characters')}</span></div>
+ <div>${GI.map(i=>`<button class="gsico ${t.i==i?'on':''}" data-gs="i" data-v="${i}">${ico(i,t.c)}</button>`).join('')}</div>
+ <div>${GC.map(c=>`<button class="gscol ${t.c==c?'on':''}" style="background:${c}" data-gs="c" data-v="${c}" aria-label="${c}"></button>`).join('')}</div>
+ <div class="chips"><button class="chip on" data-gs="save">${T('Speichern','Save')}</button><button class="chip" data-gs="clr">${T('Tag entfernen','Remove tag')}</button></div><div class="cmm" id="gsm"></div>`}
+function myTagHtml(r){if(!isTag(r.tag))return'';const on=PF.cx&&PF.cx.gt&&PF.cx.gt.r==r.id;return`<div class="pfr" style="justify-content:space-between;margin-top:10px"><div><div class="pfn" style="font-size:14px">${T('Tag bei meinem Namen','Tag next to my name')} ${tagHtml(r.tag)}</div><div class="pfs">${T('Im Chat, Daily, Battle und in der Rangliste','In chat, Daily, Battle and the leaderboard')}</div></div><button class="chip ${on?'on':''}" data-gs="mine">${on?T('An','On'):T('Aus','Off')}</button></div>`}
+{const o=mInfo;mInfo=async function(){const r=(CH.rooms||[]).find(x=>x.id==CH.room);const p=o.apply(this,arguments);try{if(r&&r.kind=='group'){const own=typeof ME!='undefined'&&ME&&r.owner==ME.id;GS=Object.assign({pub:r.pub?1:0,i:'bolt',c:'#8b5cf6',t:''},r.tag||{},{pub:r.pub?1:0});const box=document.querySelector('.cmps');if(box){const mem=box.querySelector('#mem');const d=document.createElement('div');d.id='gsx';d.innerHTML=(r.pv?'':myTagHtml(r))+(own?gsHtml(r):'');if(mem)mem.insertAdjacentElement('afterend',d);else box.append(d)}if(r.pv){const lv=box&&box.querySelector('[data-cm="o-leave"]');if(lv)lv.remove()}}}catch(e){}return p}}
+function gsRedraw(){const r=(CH.rooms||[]).find(x=>x.id==CH.room),d=document.getElementById('gsx');if(!r||!d)return;const t=document.getElementById('gst');if(t)GS.t=t.value;d.innerHTML=myTagHtml(r)+gsHtml(r)}
+async function gsSave(tagOverride){const r=(CH.rooms||[]).find(x=>x.id==CH.room);if(!r)return;const t=document.getElementById('gst');if(t)GS.t=t.value;const m=document.getElementById('gsm');
+ const tt=String(GS.t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(tagOverride===undefined&&tt&&tt.length<2){if(m){m.textContent=T('Der Tag braucht mindestens 2 Zeichen.','The tag needs at least 2 characters.');m.className='cmm bad'}return}
+ const tag=tagOverride!==undefined?tagOverride:tt?{t:tt,i:GS.i,c:GS.c}:null;
+ try{await api('POST','/api/roomset',{room:r.id,pub:GS.pub?1:0,tag});r.pub=GS.pub?1:0;r.tag=tag;if(tag&&!(PF.cx&&PF.cx.gt)){PF.cx=Object.assign({},PF.cx||{});delete PF.cx.gtoff}if(m){m.textContent=T('Gespeichert','Saved');m.className='cmm good'}PUB=null;await chLoadRooms();gsRedraw()}catch(e){if(m){m.textContent=errTx(e);m.className='cmm bad'}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cm="o-room"]');if(b)CH.pvOn=!!(CH.pv&&b.dataset.v==CH.pv.id)},true);
+document.addEventListener('click',async e=>{const t=e.target;
+ const pv=t.closest('[data-gpv]');if(pv){e.preventDefault();const r=(PUB||[]).find(x=>x.id==pv.dataset.gpv);if(!r)return;CH.pv={id:r.id,name:r.name,n:r.n,tag:r.tag};if(!CH.rooms.some(x=>x.id==r.id))CH.rooms.push({id:r.id,kind:'group',name:r.name,n:r.n,last:0,pv:1,tag:r.tag});CH.room=r.id;CH.pvOn=1;CM.tab='chat';CM.fid=null;cmRender();return}
+ const jn=t.closest('[data-gpj]');if(jn){e.preventDefault();jn.disabled=true;try{const j=await api('POST','/api/join',{room:jn.dataset.gpj});CH.pv=null;CH.room=j.id;PUB=null;await chLoadRooms();chRooms();chPoll(true)}catch(er){jn.disabled=false;try{cmMsg(errTx(er),'bad')}catch(x){}}return}
+ const g=t.closest('[data-gs]');if(!g)return;e.preventDefault();const a=g.dataset.gs;
+ if(a=='pub'){GS.pub=GS.pub?0:1;const r=(CH.rooms||[]).find(x=>x.id==CH.room);try{await api('POST','/api/roomset',{room:CH.room,pub:GS.pub});if(r)r.pub=GS.pub;PUB=null}catch(er){GS.pub=GS.pub?0:1}gsRedraw();return}
+ if(a=='i'){GS.i=g.dataset.v;gsRedraw();return}if(a=='c'){GS.c=g.dataset.v;gsRedraw();return}
+ if(a=='save'){gsSave();return}if(a=='clr'){GS.t='';gsSave(null);return}
+ if(a=='mine'){const r=(CH.rooms||[]).find(x=>x.id==CH.room);if(!r||!isTag(r.tag))return;PF.cx=Object.assign({},PF.cx||{});if(PF.cx.gt&&PF.cx.gt.r==r.id){delete PF.cx.gt;PF.cx.gtoff=1}else{PF.cx.gt={r:r.id,...r.tag};delete PF.cx.gtoff}try{pfSave()}catch(er){}gsRedraw();return}});
+})();
+</script>
 </body></html>
