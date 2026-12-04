@@ -3673,7 +3673,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v200';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v201';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5628,55 +5628,112 @@ document.addEventListener('click',async e=>{const t=e.target;
  if(a=='mine'){const r=(CH.rooms||[]).find(x=>x.id==CH.room);if(!r||!isTag(r.tag))return;PF.cx=Object.assign({},PF.cx||{});if(PF.cx.gt&&PF.cx.gt.r==r.id){delete PF.cx.gt;PF.cx.gtoff=1}else{PF.cx.gt={r:r.id,...r.tag};delete PF.cx.gtoff}try{pfSave()}catch(er){}gsRedraw();return}});
 })();
 </script>
-<style>/* v200: Roux-Guide */
-#lrx{display:none}#v-learn.rxg #lrx{display:block}
-#v-learn.rxg #lg,#v-learn.rxg .lctl,#v-learn.rxg #lhint,#v-learn.rxg #lmt,#v-learn.rxg #lpl{display:none!important}
-.rxs{padding:14px 16px;margin-bottom:12px}.rxs h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px}
-.rxs h3 i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);font-size:14px;font-weight:800;flex:none}
-.rxs p{margin:6px 0;font-size:14px;line-height:1.5;opacity:.9}.rxs ul{margin:6px 0 2px;padding-left:18px;font-size:13.5px;line-height:1.5;opacity:.85}
-.rxa{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-top:8px;font-size:13.5px;align-items:baseline}
-.rxa b{font-weight:700;white-space:nowrap}.rxa code{font:600 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ac);word-spacing:2px}
-.rxin{font-size:13px;opacity:.75;margin:0 2px 12px;line-height:1.45}
+<style>/* v201: Guides (CFOP, Roux, ZB) mit animiertem Würfel */
+#lgd{display:none}#v-learn.gdv #lgd{display:block}
+#v-learn.gdv #lg,#v-learn.gdv .lctl,#v-learn.gdv #lhint,#v-learn.gdv #lmt,#v-learn.gdv #lpl,#v-learn.gdv #lcx{display:none!important}
+.gdm{display:flex;gap:8px;margin:2px 0 12px;flex-wrap:wrap}
+.gdi{font-size:13.5px;opacity:.8;margin:0 2px 12px;line-height:1.5}
+.gds{padding:14px;margin-bottom:12px}
+.gdh{display:flex;gap:14px;align-items:center}
+.gdc{width:118px;height:118px;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gdc svg{width:100%;height:100%;display:block;overflow:visible}
+.gdt{min-width:0;flex:1}.gdt h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:9px}
+.gdt h3 i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);font-size:13px;font-weight:800;flex:none}
+.gdt p{margin:0;font-size:13.5px;line-height:1.45;opacity:.85}
+.gdalg{margin-top:8px;font:600 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;word-spacing:3px;opacity:.95}
+.gdalg span{transition:color .12s}.gdalg span.on{color:var(--ac)}
+.gds ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.5;opacity:.85}
+.gda{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin-top:10px;font-size:13px;align-items:center}
+.gda b{font-weight:700;white-space:nowrap}
+.gda button{all:unset;cursor:pointer;font:600 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ac);word-spacing:2px;padding:3px 0;border-radius:6px}
+.gda button.on{text-decoration:underline;text-underline-offset:3px}
+.gdk{font-size:12px;opacity:.6;text-transform:uppercase;letter-spacing:.06em;margin-top:12px}
+.gdgo{margin-top:10px}
 </style>
 <script>
-/* ===== v200: Roux-Guide im Lernen-Tab ===== */
+/* ===== v201: Guides mit animiertem 3D-Würfel ===== */
 (function(){
-const tabs=document.getElementById('ltabs'),lv=document.getElementById('v-learn');if(!tabs||!lv)return;
-if(!tabs.querySelector('[data-lt=roux]')){const b=document.createElement('button');b.className='chip';b.dataset.lt='roux';b.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="14" rx="1.5" fill="#4D8DFF" stroke="none"/><rect x="15" y="5" width="6" height="14" rx="1.5" fill="#47E891" stroke="none"/><rect x="10" y="5" width="4" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/></svg>Roux';tabs.appendChild(b)}
-if(!document.getElementById('lrx')){const d=document.createElement('div');d.id='lrx';const g=document.getElementById('lg');g?g.before(d):lv.appendChild(d)}
-const A=(n,a)=>`<b>${n}</b><code>${a}</code>`;
-function rxRender(){const el=document.getElementById('lrx');if(!el)return;el.innerHTML=`
-<div class="rxin">${T('Roux ist eine Methode mit Blöcken statt Cross. Sie braucht sehr wenige Züge (etwa 48 im Schnitt) und fast nur R-, U-, r- und M-Züge. Vier Schritte:','Roux is a block-building method instead of a cross. It needs very few moves (about 48 on average) and mostly R, U, r and M moves. Four steps:')}</div>
-<div class="card rxs"><h3><i>1</i>${T('First Block (FB)','First Block (FB)')}</h3>
-<p>${T('Baue links einen 1x2x3-Block: die linke Mitte, zwei untere Kanten (DL-Seite) und zwei Ecken-Kanten-Paare. Am Ende ist die ganze linke untere Zone fertig.','Build a 1x2x3 block on the left: the left center, the DL edge and two corner-edge pairs. At the end the whole bottom left zone is solved.')}</p>
-<ul><li>${T('Starte mit der DL-Kante und der linken Mitte, das ist die Basis.','Start with the DL edge and the left center, that is the base.')}</li>
-<li>${T('Dann vorne und hinten je ein Paar aus Ecke und Kante einsetzen.','Then insert one corner-edge pair in front and one in back.')}</li>
-<li>${T('Plane in der Inspection mindestens die Basis und ein Paar.','In inspection plan at least the base and one pair.')}</li>
-<li>${T('Komplett intuitiv, keine Algorithmen. Ziel: unter 10 Züge.','Fully intuitive, no algorithms. Goal: under 10 moves.')}</li></ul></div>
-<div class="card rxs"><h3><i>2</i>${T('Second Block (SB)','Second Block (SB)')}</h3>
-<p>${T('Baue den gleichen 1x2x3-Block rechts. Den ersten Block darfst du jetzt nicht mehr kaputt machen, also nur noch R-, r-, U- und M-Züge.','Build the same 1x2x3 block on the right. You must not break the first block, so only use R, r, U and M moves.')}</p>
-<ul><li>${T('Erst die DR-Kante einsetzen, dann die zwei Paare wie bei F2L.','First insert the DR edge, then the two pairs like in F2L.')}</li>
-<li>${T('M-Züge helfen, Kanten von der Mitte nach rechts zu holen, ohne die Blöcke zu stören.','M moves help bring edges from the middle to the right without disturbing the blocks.')}</li>
-<li>${T('Ab jetzt sind die M-Schicht und die U-Schicht frei.','From now on the M slice and the U layer are free.')}</li></ul></div>
-<div class="card rxs"><h3><i>3</i>CMLL</h3>
-<p>${T('Löse die vier oberen Ecken in einem Schritt. Die Kanten oben und in der M-Schicht dürfen dabei durcheinanderkommen. Für den Anfang reicht die 2-Look-Version: erst Ecken drehen, dann tauschen.','Solve the four top corners in one step. The top and M-slice edges may get messed up. To start, the 2-look version is enough: first orient the corners, then permute them.')}</p>
-<div class="k" style="margin-top:8px">${T('Ecken drehen (gelb nach oben)','Orient corners (yellow up)')}</div>
-<div class="rxa">${A('Sune',"R U R' U R U2 R'")}${A('Antisune',"R U2 R' U' R U' R'")}${A('H',"R U R' U R U' R' U R U2 R'")}${A('Pi',"R U2 R2 U' R2 U' R2 U2 R")}${A('U',"R2 D R' U2 R D' R' U2 R'")}${A('T',"r U R' U' r' F R F'")}${A('L',"F' r U R' U' r' F R")}</div>
-<div class="k" style="margin-top:12px">${T('Ecken tauschen','Permute corners')}</div>
-<div class="rxa">${A(T('Benachbart','Adjacent'),"R U R' U' R' F R2 U' R' U' R U R' F'")}${A(T('Diagonal','Diagonal'),"F R U' R' U' R U R' F' R U R' U' R' F R F'")}</div>
-<ul><li>${T('Benachbart: halte die zwei richtigen Ecken (Scheinwerfer) links.','Adjacent: hold the two solved corners (headlights) on the left.')}</li>
-<li>${T('Später lernst du die 42 echten CMLL-Fälle, dann ist es nur noch ein Algorithmus.','Later you learn the 42 real CMLL cases, then it is a single algorithm.')}</li></ul></div>
-<div class="card rxs"><h3><i>4</i>${T('LSE (letzte 6 Kanten)','LSE (last six edges)')}</h3>
-<p>${T('Nur noch M- und U-Züge. Drei Teilschritte:','Only M and U moves. Three sub-steps:')}</p>
-<ul><li><b>4a EO:</b> ${T('Kanten ausrichten. Eine Kante ist falsch, wenn ihre gelbe oder weiße Farbe nicht nach oben oder unten zeigt. Mit M′ U M′ oder M U M′ drehst du immer zwei davon richtig.','Orient the edges. An edge is bad if its yellow or white sticker does not face up or down. M′ U M′ or M U M′ fixes two of them at a time.')}</li>
-<li><b>4b UL/UR:</b> ${T('Die zwei Kanten für links oben und rechts oben unten nebeneinander sammeln (DF und DB), dann mit U und M2 zusammen hochbringen.','Gather the two edges for top left and top right together at the bottom (DF and DB), then bring them up with U and M2.')}</li>
-<li><b>4c:</b> ${T('Die letzten vier Kanten in der M-Schicht und die Mitten mit M- und U2-Zügen lösen, zum Beispiel M2 U2 M2 U2 oder M′ U2 M U2 und Varianten.','Solve the last four M-slice edges and the centers with M and U2 moves, for example M2 U2 M2 U2 or M′ U2 M U2 and variants.')}</li></ul></div>
-<div class="card rxs"><h3><i>+</i>${T('Tipps','Tips')}</h3><ul>
-<li>${T('M-Züge mit dem Ringfinger von hinten schieben (M′) oder mit dem Zeigefinger von unten (M).','Push M′ with the ring finger from the back, or M with the index finger from below.')}</li>
-<li>${T('Den Würfel fast nie drehen, das macht Roux so schnell.','Almost never rotate the cube, that is what makes Roux fast.')}</li>
-<li>${T('Übe FB als eigenen Schritt: 5 Minuten am Tag nur First Blocks bauen.','Practice FB on its own: 5 minutes a day of just first blocks.')}</li></ul></div>`}
-let prev=null;
-{const o=lrender;lrender=function(){const on=lt=='roux';lv.classList.toggle('rxg',on);if(on){lv.classList.remove('pl','mt','cx','zb');rxRender();return}return o.apply(this,arguments)}}
+const lv=document.getElementById('v-learn'),tabs=document.getElementById('ltabs');if(!lv||!tabs)return;
+/* alten Roux-Tab ersetzen */
+{const o=tabs.querySelector('[data-lt=roux]');if(o)o.remove()}
+if(!tabs.querySelector('[data-lt=guide]')){const b=document.createElement('button');b.className='chip';b.dataset.lt='guide';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Guides';tabs.insertBefore(b,tabs.firstChild)}
+if(!document.getElementById('lgd')){const d=document.createElement('div');d.id='lgd';const g=document.getElementById('lg');g?g.before(d):lv.appendChild(d)}
+/* ---------- kleiner 3D-Würfel ---------- */
+const MV={R:[0,[1],-1],L:[0,[-1],1],U:[1,[1],-1],D:[1,[-1],1],F:[2,[1],-1],B:[2,[-1],1],M:[0,[0],1],E:[1,[0],1],S:[2,[0],-1],r:[0,[0,1],-1],l:[0,[-1,0],1],u:[1,[0,1],-1],d:[1,[-1,0],1],f:[2,[0,1],-1],b:[2,[-1,0],1],x:[0,[-1,0,1],-1],y:[1,[-1,0,1],-1],z:[2,[-1,0,1],-1]};
+const parse=a=>String(a||'').trim().split(/\s+/).filter(Boolean).map(t=>{const m=t.replace('′',"'").match(/^([RLUDFBMESrludfbxyz])(w?)(2?)('?)(2?)$/);if(!m)return null;let k=m[1];if(m[2])k=k.toLowerCase();const d=MV[k];if(!d)return null;const two=m[3]||m[5];return{t,a:d[0],L:d[1],deg:d[2]*90*(two?2:1)*(m[4]?-1:1)}}).filter(Boolean);
+const inv=a=>String(a||'').trim().split(/\s+/).filter(Boolean).reverse().map(t=>/2/.test(t)?t.replace("'",''):/'$/.test(t)?t.slice(0,-1):t+"'").join(' ');
+const rot=(v,a,deg)=>{const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r),[x,y,z]=v;return a==0?[x,y*c-z*s,y*s+z*c]:a==1?[z*s+x*c,y,z*c-x*s]:[x*c-y*s,x*s+y*c,z]};
+const rnd=v=>v.map(x=>Math.round(x));
+const NRM=[[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]];
+function solved(){const S=[];NRM.forEach((n,f)=>{for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const p=[x,y,z];if(p[0]*n[0]+p[1]*n[1]+p[2]*n[2]!=1)continue;S.push({p:p.slice(),n:n.slice(),hp:p.slice(),hn:n.slice(),f})}});return S}
+function apply(S,m){S.forEach(s=>{if(m.L.includes(s.p[m.a])){s.p=rnd(rot(s.p,m.a,m.deg));s.n=rnd(rot(s.n,m.a,m.deg))}})}
+const VW={};function view(v){if(VW[v])return VW[v];const c0=v=='l'?[-.78,.92,1]:v=='d'?[.78,-.92,1]:[.78,.92,1],l=Math.hypot(...c0),CAM=c0.map(x=>x/l);const r0=[CAM[2],0,-CAM[0]],rl=Math.hypot(...r0),RGT=r0.map(x=>x/rl);const UPV=[CAM[1]*RGT[2]-CAM[2]*RGT[1],CAM[2]*RGT[0]-CAM[0]*RGT[2],CAM[0]*RGT[1]-CAM[1]*RGT[0]];return VW[v]={CAM,RGT,UPV}}
+const FMAP=[3,4,2,0,1,5];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const tang=n=>{const a=n.findIndex(v=>v);const t1=[0,0,0],t2=[0,0,0];t1[(a+1)%3]=1;t2[(a+2)%3]=1;return[t1,t2]};
+function draw(S,mask,mv,ang,vw){const{CAM,RGT,UPV}=view(vw||'r');const fc=(window.cfg&&cfg.fc)||['#fff','#e33','#2b4','#fd3','#f82','#24f'];const P=[];
+ S.forEach(s=>{const on=!mask||mask(s.hp,s.hn);let n=s.n;const mvg=mv&&mv.L.includes(s.p[mv.a]);const R=v=>mvg?rot(v,mv.a,ang):v;const nn=R(n);if(dot(nn,CAM)<.02)return;const[t1,t2]=tang(s.n);
+  const mk=h=>[[-h,-h],[h,-h],[h,h],[-h,h]].map(([i,j])=>R([s.p[0]+s.n[0]*.5+t1[0]*i+t2[0]*j,s.p[1]+s.n[1]*.5+t1[1]*i+t2[1]*j,s.p[2]+s.n[2]*.5+t1[2]*i+t2[2]*j]));
+  const ctr=R([s.p[0]+s.n[0]*.5,s.p[1]+s.n[1]*.5,s.p[2]+s.n[2]*.5]);
+  P.push({d:dot(ctr,CAM),b:mk(.5),s:mk(.42),c:on?fc[FMAP[s.f]]:'#3b404c',lit:dot(nn,[.3,.9,.4])})});
+ P.sort((a,b)=>a.d-b.d);const pt=q=>q.map(v=>(dot(v,RGT)*26).toFixed(1)+','+(-dot(v,UPV)*26).toFixed(1)).join(' ');
+ return'<svg viewBox="-56 -56 112 112">'+P.map(q=>`<polygon points="${pt(q.b)}" fill="#0b0d12" stroke="#0b0d12" stroke-width="1.2" stroke-linejoin="round"/><polygon points="${pt(q.s)}" fill="${q.c}" stroke="${q.c}" stroke-width="1.4" stroke-linejoin="round" style="filter:brightness(${(.78+.28*Math.max(0,q.lit)).toFixed(2)})"/>`).join('')+'</svg>'}
+/* Animator */
+const AN=[];let rafOn=false;
+function mkAnim(el,alg,mask,algEl,vw){const mv=parse(alg),o={el,mv,mask,algEl,vw,i:-1,t0:0,ph:'hold',vis:false};o.reset=()=>{o.S=solved();parse(inv(alg)).forEach(m=>apply(o.S,m));o.i=-1;o.ph='hold';o.t0=performance.now();o.paint()};
+ o.paint=(m,a)=>{el.innerHTML=draw(o.S,mask,m,a||0,vw);if(algEl)algEl.querySelectorAll('span').forEach((x,k)=>x.classList.toggle('on',k==o.i))};o.reset();el.onclick=()=>{o.reset()};AN.push(o);
+ try{new IntersectionObserver(es=>{o.vis=es[0].isIntersecting;if(o.vis)loop()}).observe(el)}catch(e){o.vis=true;loop()}return o}
+function loop(){if(rafOn)return;rafOn=true;requestAnimationFrame(tick)}
+function tick(now){let any=false;const sh=lv.classList.contains('on')||getComputedStyle(lv).display!='none';
+ AN.forEach(o=>{if(!o.vis||!sh||!document.body.contains(o.el))return;any=true;const dt=now-o.t0;
+  if(o.ph=='hold'){if(dt>(o.i<0?900:1600)){if(o.i>=o.mv.length-1&&o.i>=0){o.reset();return}o.i++;o.ph='turn';o.t0=now}return}
+  if(o.ph=='turn'){const m=o.mv[o.i],D=Math.abs(m.deg)>90?420:300,k=Math.min(1,dt/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;if(k<1){o.paint(m,m.deg*e)}else{apply(o.S,m);o.t0=now;o.ph=o.i>=o.mv.length-1?'hold':'gap';o.paint()}return}
+  if(o.ph=='gap'&&dt>70){o.i++;o.ph='turn';o.t0=now}});
+ if(any)requestAnimationFrame(tick);else rafOn=false}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});
+/* Masken */
+const isC=p=>Math.abs(p[0])+Math.abs(p[1])+Math.abs(p[2])==3,isE=p=>Math.abs(p[0])+Math.abs(p[1])+Math.abs(p[2])==2,isCt=p=>Math.abs(p[0])+Math.abs(p[1])+Math.abs(p[2])==1;
+const MK={
+ all:null,
+ cross:p=>p[1]==-1&&!isC(p),
+ f2l:p=>p[1]<=0,
+ oll:(p,n)=>p[1]<=0||n[1]==1,
+ fb:p=>p[0]==-1&&p[1]<=0,
+ sb:p=>p[1]<=0&&p[0]!=0||(isCt(p)&&p[0]!=0),
+ cmll:p=>p[0]!=0&&p[1]<=0||isC(p)||(isCt(p)&&p[0]!=0),
+ lse:null,
+ zbls:(p,n)=>p[1]<=0||(n[1]==1&&p[0]*p[2]==0)||(n[1]==1&&isE(p)),
+ eoline:p=>p[1]==-1&&p[0]==0||isCt(p)&&p[1]!=1&&p[0]==0&&p[2]!=0||(isCt(p)&&p[1]==-1)};
+/* ---------- Inhalte ---------- */
+const G={
+cfop:{n:'CFOP',i:()=>T('Die bekannteste Methode: erst ein Kreuz unten, dann die ersten zwei Schichten paarweise, dann die letzte Schicht in zwei Schritten.','The most popular method: a cross on the bottom, then the first two layers in pairs, then the last layer in two steps.'),s:[
+ {k:'1',h:'Cross',m:'cross',v:'d',a:"F R D'",p:()=>T('Die vier weißen Kanten unten einsetzen, passend zu den Mitten. Plane das ganze Kreuz in der Inspection, Ziel: höchstens 8 Züge.','Insert the four white edges on the bottom, matching the centers. Plan the whole cross in inspection, aim for 8 moves or fewer.'),u:()=>[T('Kreuz unten lösen, nicht oben, dann siehst du direkt die Paare.','Solve the cross on the bottom, not on top, so you can see the pairs.'),T('Im Cross-Tab kannst du das gezielt üben.','Practice it in the Cross tab.')],go:'cross'},
+ {k:'2',h:'F2L',m:'f2l',a:"U R U' R'",p:()=>T('Je eine Ecke und die passende Kante oben zusammenbauen und gemeinsam in ihren Slot setzen. Viermal, dann sind die ersten zwei Schichten fertig.','Pair a corner with its edge in the top layer and insert them together into their slot. Four times and the first two layers are done.'),u:()=>[T('Nicht drehen, sondern mit U die Paare vorbereiten.','Do not rotate the cube, set up pairs with U moves.'),T('Langsam und ohne Pause ist schneller als schnell mit Suchen.','Slow and without pauses beats fast with searching.')],go:'f2l'},
+ {k:'3',h:'OLL',m:'oll',a:"F R U R' U' F'",p:()=>T('Die ganze obere Seite gelb machen. 2-Look: erst die Kanten, dann die Ecken.','Make the whole top face yellow. 2-look: first edges, then corners.'),
+  alg:[[T('Strich','Line'),"F R U R' U' F'"],['L',"f R U R' U' f'"],[T('Punkt','Dot'),"F R U R' U' F' f R U R' U' f'"],['Sune',"R U R' U R U2 R'"],['Antisune',"R U2 R' U' R U' R'"],['H',"R U R' U R U' R' U R U2 R'"],['Pi',"R U2 R2 U' R2 U' R2 U2 R"],[T('Scheinwerfer','Headlights'),"R2 D R' U2 R D' R' U2 R'"],['T',"r U R' U' r' F R F'"],[T('Fliege','Bowtie'),"F' r U R' U' r' F R"]],go:'oll'},
+ {k:'4',h:'PLL',m:'all',a:"R U R' U' R' F R2 U' R' U' R U R' F'",p:()=>T('Die oberen Steine an ihren Platz tauschen. 2-Look: erst die Ecken, dann die Kanten.','Move the top pieces to their places. 2-look: first corners, then edges.'),
+  alg:[['T-Perm',"R U R' U' R' F R2 U' R' U' R U R' F'"],['Y-Perm',"F R U' R' U' R U R' F' R U R' U' R' F R F'"],['Ua',"R U' R U R U R U' R' U' R2"],['Ub',"R2 U R U R' U' R' U' R' U R'"],['H',"M2 U M2 U2 M2 U M2"],['Z',"M' U M2 U M2 U M' U2 M2"]],go:'pll'}]},
+roux:{n:'Roux',i:()=>T('Blöcke statt Kreuz. Roux braucht sehr wenige Züge (etwa 48) und fast nur R, U, r und M.','Blocks instead of a cross. Roux needs very few moves (about 48) and mostly R, U, r and M.'),s:[
+ {k:'1',h:'First Block',m:'fb',v:'l',a:"U' F' U F",p:()=>T('Links einen 1x2x3-Block bauen: linke Mitte, DL-Kante und zwei Paare aus Ecke und Kante.','Build a 1x2x3 block on the left: left center, DL edge and two corner-edge pairs.'),u:()=>[T('Erst DL-Kante mit Mitte, dann vorne und hinten je ein Paar.','First the DL edge with the center, then one pair in front and one in back.'),T('Komplett intuitiv. Ziel: unter 10 Züge, in der Inspection planen.','Fully intuitive. Aim for under 10 moves, plan it in inspection.')]},
+ {k:'2',h:'Second Block',m:'sb',a:"U R U' R'",p:()=>T('Den gleichen Block rechts bauen, nur mit R, r, U und M, damit der erste Block heil bleibt.','Build the same block on the right, only with R, r, U and M so the first block stays intact.'),u:()=>[T('Erst die DR-Kante, dann zwei Paare wie bei F2L.','First the DR edge, then two pairs like in F2L.'),T('M-Züge holen Kanten aus der Mitte, ohne Blöcke zu stören.','M moves bring edges out of the middle without breaking blocks.')]},
+ {k:'3',h:'CMLL',m:'cmll',a:"R U R' U R U2 R'",p:()=>T('Die vier oberen Ecken lösen. Kanten oben und in der Mitte dürfen dabei durcheinanderkommen. 2-Look: erst drehen, dann tauschen.','Solve the four top corners. Top and middle edges may get mixed up. 2-look: orient first, then permute.'),
+  alg:[['Sune',"R U R' U R U2 R'"],['Antisune',"R U2 R' U' R U' R'"],['H',"R U R' U R U' R' U R U2 R'"],['Pi',"R U2 R2 U' R2 U' R2 U2 R"],['U',"R2 D R' U2 R D' R' U2 R'"],['T',"r U R' U' r' F R F'"],['L',"F' r U R' U' r' F R"],[T('Benachbart','Adjacent'),"R U R' U' R' F R2 U' R' U' R U R' F'"],[T('Diagonal','Diagonal'),"F R U' R' U' R U R' F' R U R' U' R' F R F'"]]},
+ {k:'4',h:T('LSE (letzte 6 Kanten)','LSE (last six edges)'),m:'lse',a:"M' U M' U2 M U2 M'",p:()=>T('Nur noch M und U. Erst Kanten ausrichten (EO), dann UL und UR einsetzen, dann die M-Schicht lösen.','Only M and U. First orient edges (EO), then place UL and UR, then solve the M slice.'),u:()=>[T('EO: M′ U M′ dreht zwei falsche Kanten richtig.','EO: M′ U M′ fixes two bad edges.'),T('UL/UR: beide Kanten unten sammeln (DF, DB), dann mit M2 hoch.','UL/UR: gather both edges at the bottom (DF, DB), then bring them up with M2.'),T('Zum Schluss mit M2, M′ und U2 die Mitte fertig machen.','Finish the middle with M2, M′ and U2.')]}]},
+zb:{n:'ZB',i:()=>T('Zborowski-Bruchem: Die Erweiterung von CFOP für sehr schnelle Cuber. Beim letzten Paar werden die Kanten oben schon ausgerichtet (ZBLS), dann löst ein einziger Algorithmus die ganze letzte Schicht (ZBLL).','Zborowski-Bruchem: the advanced CFOP extension. While inserting the last pair you orient the top edges (ZBLS), then one algorithm solves the whole last layer (ZBLL).'),s:[
+ {k:'1',h:T('Cross und 3 Paare','Cross and 3 pairs'),m:'f2l',a:"U R U' R'",p:()=>T('Wie bei CFOP. Optional schon beim Kreuz die Kanten ausrichten (EOCross), dann wird der Rest leichter.','Same as CFOP. Optionally orient edges during the cross (EOCross) to make the rest easier.')},
+ {k:'2',h:'ZBLS',m:'zbls',a:"R U' R' U R U R'",p:()=>T('Das letzte Paar so einsetzen, dass danach alle oberen Kanten gelb nach oben zeigen. Dafür gibt es eigene Algorithmen je nach Kanten-Lage.','Insert the last pair so that afterwards all top edges have yellow facing up. There are dedicated algorithms for each edge pattern.'),u:()=>[T('Einstieg: VHLS, also EO nur wenn das Paar schon verbunden ist (32 Fälle).','Start with VHLS: EO only when the pair is already connected (32 cases).'),T('Faustregel: falsche Kanten kann man mit F- oder f-Zügen beim Einsetzen drehen.','Rule of thumb: bad edges get fixed with F or f moves during the insert.')]},
+ {k:'3',h:'ZBLL',m:'all',a:"R U R' U R U2 R' U' R' U2 R U R' U R",p:()=>T('Mit ausgerichteten Kanten löst ein Algorithmus die ganze letzte Schicht. 472 Fälle, sortiert nach Ecken-Form (T, U, L, H, Pi, S, AS).','With oriented edges one algorithm solves the whole last layer. 472 cases, grouped by corner shape (T, U, L, H, Pi, S, AS).'),u:()=>[T('Lerne zuerst die T- und U-Fälle, die kommen am häufigsten vor.','Learn the T and U cases first, they come up most often.'),T('Im ZBLL-Tab gibt es alle Fälle mit Trainer.','The ZBLL tab has every case with a trainer.')],go:'zbll'}]}};
+let GC=localStorage.getItem('nt.gd')||'cfop';if(!G[GC])GC='cfop';
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function gdRender(){const el=document.getElementById('lgd');if(!el)return;AN.length=0;const g=G[GC];
+ el.innerHTML=`<div class="gdm">${Object.keys(G).map(k=>`<button class="chip${k==GC?' on':''}" data-gdk="${k}">${G[k].n}</button>`).join('')}</div><div class="gdi">${g.i()} ${T('Tippe auf einen Würfel, um die Animation neu zu starten.','Tap a cube to restart its animation.')}</div>`+g.s.map((s,j)=>`<div class="card gds"><div class="gdh"><div class="gdc" data-gdc="${j}"></div><div class="gdt"><h3><i>${s.k}</i>${typeof s.h=='function'?s.h():s.h}</h3><p>${s.p()}</p><div class="gdalg" data-gda="${j}">${s.a.split(' ').map(t=>`<span>${esc2(t)}</span>`).join(' ')}</div></div></div>${s.u?`<ul>${s.u().map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${s.alg?`<div class="gdk">${T('Algorithmen, antippen zum Ansehen','Algorithms, tap to watch')}</div><div class="gda">${s.alg.map(([n,a])=>`<b>${n}</b><button data-gdj="${j}" data-gdal="${esc2(a)}">${esc2(a)}</button>`).join('')}</div>`:''}${s.go?`<div class="gdgo"><button class="chip" data-gdgo="${s.go}">${T('Zum Trainer','Open trainer')}</button></div>`:''}</div>`).join('');
+ g.s.forEach((s,j)=>{const c=el.querySelector(`[data-gdc="${j}"]`),a=el.querySelector(`[data-gda="${j}"]`);s._o=mkAnim(c,s.a,MK[s.m],a,s.v)});loop()}
+function setAlg(j,alg){const g=G[GC],s=g.s[j];if(!s)return;const el=document.getElementById('lgd'),c=el.querySelector(`[data-gdc="${j}"]`),a=el.querySelector(`[data-gda="${j}"]`);if(!c||!a)return;const i=AN.indexOf(s._o);if(i>=0)AN.splice(i,1);a.innerHTML=alg.split(' ').map(t=>`<span>${esc2(t)}</span>`).join(' ');s._o=mkAnim(c,alg,MK[s.m],a,s.v);el.querySelectorAll(`[data-gdj="${j}"]`).forEach(b=>b.classList.toggle('on',b.dataset.gdal==alg));c.scrollIntoView({block:'nearest',behavior:'smooth'});loop()}
+document.addEventListener('click',e=>{const t=e.target;const k=t.closest('[data-gdk]');if(k){GC=k.dataset.gdk;try{localStorage.setItem('nt.gd',GC)}catch(x){}gdRender();return}
+ const b=t.closest('[data-gdj]');if(b){setAlg(+b.dataset.gdj,b.dataset.gdal);return}
+ const go=t.closest('[data-gdgo]');if(go){const x=tabs.querySelector(`[data-lt="${go.dataset.gdgo}"]`);if(x)x.click();return}});
+{const o=lrender;lrender=function(){const on=lt=='guide';lv.classList.toggle('gdv',on);if(on){lv.classList.remove('pl','mt','cx','zb','rxg');gdRender();return}AN.length=0;return o.apply(this,arguments)}}
+window.ntCubeSvg=(alg,mask)=>{const S=solved();parse(alg).forEach(m=>apply(S,m));return draw(S,mask?MK[mask]:null,0,0)};
 })();
 </script>
 </body></html>
