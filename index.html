@@ -3673,7 +3673,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v205';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v206';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4953,9 +4953,12 @@ function lost(){BT.on=false;cls(null);paint();chip()}
 async function connect(){const B=bl();if(!B){BT.msg=T('Dein Browser kann kein Bluetooth. Auf dem iPhone: öffne NOBTIME in der kostenlosen App "Bluefy". Auf Android und PC: Chrome nehmen.','Your browser has no Bluetooth. On iPhone: open NOBTIME in the free "Bluefy" app. On Android and PC: use Chrome.');paint();chip();return}
  BT.msg=T('Wähle deinen Timer im Fenster aus ...','Pick your timer in the window ...');paint();
  try{const dev=await B.requestDevice({filters:[{namePrefix:'GAN'},{namePrefix:'Gan'},{namePrefix:'gan'}],optionalServices:[SV]});BT.dev=dev;dev.addEventListener('gattserverdisconnected',lost);
-  const srv=await dev.gatt.connect(),sv=await srv.getPrimaryService(SV),c=await sv.getCharacteristic(CH);c.addEventListener('characteristicvaluechanged',onEv);await c.startNotifications();
+  /* Android meldet beim ersten Verbinden oft einen GATT-Fehler (133). Darum bis zu 4 Versuche. */
+  let c=null,le=null;for(let k=0;k<4&&!c;k++){try{BT.msg=k?T('Verbinde ... Versuch ','Connecting ... attempt ')+(k+1):T('Verbinde ...','Connecting ...');paint();if(dev.gatt.connected&&k){try{dev.gatt.disconnect()}catch(x){}}const srv=await dev.gatt.connect();await new Promise(r=>setTimeout(r,250));const sv=await srv.getPrimaryService(SV);c=await sv.getCharacteristic(CH)}catch(er){le=er;c=null;await new Promise(r=>setTimeout(r,700+k*500))}}
+  if(!c)throw le||new Error('no characteristic');
+  c.addEventListener('characteristicvaluechanged',onEv);await c.startNotifications();BT.ch=c;
   BT.on=true;BT.msg='';if(cfg.inp!='gtm'){cfg.inp='gtm';S('nt.c',cfg)}}
- catch(e){BT.on=false;BT.msg=/cancel|chosen/i.test(e&&e.message||'')?'':T('Verbindung fehlgeschlagen. Timer einschalten und nochmal versuchen.','Connection failed. Turn the timer on and try again.')}
+ catch(e){BT.on=false;const em=(e&&(e.name?e.name+': ':'')+(e.message||''))||String(e);if(/cancel|chosen/i.test(em)){BT.msg=''}else{BT.msg=T('Verbindung fehlgeschlagen. Timer einschalten (nicht mit dem Handy in den Bluetooth-Einstellungen koppeln) und nochmal versuchen. Auf Android muss Standort an sein.','Connection failed. Turn the timer on (do not pair it in the phone Bluetooth settings) and try again. On Android, location must be on.')+' ('+em.slice(0,90)+')';try{fetch(apiBase()+'/api/err',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:('BT-Timer: '+em).slice(0,300),stack:'',src:'bt',line:0,meta:{v:BUILD,ua:navigator.userAgent.slice(0,140)}})})}catch(x){}}}
  paint();chip()}
 function disconnect(){try{BT.dev&&BT.dev.gatt.disconnect()}catch(e){}BT.on=false;paint();chip()}
 const ICO='<rect x="4" y="9" width="16" height="9" rx="3"/><path d="M8 9V7.5a4 4 0 0 1 8 0V9M9 13.5h6"/>';
