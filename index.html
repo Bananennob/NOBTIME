@@ -1412,7 +1412,7 @@ body.lk-lg #tn.chip{color:#fff!important}
 .nxc.wn{padding-top:22px}
 .wnh{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.wnh b{font-size:22px}.wnt{align-self:flex-start;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 22%,transparent);color:var(--ac);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .wnl{display:flex;flex-direction:column;gap:8px}.wni{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:16px;background:rgba(255,255,255,.04);animation:obin .5s cubic-bezier(.2,.8,.2,1) both}
-.wni i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--acT,#fff);font-style:normal;font-weight:800;font-size:13px}.wni b{display:block;font-size:14.5px}.wni span{font-size:12.5px;color:var(--mut);line-height:1.4}
+.wni i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--acT,#fff);font-style:normal;font-weight:800;font-size:13px}.wni b{display:block;font-size:14.5px}.wnsec{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin:8px 4px 0}.wnl{max-height:min(62vh,560px);overflow-y:auto;overflow-x:hidden}.wni span{font-size:12.5px;color:var(--mut);line-height:1.4}
 /* Admin Tabs */
 .adtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}.adtabs::-webkit-scrollbar{display:none}
 .adtabs button{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:13px;font-weight:700}
@@ -3673,7 +3673,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v204';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v205';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5136,7 +5136,7 @@ document.addEventListener('click',async e=>{const t=e.target;
   FB.busy=false;paint()}});
 document.addEventListener('change',async e=>{if(e.target.id=='fbacc')FB.acc=e.target.checked;if(e.target.id!='fbf')return;const fs=[...e.target.files].slice(0,3-FB.imgs.length);if(q('#fbt'))FB.txt=q('#fbt').value;for(const f of fs){try{FB.imgs.push(await shrink(f))}catch(er){}}paint()});
 /* ---------- Einstiege ---------- */
-function rows(){const v=q('#v-set');if(!v||q('#fbrow'))return;const r=document.createElement('div');r.className='card popcard smk';r.id='fbrow';r.dataset.g='d';r.style.setProperty('--so',9);r.innerHTML=`<button class="prow" data-fbopen><em class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></em><span>${T('Feedback senden','Send feedback')}</span><b><i class="fbdot"></i></b><i>›</i></button>`;const ea=q('#ntea');ea?v.insertBefore(r,ea):v.appendChild(r);
+function rows(){const v=q('#v-set');if(!v||q('#fbrow'))return;setTimeout(()=>{try{const f=q('#fbrow');if(f&&!q('#wnrow')){const b=document.createElement('button');b.className='prow';b.id='wnrow';b.innerHTML=`<em class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.3 5.8.5-4.4 3.8 1.3 5.6L12 15.3 7.1 18.2l1.3-5.6L4 8.8l5.8-.5z"/></svg></em><span>${T('Was ist neu','What is new')}</span><b></b>`;b.onclick=()=>{try{wnOpen()}catch(e){}};f.appendChild(b)}}catch(e){}},0);const r=document.createElement('div');r.className='card popcard smk';r.id='fbrow';r.dataset.g='d';r.style.setProperty('--so',9);r.innerHTML=`<button class="prow" data-fbopen><em class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></em><span>${T('Feedback senden','Send feedback')}</span><b><i class="fbdot"></i></b><i>›</i></button>`;const ea=q('#ntea');ea?v.insertBefore(r,ea):v.appendChild(r);
  const f=q('#ntea .eaf');if(f)f.outerHTML=`<button class="chip on fbea" data-fbopen>${T('Feedback senden','Send feedback')}</button>`}
 function dot(){qa('.fbdot').forEach(d=>d.classList.toggle('on',FB.un>0))}
 rows();setTimeout(rows,1200);
@@ -5254,7 +5254,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v152'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v205'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5281,12 +5281,20 @@ const D1=Date.UTC(2026,11,8,23,0,0);
 try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day One',en:'Day One',dde:'In der ersten Woche nach dem Release dabei. Gibt es danach nie wieder.',den:'Joined in the first week after launch. Never available again.',f:()=>{const m=(typeof ME!='undefined'&&ME),c=m&&(m.created||Date.now());const ok=!!(c&&c<D1)||(()=>{try{return localStorage.getItem('nt.d1')=='1'}catch(e){return false}})();return{ok,p:ok?1:0,tx:ok?'Day One':Date.now()<D1?T('Konto erstellen','Create an account'):T('Vorbei','Over')}}})}catch(e){}
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
-const NEWS=[[T('Bananennob auf Discord','Bananennob on Discord'),T('Voice, Challenges, Daily-Ergebnisse und alle Updates. Knopf im Community-Chat und in den Einstellungen.','Voice, challenges, Daily results and all updates. Button in the community chat and in settings.')],[T('Feedback direkt an den Entwickler','Feedback straight to the developer'),T('In den Einstellungen: Bugs und Ideen mit Bildern schicken, Antworten kommen in die App.','In settings: send bugs and ideas with images, replies arrive in the app.')],
- [T('Bluetooth-Timer','Bluetooth timer'),T('GAN Smart Timer und GAN Halo unter Einstellungen > Eingabe.','GAN Smart Timer and GAN Halo under Settings > Input.')],
- [T('Eigene Hintergründe','Custom backgrounds'),T('Fotos, GIFs und Videos als Hintergrund.','Photos, GIFs and videos as background.')],
- [T('Pass und Cosmetics','Pass and cosmetics'),T('Animierte Rahmen, Namenseffekte und PB-Effekte im Profil.','Animated frames, name effects and PB effects in your profile.')],
- ['Day One',T('Wer in der ersten Woche ein Konto erstellt, bekommt einen Badge, den es nie wieder gibt.','Create an account in the first week and get a badge that will never come back.')]];
-function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu','What is new')}</b></div><div class="wnl">${NEWS.map(([h,d],i)=>`<div class="wni" style="animation-delay:${.08+i*.07}s"><i>${i+1}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es','Let us go')}</button></div>`}
+const NEWS=[['#',T('Neu','New')],
+ [T('Guides mit 3D-Würfel','Guides with a 3D cube'),T('Lernen > Guides: CFOP, Roux und ZB Schritt für Schritt. Ein animierter Würfel zeigt jeden Algorithmus.','Learn > Guides: CFOP, Roux and ZB step by step. An animated cube shows every algorithm.')],
+ [T('Öffentliche Gruppen und Gruppen-Tags','Public groups and group tags'),T('Gruppen öffentlich oder privat mit Code. Der Gruppenleiter wählt einen Tag, den jedes Mitglied neben dem Namen trägt.','Public groups or private with a code. The group leader picks a tag every member shows next to their name.')],
+ [T('Auf Nachrichten antworten','Reply to messages'),T('Im Chat auf eine Nachricht antworten, das Zitat springt zur Original-Nachricht.','Reply to a chat message, tap the quote to jump to the original.')],
+ [T('Neue Cosmetics','New cosmetics'),T('10 Rahmen, 9 Namenseffekte, Abzeichen neben dem Namen und 12 neue Banner.','10 frames, 9 name effects, badges next to your name and 12 new banners.')],
+ [T('Ranked Seasons','Ranked seasons'),T('Jeden Monat eine neue Season. In der ersten Woche gibt es 1,5-fache Punkte.','A new season every month. 1.5x points in the first week.')],
+ [T('Querformat und 2-Pad-Modus','Landscape and 2-pad mode'),T('Querformat-Knopf oben auf dem Startbildschirm, Stackmat-Modus mit zwei Fingern, auf Wunsch mit Widgets zwischen den Pads.','Landscape button on the home screen, Stackmat mode with two fingers, optionally with widgets between the pads.')],
+ [T('Mehr Statistiken','More stats'),T('Ao500 und Ao1000, außerdem Import aus CubeDesk und Cubic Timer.','Ao500 and Ao1000, plus import from CubeDesk and Cubic Timer.')],
+ [T('Nur Sekunden','Seconds only'),T('Optionen: Während des Solves nur ganze Sekunden zeigen.','Settings: show only whole seconds during the solve.')],
+ ['#',T('Verbessert','Fixed')],
+ [T('Genauere Zeiten','More accurate times'),T('Der Timer misst ab dem echten Antippen, auch wenn das Handy gerade beschäftigt ist.','The timer measures from the real tap, even when the phone is busy.')],
+ [T('Server stabiler','More stable server'),T('Chat, Daily und Battle laufen schneller und stabiler.','Chat, Daily and Battle run faster and more reliably.')],
+ [T('Viele kleine Fixes','Lots of small fixes'),T('Scrollen im Querformat, Inspektions-Ansage, Widget-Leiste ausblendbar, Session-Auswahl schließt von selbst, Namen-Filter gegen Beleidigungen.','Scrolling in landscape, inspection callouts, hideable widget bar, session picker closes by itself, name filter against insults.')]];
+function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu','What is new')}</b></div><div class="wnl">${(()=>{let n=0;return NEWS.map(([h,d],i)=>h=='#'?`<div class="wnsec">${d}</div>`:`<div class="wni" style="animation-delay:${.08+i*.05}s"><i>${++n}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')})()}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es','Let us go')}</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',WNV)}catch(er){}sheetClose()}});
 function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==WNV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',WNV);return}if(q('#nx')||q('#intro'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
 window.wnOpen=()=>sheetOpen(wnHtml(),'wn');
