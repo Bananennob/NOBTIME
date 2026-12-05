@@ -1977,11 +1977,11 @@ function up(){if(st!='hold')return;clearTimeout(hold);if(!ready&&!(cfg.insp&&!in
 let WL=null,WLb=false;async function wlSet(){if(!('wakeLock' in navigator)||WLb)return;const tv=document.getElementById('v-timer'),want=cfg.wake!==false&&document.visibilityState=='visible'&&!!tv&&tv.classList.contains('on');WLb=true;try{if(want&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!want&&WL){const w=WL;WL=null;await w.release()}}catch(e){}WLb=false}
 document.addEventListener('visibilitychange',wlSet);addEventListener('pointerdown',()=>{if(!WL)wlSet()},true);setInterval(wlSet,4000);setTimeout(wlSet,800);
 function inspLen(){try{if(typeof BT!='undefined'&&BT.on)return 15}catch(e){}const v=+cfg.inss;return v>=3&&v<=60?v:15}
-function go(){clearInterval(iT);try{speechSynthesis.cancel()}catch(e){}if(inspecting){const o=(performance.now()-i0)/1000-inspLen();pen=o>2?2:o>0?1:0}st='run';t0=evT();document.body.classList.add('run');const tick=()=>{const el=performance.now()-t0;setT(cfg.lsec?String(Math.floor(el/1000)):cfg.live?F(el):'läuft');raf=requestAnimationFrame(tick)};tick()}
+function go(){clearInterval(iT);try{speechSynthesis.cancel()}catch(e){}if(inspecting){const o=(performance.now()-i0)/1000-inspLen();pen=o>2?2:o>0?1:0}st='run';t0=evT();document.body.classList.add('run');let __ovg=false;const tick=()=>{const el=performance.now()-t0;if(cfg.goal>0){const o=el>cfg.goal*1000;if(o!==__ovg){__ovg=o;document.body.classList.toggle('ovg',o);if(o&&cfg.snd)try{beep(330,.15)}catch(e){}}}setT(cfg.lsec?String(Math.floor(el/1000)):cfg.live?F(el):'läuft');raf=requestAnimationFrame(tick)};tick()}
 /* v184: Zeit vom Moment der Berührung nehmen (event.timeStamp), nicht vom Moment, in dem der Code drankommt. Bei vollem Handy (Hintergrund-Animation, viele Solves) kam der Code bis zu einigen 100 ms zu spät -> Zeit zu lang. */
 let __evTs=0;['pointerdown','pointerup','touchstart','touchend','keydown','keyup'].forEach(k=>addEventListener(k,e=>{const ts=e.timeStamp,n=performance.now();if(ts>0&&ts<=n+5&&n-ts<1000)__evTs=ts},{capture:true,passive:true}));
 function evT(){const n=performance.now(),ts=__evTs;__evTs=0;return ts&&n-ts<600&&n-ts>=0?ts:n}
-function stop(){cancelAnimationFrame(raf);const t=Math.max(0,Math.round(evT()-t0));st='idle';document.body.classList.remove('run');solves.push(Object.assign({t,p:pen,s:cur,d:Date.now()},SCrc()));pen=0;inspecting=false;cur=scr();save();setT(F(E(solves.at(-1))));cfg.snd&&beep(440,.12);
+function stop(){cancelAnimationFrame(raf);window.__stopAt=performance.now();document.body.classList.remove('ovg');const t=Math.max(0,Math.round(evT()-t0));st='idle';document.body.classList.remove('run');solves.push(Object.assign({t,p:pen,s:cur,d:Date.now()},SCrc()));pen=0;inspecting=false;cur=scr();save();setT(F(E(solves.at(-1))));cfg.snd&&beep(440,.12);
  /* v184: Endzeit sofort zeigen, die schwere Arbeit (Liste, Statistik, Effekte) erst im nächsten Frame */
  requestAnimationFrame(()=>setTimeout(()=>{try{render()}catch(e){}try{celebrate()}catch(e){}try{PR&&prShow()}catch(e){}try{COMP&&compStep()}catch(e){}try{CHL&&chStep()}catch(e){}},0))}
 const tm=$('#v-timer');
@@ -1991,8 +1991,9 @@ tm.addEventListener('pointerdown',e=>{if(e.target.closest('button')||document.bo
  down()});
 tm.addEventListener('pointerup',()=>{if(window.__wdT)return;up()});
 tm.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(e.code=='Space'&&!e.repeat&&view=='timer'){e.preventDefault();down()}});
-addEventListener('keyup',e=>{if(e.code=='Space'&&view=='timer')up()});
+const __typing=e=>{const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return true;const cm=document.getElementById('cm');if(cm&&!cm.hidden)return true;return !!document.querySelector('.sheet:not([hidden]) input:focus,.sheet:not([hidden]) textarea:focus')};
+addEventListener('keydown',e=>{if(e.code=='Space'&&!e.repeat&&view=='timer'&&!__typing(e)){e.preventDefault();down()}});
+addEventListener('keyup',e=>{if(e.code=='Space'&&view=='timer'&&!__typing(e))up()});
 const saveNow=()=>{clearTimeout(__svT);__svT=0;if(window.__noSave)return;D.ses[D.cur].sv=solves;S('nt.d',{cur:D.cur,ses:D.ses.map(q=>({n:q.n,pz:q.pz,v:q.sv.map(x=>{const d=x.d?Math.round(x.d/1000):0;return x.s||x.rc||x.nt||x.tg?[x.t,x.p,d,x.s||'',x.rc||'',x.rm||'',x.nt||'',x.tg||'']:[x.t,x.p,d]})}))})};let __svT=0;const save=()=>{D.ses[D.cur].sv=solves;clearTimeout(__svT);__svT=setTimeout(function sv(){if(typeof st!='undefined'&&(st=='run'||st=='hold')){__svT=setTimeout(sv,800);return}saveNow()},400)};window.saveNow=saveNow;addEventListener('pagehide',()=>{if(__svT)saveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&__svT)saveNow()});
 function last(fn){if(!solves.length||st=='run')return;fn(solves.at(-1));save();setT(solves.length?F(E(solves.at(-1))):'0.00');render()}
 $('#p2').onclick=()=>last(s=>s.p=s.p==1?0:1);
@@ -2263,9 +2264,11 @@ let bb=Infinity;const pb=[],pi=[];solves.forEach((s,i)=>{const e=E(s)/1000;if(e<
 const days={};D.ses.forEach(se=>se.sv.forEach(s=>{if(s.d){const k=new Date(s.d).toDateString();days[k]=(days[k]||0)+1}}));const t0=new Date();t0.setHours(0,0,0,0);const m0=new Date(t0);m0.setDate(t0.getDate()-(t0.getDay()+6)%7-98);let mx=1;const cl=[];for(let w=0;w<15;w++)for(let d=0;d<7;d++){const dt=new Date(m0);dt.setDate(m0.getDate()+w*7+d);const n=dt>t0?-1:(days[dt.toDateString()]||0);mx=Math.max(mx,n);if(n>=0)cl.push([w,d,n])}
 $('#sh3').innerHTML=`<svg viewBox="0 0 150 70" style="width:100%">${cl.map(([w,d,n])=>`<rect x="${w*10}" y="${d*10}" width="8.5" height="8.5" rx="2" fill="${n?c1:'#ffffff'}" opacity="${n?.25+.75*n/mx:.07}"/>`).join('')}</svg><div class="k">${Object.keys(days).length} days · ${Object.values(days).reduce((a,b)=>a+b,0)} solves</div>`}
 function bkJson(){try{saveNow()}catch(e){}return JSON.stringify({app:'nobtime',v:1,d:D,cfg:cfg,ps:PS})}
+async function dlShare(name,txt,type){try{const f=new File([txt],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({files:[f],title:name});return 'share'}}catch(e){if(e&&e.name=='AbortError')return 'abort'}return dl(name,txt,type)?'dl':'fail'}
 function dl(name,txt,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();return true}catch(e){return false}}
-$('#bkx').onclick=()=>{const t=bkJson();$('#bkt').value=t;dl('nobtime-backup.json',t,'application/json');$('#bks').textContent='Backup ready · '+Math.round(t.length/1024)+' KB. If no download starts, copy the text above.'};
-$('#bkc').onclick=()=>{const t='n;time_ms;penalty;scramble;date\n'+solves.map((s,i)=>[i+1,s.p==2?'DNF':s.t+(s.p==1?2000:0),s.p==1?'+2':'',s.s||'',s.d?new Date(s.d).toISOString():''].join(';')).join('\n');$('#bkt').value=t;dl('nobtime-session.csv',t,'text/csv');$('#bks').textContent='CSV ready (current session)'};
+$('#bkx').onclick=async()=>{const t=bkJson();$('#bkt').value=t;$('#bks').textContent=T('Backup fertig','Backup ready')+' · '+Math.round(t.length/1024)+' KB. '+T('Falls kein Download startet: auf Kopieren tippen und den Text speichern.','If no download starts: tap Copy and save the text.');bkCopyBtn();await dlShare('nobtime-backup.json',t,'application/json')};
+$('#bkc').onclick=async()=>{const t='n;time_ms;penalty;scramble;date\n'+solves.map((s,i)=>[i+1,s.p==2?'DNF':s.t+(s.p==1?2000:0),s.p==1?'+2':'',s.s||'',s.d?new Date(s.d).toISOString():''].join(';')).join('\n');$('#bkt').value=t;$('#bks').textContent=T('CSV fertig (aktuelle Session). Falls kein Download startet: auf Kopieren tippen.','CSV ready (current session). If no download starts: tap Copy.');bkCopyBtn();await dlShare('nobtime-session.csv',t,'text/csv')};
+function bkCopyBtn(){if($('#bkcp'))return;const b=document.createElement('button');b.className='chip';b.id='bkcp';b.textContent=T('Kopieren','Copy');b.onclick=async()=>{const v=$('#bkt').value;try{await navigator.clipboard.writeText(v);b.textContent=T('Kopiert','Copied')}catch(e){$('#bkt').select();try{document.execCommand('copy');b.textContent=T('Kopiert','Copied')}catch(x){}}};$('#bkt').insertAdjacentElement('afterend',b)}
 function bkRestore(txt){let j;try{j=JSON.parse(txt)}catch(e){return'Could not read backup'}if(!j||j.app!='nobtime'||!j.d||!j.d.ses)return'Not a NOBTIME backup';ask('Diese Daten ersetzen?',()=>{D.ses=j.d.ses;D.cur=Math.min(j.d.cur||0,D.ses.length-1);solves=D.ses[D.cur].sv;if(j.cfg)Object.assign(cfg,j.cfg);for(const k in PS)delete PS[k];Object.assign(PS,j.ps||{});S('nt.p',PS);cur=scr();save();apply();render();lrender();$('#bks').textContent='Restored'});return'…'}
 $('#bki').onclick=()=>{const t=$('#bkt').value.trim();if(t.startsWith('{'))$('#bks').textContent=bkRestore(t);else $('#bkf').click()};
 $('#bkf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#bks').textContent=bkRestore(r.result);e.target.value=''};r.readAsText(f)};
@@ -3673,7 +3676,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v206';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v207';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4522,7 +4525,7 @@ try{lDeco()}catch(e){}
   sc.addEventListener('click',e=>{if(!pd||!pd.idle||performance.now()-pd.t>350||st!='idle'||inspecting||document.body.classList.contains('edit')){pd=null;return}pd=null;scSheet()})}
  function scSheet(){if(!window.sheetOpen)return;const last=solves.length?solves[solves.length-1]:null,pc=PR&&PR.cur;
   const h=`<div class="nxh"><b>${T('Scramble','Scramble')}</b><span>${esc((PZ[D.ses[D.cur].pz]||['3x3'])[0])}</span></div>
-  <div class="scs">${esc(cur)}</div><div class="scp">${(()=>{try{return pv(cur)}catch(e){return''}})()}</div>
+  <div class="scs">${esc(cur)}</div><div class="scp">${(()=>{try{return pv(cur)}catch(e){return''}})()}</div><div class="chips" style="margin-top:10px">${window.scvzOk&&scvzOk(cur)?`<button class="chip on" data-scvz>${T('Scramble Schritt für Schritt zeigen','Show scramble step by step')}</button>`:''}<button class="chip" data-scown>${T('Eigenen Scramble eingeben','Enter own scramble')}</button></div><div id="scvz"></div>
   ${pc?`<div class="scl">${T('Aktueller Fall','Current case')}</div><div class="scs sm" id="scpc">${T('Versteckt, damit du ihn erkennst','Hidden so you can recognise it')}</div><div class="chips" style="margin-top:8px"><button class="chip" data-scpc>${T('Fall zeigen','Show case')}</button></div>`:''}
   ${last&&last.s?`<div class="scl">${T('Vorheriger Scramble','Previous scramble')} · ${F(E(last))}</div><div class="scs sm">${esc(last.s)}</div>`:''}
   <div class="chips" style="margin-top:12px"><button class="chip on" data-nbx>${T('Schließen','Close')}</button></div>`;sheetOpen(h)}
@@ -5257,7 +5260,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v205'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v207'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5285,19 +5288,17 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
- [T('Guides mit 3D-Würfel','Guides with a 3D cube'),T('Lernen > Guides: CFOP, Roux und ZB Schritt für Schritt. Ein animierter Würfel zeigt jeden Algorithmus.','Learn > Guides: CFOP, Roux and ZB step by step. An animated cube shows every algorithm.')],
- [T('Öffentliche Gruppen und Gruppen-Tags','Public groups and group tags'),T('Gruppen öffentlich oder privat mit Code. Der Gruppenleiter wählt einen Tag, den jedes Mitglied neben dem Namen trägt.','Public groups or private with a code. The group leader picks a tag every member shows next to their name.')],
- [T('Auf Nachrichten antworten','Reply to messages'),T('Im Chat auf eine Nachricht antworten, das Zitat springt zur Original-Nachricht.','Reply to a chat message, tap the quote to jump to the original.')],
- [T('Neue Cosmetics','New cosmetics'),T('10 Rahmen, 9 Namenseffekte, Abzeichen neben dem Namen und 12 neue Banner.','10 frames, 9 name effects, badges next to your name and 12 new banners.')],
- [T('Ranked Seasons','Ranked seasons'),T('Jeden Monat eine neue Season. In der ersten Woche gibt es 1,5-fache Punkte.','A new season every month. 1.5x points in the first week.')],
- [T('Querformat und 2-Pad-Modus','Landscape and 2-pad mode'),T('Querformat-Knopf oben auf dem Startbildschirm, Stackmat-Modus mit zwei Fingern, auf Wunsch mit Widgets zwischen den Pads.','Landscape button on the home screen, Stackmat mode with two fingers, optionally with widgets between the pads.')],
- [T('Mehr Statistiken','More stats'),T('Ao500 und Ao1000, außerdem Import aus CubeDesk und Cubic Timer.','Ao500 and Ao1000, plus import from CubeDesk and Cubic Timer.')],
+ [T('Scramble Schritt für Schritt','Scramble step by step'),T('Tippe auf den Scramble: Ein 3D-Würfel zeigt jeden Zug einzeln und erklärt, was R, U2 oder F′ bedeutet.','Tap the scramble: a 3D cube shows every move one by one and explains what R, U2 or F′ means.')],
+ [T('Eigener Scramble','Own scramble'),T('Tippe auf den Scramble und gib deinen eigenen ein, er gilt für den nächsten Solve.','Tap the scramble and enter your own, it is used for the next solve.')],
+ [T('Zielzeit','Goal time'),T('Optionen: Zielzeit einstellen. Die Zeit wird rot, sobald du drüber bist, und am Ende grün, wenn du es geschafft hast.','Settings: set a goal time. The time turns red once you go over it and green at the end if you made it.')],
+ [T('Strafe gut sichtbar','Penalty clearly shown'),T('Unter der Zeit steht jetzt "+2 Strafe" oder "DNF", damit du es nicht übersiehst.','Under the time it now says "+2 penalty" or "DNF" so you will not miss it.')],
  [T('Nur Sekunden','Seconds only'),T('Optionen: Während des Solves nur ganze Sekunden zeigen.','Settings: show only whole seconds during the solve.')],
  ['#',T('Verbessert','Fixed')],
- [T('Genauere Zeiten','More accurate times'),T('Der Timer misst ab dem echten Antippen, auch wenn das Handy gerade beschäftigt ist.','The timer measures from the real tap, even when the phone is busy.')],
- [T('Server stabiler','More stable server'),T('Chat, Daily und Battle laufen schneller und stabiler.','Chat, Daily and Battle run faster and more reliably.')],
- [T('Viele kleine Fixes','Lots of small fixes'),T('Scrollen im Querformat, Inspektions-Ansage, Widget-Leiste ausblendbar, Session-Auswahl schließt von selbst, Namen-Filter gegen Beleidigungen.','Scrolling in landscape, inspection callouts, hideable widget bar, session picker closes by itself, name filter against insults.')]];
-function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu','What is new')}</b></div><div class="wnl">${(()=>{let n=0;return NEWS.map(([h,d],i)=>h=='#'?`<div class="wnsec">${d}</div>`:`<div class="wni" style="animation-delay:${.08+i*.05}s"><i>${++n}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')})()}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es','Let us go')}</button></div>`}
+ [T('Kein Aus-Versehen-+2 mehr','No more accidental +2'),T('Wenn du beim Stoppen auf +2, DNF oder Löschen tippst, zählt das nicht mehr.','Tapping +2, DNF or Delete while stopping the timer no longer counts.')],
+ [T('Leertaste im Chat','Space bar in chat'),T('Am PC startet die Leertaste beim Schreiben nicht mehr den Timer.','On PC the space bar no longer starts the timer while you type.')],
+ [T('Export am Handy','Export on phones'),T('Backup und CSV lassen sich jetzt teilen oder kopieren, auch wenn kein Download startet.','Backup and CSV can now be shared or copied, even if no download starts.')],
+ [T('Bluetooth-Timer','Bluetooth timer'),T('Verbindet zuverlässiger mit GAN Smart Timer und Halo, vor allem auf Android.','Connects more reliably to GAN Smart Timer and Halo, especially on Android.')]];
+function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu','What is new')}</b></div><div class="wnl">${(()=>{let n=0;return NEWS.map(([h,d],i)=>h=='#'?`<div class="wnsec">${d}</div>`:`<div class="wni" style="animation-delay:${.08+i*.05}s"><i>${++n}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')})()}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es',"Let's go")}</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',WNV)}catch(er){}sheetClose()}});
 function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==WNV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',WNV);return}if(q('#nx')||q('#intro'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
 window.wnOpen=()=>sheetOpen(wnHtml(),'wn');
@@ -5678,15 +5679,15 @@ const rnd=v=>v.map(x=>Math.round(x));
 const NRM=[[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]];
 function solved(){const S=[];NRM.forEach((n,f)=>{for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const p=[x,y,z];if(p[0]*n[0]+p[1]*n[1]+p[2]*n[2]!=1)continue;S.push({p:p.slice(),n:n.slice(),hp:p.slice(),hn:n.slice(),f})}});return S}
 function apply(S,m){S.forEach(s=>{if(m.L.includes(s.p[m.a])){s.p=rnd(rot(s.p,m.a,m.deg));s.n=rnd(rot(s.n,m.a,m.deg))}})}
-const VW={};function view(v){if(VW[v])return VW[v];const c0=v=='l'?[-.78,.92,1]:v=='d'?[.78,-.92,1]:[.78,.92,1],l=Math.hypot(...c0),CAM=c0.map(x=>x/l);const r0=[CAM[2],0,-CAM[0]],rl=Math.hypot(...r0),RGT=r0.map(x=>x/rl);const UPV=[CAM[1]*RGT[2]-CAM[2]*RGT[1],CAM[2]*RGT[0]-CAM[0]*RGT[2],CAM[0]*RGT[1]-CAM[1]*RGT[0]];return VW[v]={CAM,RGT,UPV}}
+const VW={};function view(v){if(VW[v])return VW[v];const c0=v=='l'?[-.78,.92,1]:v=='d'?[.78,-.92,1]:v=='b'?[-.78,-.92,-1]:[.78,.92,1],l=Math.hypot(...c0),CAM=c0.map(x=>x/l);const r0=[CAM[2],0,-CAM[0]],rl=Math.hypot(...r0),RGT=r0.map(x=>x/rl);const UPV=[CAM[1]*RGT[2]-CAM[2]*RGT[1],CAM[2]*RGT[0]-CAM[0]*RGT[2],CAM[0]*RGT[1]-CAM[1]*RGT[0]];return VW[v]={CAM,RGT,UPV}}
 const FMAP=[3,4,2,0,1,5];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const tang=n=>{const a=n.findIndex(v=>v);const t1=[0,0,0],t2=[0,0,0];t1[(a+1)%3]=1;t2[(a+2)%3]=1;return[t1,t2]};
-function draw(S,mask,mv,ang,vw){const{CAM,RGT,UPV}=view(vw||'r');const fc=(window.cfg&&cfg.fc)||['#fff','#e33','#2b4','#fd3','#f82','#24f'];const P=[];
+function draw(S,mask,mv,ang,vw,fm){const{CAM,RGT,UPV}=view(vw||'r');const fc=(window.cfg&&cfg.fc)||['#fff','#e33','#2b4','#fd3','#f82','#24f'];const P=[];
  S.forEach(s=>{const on=!mask||mask(s.hp,s.hn);let n=s.n;const mvg=mv&&mv.L.includes(s.p[mv.a]);const R=v=>mvg?rot(v,mv.a,ang):v;const nn=R(n);if(dot(nn,CAM)<.02)return;const[t1,t2]=tang(s.n);
   const mk=h=>[[-h,-h],[h,-h],[h,h],[-h,h]].map(([i,j])=>R([s.p[0]+s.n[0]*.5+t1[0]*i+t2[0]*j,s.p[1]+s.n[1]*.5+t1[1]*i+t2[1]*j,s.p[2]+s.n[2]*.5+t1[2]*i+t2[2]*j]));
   const ctr=R([s.p[0]+s.n[0]*.5,s.p[1]+s.n[1]*.5,s.p[2]+s.n[2]*.5]);
-  P.push({d:dot(ctr,CAM),b:mk(.5),s:mk(.42),c:on?fc[FMAP[s.f]]:'#3b404c',lit:dot(nn,[.3,.9,.4])})});
+  P.push({d:dot(ctr,CAM),b:mk(.5),s:mk(.42),c:on?fc[fm===false?s.f:FMAP[s.f]]:'#3b404c',lit:dot(nn,[.3,.9,.4])})});
  P.sort((a,b)=>a.d-b.d);const pt=q=>q.map(v=>(dot(v,RGT)*26).toFixed(1)+','+(-dot(v,UPV)*26).toFixed(1)).join(' ');
  return'<svg viewBox="-56 -56 112 112">'+P.map(q=>`<polygon points="${pt(q.b)}" fill="#0b0d12" stroke="#0b0d12" stroke-width="1.2" stroke-linejoin="round"/><polygon points="${pt(q.s)}" fill="${q.c}" stroke="${q.c}" stroke-width="1.4" stroke-linejoin="round" style="filter:brightness(${(.78+.28*Math.max(0,q.lit)).toFixed(2)})"/>`).join('')+'</svg>'}
 /* Animator */
@@ -5744,7 +5745,7 @@ document.addEventListener('click',e=>{const t=e.target;const k=t.closest('[data-
  const b=t.closest('[data-gdj]');if(b){setAlg(+b.dataset.gdj,b.dataset.gdal);return}
  const go=t.closest('[data-gdgo]');if(go){const x=tabs.querySelector(`[data-lt="${go.dataset.gdgo}"]`);if(x)x.click();return}});
 {const o=lrender;lrender=function(){const on=lt=='guide';lv.classList.toggle('gdv',on);if(on){lv.classList.remove('pl','mt','cx','zb','rxg');gdRender();return}AN.length=0;return o.apply(this,arguments)}}
-window.ntCubeSvg=(alg,mask)=>{const S=solved();parse(alg).forEach(m=>apply(S,m));return draw(S,mask?MK[mask]:null,0,0)};
+window.NTCube={solved,parse,apply,inv,draw:(S,mv,ang,vw)=>draw(S,null,mv,ang,vw,false)};window.ntCubeSvg=(alg,mask)=>{const S=solved();parse(alg).forEach(m=>apply(S,m));return draw(S,mask?MK[mask]:null,0,0)};
 })();
 </script>
 <script>
@@ -5760,6 +5761,74 @@ addEventListener('touchmove',e=>{if(!S||e.touches.length!=1)return;const p=e.tou
  if(e.cancelable)e.preventDefault();const n=performance.now(),dt=Math.max(1,n-S.t);if(S.ax=='y'){S.el.scrollTop-=cy;S.vy=-cy/dt}else{S.el.scrollLeft-=cx;S.vx=-cx/dt}S.x=p.clientX;S.y=p.clientY;S.t=n},{capture:true,passive:false});
 addEventListener('touchend',()=>{if(!S||!S.el){S=null;return}const el=S.el,ax=S.ax;let v=ax=='y'?S.vy:S.vx,last=performance.now();S=null;if(Math.abs(v)<.05)return;
  const step=now=>{const dt=now-last;last=now;if(ax=='y')el.scrollTop+=v*dt;else el.scrollLeft+=v*dt;v*=Math.pow(.995,dt);if(Math.abs(v)>.02)mom=requestAnimationFrame(step)};mom=requestAnimationFrame(step)},{capture:true,passive:true});
+})();
+</script>
+<style>/* v207: Scramble-Visualizer, eigener Scramble, Zielzeit, +2-Anzeige */
+#scvz{margin-top:10px}
+.vzw{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.vzc{width:min(230px,62vw);height:min(230px,62vw)}.vzc svg{width:100%;height:100%;display:block;overflow:visible}
+.vzm{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:center;font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace}
+.vzm span{padding:2px 6px;border-radius:7px;opacity:.55;cursor:pointer}.vzm span.dn{opacity:.9}.vzm span.on{opacity:1;background:var(--ac);color:var(--acT,#fff)}
+.vzx{font-size:14px;text-align:center;min-height:40px;line-height:1.4}.vzx b{font:800 20px ui-monospace,SFMono-Regular,Menlo,monospace;display:block;color:var(--ac)}
+.vzb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.vzh{font-size:12px;opacity:.65;text-align:center}
+.scown{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.scown textarea{width:100%;min-height:70px;background:var(--line);color:var(--fg);border:0;border-radius:12px;padding:10px;font:14px ui-monospace,SFMono-Regular,Menlo,monospace;box-sizing:border-box}
+body.ovg #time{color:#ff6b6b!important;-webkit-text-fill-color:#ff6b6b!important;transition:color .2s}
+body.gok #time{color:#4ade80!important;-webkit-text-fill-color:#4ade80!important}
+body.gbad #time{color:#ff6b6b!important;-webkit-text-fill-color:#ff6b6b!important}
+#penb{display:inline-block;margin:6px auto 0;padding:3px 12px;border-radius:999px;font-weight:800;font-size:14px;letter-spacing:.04em;background:color-mix(in srgb,#f59e0b 22%,transparent);color:#fbbf24}
+#penb.dnf{background:color-mix(in srgb,#ef4444 22%,transparent);color:#f87171}
+body.run #penb{display:none}
+.goalrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.goalrow input{width:80px;background:var(--line);color:var(--fg);border:0;border-radius:10px;padding:8px 10px;font:inherit}
+</style>
+<script>
+/* ===== v207: Scramble-Visualizer, eigener Scramble, Zielzeit, +2-Anzeige, kein Geister-Tap ===== */
+(function(){
+const q=s=>document.querySelector(s);
+/* ---------- Scramble-Visualizer ---------- */
+const FN={R:['rechte Seite','right face'],L:['linke Seite','left face'],U:['obere Seite','top face'],D:['untere Seite','bottom face'],F:['vordere Seite','front face'],B:['hintere Seite','back face']};
+const okTok=t=>/^[RLUDFB](2|'|2')?$/.test(t);
+window.scvzOk=sc=>{try{const k=D.ses[D.cur].pz;if(!PZ[k]||PZ[k][2]!==3)return false;const t=String(sc||'').trim().split(/\s+/);return t.length>=3&&t.every(okTok)&&!!window.NTCube}catch(e){return false}};
+function expl(t){const f=FN[t[0]],two=t.includes('2'),pr=t.includes("'");return`<b>${esc(t)}</b>${T(f[0],f[1])}: ${two?T('zweimal drehen (180 Grad)','turn twice (180 degrees)'):pr?T('gegen den Uhrzeigersinn','counterclockwise'):T('im Uhrzeigersinn','clockwise')}${T(' (beim Draufschauen auf diese Seite)',' (looking straight at that face)')}`}
+let VZ=null;
+function vzOpen(sc){const host=q('#scvz');if(!host||!window.NTCube)return;const C=NTCube,tok=sc.trim().split(/\s+/),mv=C.parse(sc);
+ VZ={sc,tok,mv,i:0,S:C.solved(),play:false,anim:null,vw:'r'};
+ host.innerHTML=`<div class="vzw"><div class="vzh">${T('Weiß oben, Grün vorne halten','Hold white on top, green in front')}</div><div class="vzc" id="vzc"></div><div class="vzx" id="vzx"></div><div class="vzm" id="vzm">${tok.map((t,i)=>`<span data-vzi="${i}">${esc(t)}</span>`).join('')}</div>
+ <div class="vzb"><button class="chip" data-vz="back">${T('Zurück','Back')}</button><button class="chip on" data-vz="play">${T('Abspielen','Play')}</button><button class="chip" data-vz="next">${T('Weiter','Next')}</button></div>
+ <div class="vzb"><button class="chip" data-vz="reset">${T('Von vorne','Restart')}</button><button class="chip" data-vz="view">${T('Ansicht drehen','Rotate view')}</button></div></div>`;
+ vzPaint();host.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function vzPaint(m,a){if(!VZ)return;const c=q('#vzc');if(!c)return;c.innerHTML=NTCube.draw(VZ.S,m||null,a||0,VZ.vw);
+ const x=q('#vzx');if(x)x.innerHTML=VZ.i<VZ.tok.length?(VZ.i==0&&!m?T('Tippe auf Weiter oder Abspielen. Nächster Zug:','Tap Next or Play. Next move:')+'<br>':'')+expl(VZ.tok[VZ.i]):`<b>${T('Fertig','Done')}</b>${T('So muss dein Würfel jetzt aussehen.','This is how your cube should look now.')}`;
+ document.querySelectorAll('#vzm span').forEach((s,k)=>{s.classList.toggle('dn',k<VZ.i);s.classList.toggle('on',k==VZ.i)});const p=q('[data-vz=play]');if(p)p.textContent=VZ.play?T('Pause','Pause'):T('Abspielen','Play')}
+function vzStep(cb){if(!VZ||VZ.anim||VZ.i>=VZ.mv.length){cb&&cb(false);return}const m=VZ.mv[VZ.i],D0=Math.abs(m.deg)>90?520:380,t0=performance.now();
+ const f=now=>{if(!VZ||!q('#vzc')){if(VZ)VZ.anim=null;return}const k=Math.min(1,(now-t0)/D0),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;if(k<1){vzPaint(m,m.deg*e);VZ.anim=requestAnimationFrame(f)}else{NTCube.apply(VZ.S,m);VZ.i++;VZ.anim=null;vzPaint();cb&&cb(true)}};VZ.anim=requestAnimationFrame(f)}
+function vzGoto(n){if(!VZ)return;if(VZ.anim){cancelAnimationFrame(VZ.anim);VZ.anim=null}VZ.S=NTCube.solved();VZ.i=0;for(let k=0;k<n&&k<VZ.mv.length;k++){NTCube.apply(VZ.S,VZ.mv[k]);VZ.i++}vzPaint()}
+function vzPlay(){if(!VZ)return;VZ.play=!VZ.play;if(VZ.play&&VZ.i>=VZ.mv.length)vzGoto(0);vzPaint();const run=()=>{if(!VZ||!VZ.play)return;vzStep(ok=>{if(!VZ)return;if(!ok||VZ.i>=VZ.mv.length){VZ.play=false;vzPaint();return}setTimeout(run,260)})};if(VZ.play)run()}
+/* ---------- Eigener Scramble ---------- */
+function ownOpen(){const host=q('#scvz');if(!host)return;VZ=null;host.innerHTML=`<div class="scown"><textarea id="scownt" placeholder="R U R' U' ..." autocapitalize="characters" spellcheck="false">${esc(cur)}</textarea><div class="chips"><button class="chip on" data-scownok>${T('Für den nächsten Solve nehmen','Use for next solve')}</button></div><div class="vzh" id="scownm"></div></div>`;const t=q('#scownt');t&&t.focus()}
+function ownSet(){const t=q('#scownt'),m=q('#scownm');if(!t)return;const v=t.value.replace(/[’`´]/g,"'").replace(/\s+/g,' ').trim();if(v.length<2){if(m)m.textContent=T('Bitte einen Scramble eingeben.','Please enter a scramble.');return}
+ cur=v;try{const st=q('#st');st.textContent=cur;q('#pvm').innerHTML=pv(cur);const w=q('#wp');if(w)w.innerHTML=q('#pvm').innerHTML}catch(e){}try{window.sheetClose&&sheetClose()}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-scvz]')){vzOpen(cur);return}
+ if(t.closest('[data-scown]')){ownOpen();return}
+ if(t.closest('[data-scownok]')){ownSet();return}
+ const v=t.closest('[data-vz]');if(v&&VZ){const a=v.dataset.vz;if(a=='next'){VZ.play=false;vzStep()}else if(a=='back'){VZ.play=false;vzGoto(Math.max(0,VZ.i-1))}else if(a=='reset'){VZ.play=false;vzGoto(0)}else if(a=='play')vzPlay();else if(a=='view'){VZ.vw=VZ.vw=='r'?'l':VZ.vw=='l'?'b':VZ.vw=='b'?'d':'r';vzPaint()}return}
+ const s=t.closest('[data-vzi]');if(s&&VZ){VZ.play=false;vzGoto(+s.dataset.vzi)}});
+/* ---------- Kein Geister-Tap auf +2 / DNF / Löschen direkt nach dem Stoppen ---------- */
+['click','pointerup','touchend'].forEach(k=>addEventListener(k,e=>{const b=e.target&&e.target.closest&&e.target.closest('#p2,#pd,#px,.res button');if(!b)return;if(window.__stopAt&&performance.now()-window.__stopAt<650){e.preventDefault();e.stopImmediatePropagation()}},true));
+/* ---------- Strafe sichtbar machen ---------- */
+function penBadge(){try{const tEl=q('#time');if(!tEl)return;let b=q('#penb');const l=solves&&solves.length?solves[solves.length-1]:null;const show=st!='run'&&!inspecting&&l&&(l.p==1||l.p==2);
+ if(!show){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='penb';tEl.insertAdjacentElement('afterend',b)}b.className=l.p==2?'dnf':'';b.textContent=l.p==2?'DNF':T('+2 Strafe','+2 penalty')}catch(e){}}
+{const o=render;render=function(){const r=o.apply(this,arguments);penBadge();return r}}
+{const o=stop;stop=function(){const r=o.apply(this,arguments);try{if(cfg.goal>0){const l=solves[solves.length-1],ok=l&&l.p!=2&&E(l)<=cfg.goal*1000;document.body.classList.add(ok?'gok':'gbad');setTimeout(()=>document.body.classList.remove('gok','gbad'),1600)}}catch(e){}return r}}
+{const o=go;go=function(){const r=o.apply(this,arguments);penBadge();return r}}
+/* ---------- Zielzeit-Einstellung ---------- */
+function goalInj(){const c=q('[data-k="lsec"]');if(!c||q('#goalin'))return;const ch=c.closest('.chips')||c.parentNode;const d=document.createElement('div');d.className='goalrow';d.innerHTML=`<span>${T('Zielzeit','Goal time')}</span><input id="goalin" type="number" inputmode="decimal" min="0" step="0.5" placeholder="${T('z. B. 15','e.g. 15')}" value="${cfg.goal>0?cfg.goal:''}"><span style="opacity:.7">${T('Sek. Die Zeit wird rot, sobald du drüber bist.','sec. The time turns red once you go over.')}</span>`;ch.insertAdjacentElement('afterend',d);
+ q('#goalin').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));cfg.goal=v>0?Math.round(v*100)/100:0;try{S('nt.c',cfg)}catch(x){}})}
+goalInj();new MutationObserver(()=>{if(!q('#goalin'))goalInj()}).observe(document.getElementById('v-set')||document.body,{childList:true,subtree:true});
+penBadge();
 })();
 </script>
 </body></html>
