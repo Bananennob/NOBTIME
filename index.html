@@ -1589,7 +1589,7 @@ body.smon:not(.smw) #v-timer #wid>*{display:none!important}
 body.smon:has(#sh:not([hidden])) #smat,body.smon:has(.sheet:not([hidden])) #smat{display:none!important}
 body.smon.smw #smat .smp{top:auto!important;height:min(36vh,150px)!important}
 body.smon.smw #v-timer #wid>.smhid{display:none!important}
-body.smon.smw #v-timer #wid>*{max-height:var(--smwh,120px);overflow:hidden}
+body.smon.smw #v-timer #wid>*{overflow:hidden}
 body.smon #smat .smp{top:calc(env(safe-area-inset-top,0px) + 64px);bottom:calc(var(--navh,62px) + 14px);height:auto;width:min(27vw,250px)}
 
 /* ===== v181: Liquid Glass Pro – nur Look "Liquid Glass" (body.lk-lg). Andere Themes unberührt. ===== */
@@ -1977,7 +1977,7 @@ function up(){if(st!='hold')return;clearTimeout(hold);if(!ready&&!(cfg.insp&&!in
 let WL=null,WLb=false;async function wlSet(){if(!('wakeLock' in navigator)||WLb)return;const tv=document.getElementById('v-timer'),want=cfg.wake!==false&&document.visibilityState=='visible'&&!!tv&&tv.classList.contains('on');WLb=true;try{if(want&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!want&&WL){const w=WL;WL=null;await w.release()}}catch(e){}WLb=false}
 document.addEventListener('visibilitychange',wlSet);addEventListener('pointerdown',()=>{if(!WL)wlSet()},true);setInterval(wlSet,4000);setTimeout(wlSet,800);
 function inspLen(){try{if(typeof BT!='undefined'&&BT.on)return 15}catch(e){}const v=+cfg.inss;return v>=3&&v<=60?v:15}
-function go(){clearInterval(iT);try{speechSynthesis.cancel()}catch(e){}if(inspecting){const o=(performance.now()-i0)/1000-inspLen();pen=o>2?2:o>0?1:0}st='run';t0=evT();document.body.classList.add('run');let __ovg=false;const tick=()=>{const el=performance.now()-t0;if(cfg.goal>0){const o=el>cfg.goal*1000;if(o!==__ovg){__ovg=o;document.body.classList.toggle('ovg',o);if(o&&cfg.snd)try{beep(330,.15)}catch(e){}}}setT(cfg.lsec?String(Math.floor(el/1000)):cfg.live?F(el):'läuft');raf=requestAnimationFrame(tick)};tick()}
+function go(){clearInterval(iT);try{speechSynthesis.cancel()}catch(e){}if(inspecting){const o=(performance.now()-i0)/1000-inspLen();pen=o>2?2:o>0?1:0}st='run';t0=evT();document.body.classList.add('run');let __ovg=false;const tick=()=>{const el=performance.now()-t0;if(cfg.goal>0){const o=el>cfg.goal*1000;if(o!==__ovg){__ovg=o;document.body.classList.toggle('ovg',o);if(o&&cfg.snd)try{beep(330,.15)}catch(e){}}}setT(cfg.lsec?String(Math.floor(el/1000)):cfg.live?F(el):(cfg.runTxt||T('läuft','running')));raf=requestAnimationFrame(tick)};tick()}
 /* v184: Zeit vom Moment der Berührung nehmen (event.timeStamp), nicht vom Moment, in dem der Code drankommt. Bei vollem Handy (Hintergrund-Animation, viele Solves) kam der Code bis zu einigen 100 ms zu spät -> Zeit zu lang. */
 let __evTs=0;['pointerdown','pointerup','touchstart','touchend','keydown','keyup'].forEach(k=>addEventListener(k,e=>{const ts=e.timeStamp,n=performance.now();if(ts>0&&ts<=n+5&&n-ts<1000)__evTs=ts},{capture:true,passive:true}));
 function evT(){const n=performance.now(),ts=__evTs;__evTs=0;return ts&&n-ts<600&&n-ts>=0?ts:n}
@@ -3339,7 +3339,7 @@ function statGrid(st){return`<div class="pfg"><div><b>${fv(st.b)}</b><span>${T('
 function cmMe(){const st=pfStats(),pl=pfPayload();return`${pfHead(PF,1)}${xpBar()}${showcase(PF)}${statGrid(pl.st)}<div class="chips"><button class="chip on" data-cm="edit">${T('Profil bearbeiten','Edit profile')}</button><button class="chip" data-cm="card">${T('Profil-Karte teilen','Share profile card')}</button><button class="chip" data-cm="acct">${T('Konto','Account')}</button></div>${LOG()?`<div class="cmk">${T('Dein Benutzername','Your username')}</div><input class="cmi" readonly value="@${esc(ME.u)}" onfocus="this.select()"><div class="cmm">${T('Freunde finden dich über Freunde > Suche. Dein Profil und alle Stats werden automatisch aktuell gehalten.','Friends find you via Friends > Search. Your profile and stats stay up to date automatically.')}</div>`:`<div class="cmk">${T('Dein Profil-Code','Your profile code')}</div><input class="cmi" readonly value="${esc(pfCode())}" onfocus="this.select()"><div class="chips"><button class="chip" data-cm="copyc">${T('Code kopieren','Copy code')}</button><button class="chip" data-cm="copyl">${T('Link kopieren','Copy link')}</button></div><div class="cmm">${T('Freunde sehen einen Schnappschuss deiner Stats. Schick ihnen einen neuen Code, um ihn zu aktualisieren.','Friends see a snapshot of your stats. Send them a fresh code to update it.')}</div>`}`}
 function cmEdit(){const st=pfStats(),n=st.bc,earned=BDG.filter(b=>b.f(st).ok);const sw=(vals,fn)=>`<div class="sw">${vals.map((v,i)=>fn(v,i)).join('')}</div>`;
 const cur=PTH.findIndex(t=>t[1]==PF.c1&&t[2]==PF.c2&&t[3]==PF.bn);
-return`<div id="pfprev" class="pfprev">${pfPrevHtml()}</div><div class="cmk">${T('Name','Name')}</div><input class="cmi" id="pfn" maxlength="20" value="${esc(PF.name)}" placeholder="${T('Dein Name','Your name')}"><div class="cmk">${T('Bio','Bio')}</div><input class="cmi" id="pfb" maxlength="80" value="${esc(PF.bio)}" placeholder="${T('Kurz über dich','Short about you')}"><div class="cmk">${T('Land / Stadt','Country / city')}</div><input class="cmi" id="pfy" maxlength="20" value="${esc(PF.ctry)}"><div class="cmk">${T('Lieblings-Event','Favourite event')}</div><select class="cmi" id="pfv">${Object.keys(PZ).map(k=>`<option value="${k}"${PF.fav==k?' selected':''}>${esc(evN(k))}</option>`).join('')}</select>
+return`<div id="pfprev" class="pfprev">${pfPrevHtml()}</div><div class="cmk">${T('Name','Name')}</div><input class="cmi" id="pfn" type="text" inputmode="text" autocomplete="off" autocorrect="off" enterkeyhint="done" maxlength="20" value="${esc(PF.name)}" placeholder="${T('Dein Name','Your name')}"><div class="cmk">${T('Bio','Bio')}</div><input class="cmi" id="pfb" maxlength="80" value="${esc(PF.bio)}" placeholder="${T('Kurz über dich','Short about you')}"><div class="cmk">${T('Land / Stadt','Country / city')}</div><input class="cmi" id="pfy" maxlength="20" value="${esc(PF.ctry)}"><div class="cmk">${T('Lieblings-Event','Favourite event')}</div><select class="cmi" id="pfv">${Object.keys(PZ).map(k=>`<option value="${k}"${PF.fav==k?' selected':''}>${esc(evN(k))}</option>`).join('')}</select>
 <div class="cmk">${T('Profilbild','Photo')}</div><div class="chips"><button class="chip on" data-cm="o-photo">${T('Foto hochladen','Upload photo')}</button>${PF.img?`<button class="chip" data-cm="o-rphoto">${T('Entfernen','Remove')}</button>`:''}</div><input type="file" id="pfimg" accept="image/*" hidden>
 <div class="cmk">${T('PB-Meldung im All-Chat','PB announcements in global chat')}</div><div class="chips"><button class="chip${PF.pbo?'':' on'}" data-cm="o-pbo">${PF.pbo?T('Aus','Off'):T('An','On')}</button></div>
 <div class="cmk">${T('Namens-Stil','Name style')}</div><div class="fdc" style="text-align:center"><div class="pfn" id="nmprev" style="font-size:26px">${nameHtml(PF)}</div></div><div class="chips">${NFX.map(([k,l])=>`<button class="chip${(PF.ns||{}).fx==k||(!(PF.ns||{}).fx&&k=='none')?' on':''}" data-cm="o-ns" data-v="fx:${k}">${l}</button>`).join('')}</div><div class="chips">${NFT.map(([k,l])=>`<button class="chip${(PF.ns||{}).ft==k||(!(PF.ns||{}).ft&&k=='sans')?' on':''}" data-cm="o-ns" data-v="ft:${k}">${l}</button>`).join('')}</div><div class="cmf"><input type="color" id="nsa" value="${(PF.ns||{}).a||'#ffffff'}" style="padding:2px;height:42px"><input type="color" id="nsb" value="${(PF.ns||{}).b||'#4d8dff'}" style="padding:2px;height:42px"></div>
@@ -3676,7 +3676,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v209';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v210';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5265,7 +5265,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v209'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v210'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5293,6 +5293,8 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('2-Pad beim Lösen aufgeräumt','2-pad cleaner while solving'),T('Während des Solves verschwinden Widgets und Leiste, die Pads werden größer. Widgets neben den Pads passen sich der Größe an.','While solving, widgets and the bar disappear and the pads grow. Widgets next to the pads now scale to fit.')],
+ [T('Eigener Text beim Solven','Custom text while solving'),T('Optionen: Statt "läuft" deinen eigenen Text zeigen, wenn die Zeit verborgen ist.','Settings: show your own text instead of "running" when the time is hidden.')],
  [T('Zeit nachträglich ändern','Edit a solve time'),T('Tippe in der Zeitenliste auf einen Solve und dann auf "Zeit ändern".','Tap a solve in the times list, then "Edit time".')],
  [T('Alternative Algorithmen','Alternative algorithms'),T('Im Trainer beim Fall: andere Algorithmen auswählen oder deinen eigenen eingeben. Die App prüft, ob er den Fall wirklich löst.','In the trainer on a case: pick other algorithms or enter your own. The app checks that it really solves the case.')],
  [T('2-Pad-Modus anpassen','Customize 2-pad mode'),T('Größe der Pads einstellbar, jetzt auch im Hochformat. Im Querformat stehen die Widgets automatisch neben den Pads.','Pad size is adjustable, now also in portrait. In landscape the widgets sit next to the pads automatically.')],
@@ -5928,6 +5930,30 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-alt]');if(
 function parseT(v){v=String(v||'').trim().replace(',','.');if(!v)return null;let m=v.match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);if(!m)return null;const t=Math.round(((+(m[1]||0))*60+parseFloat(m[2]))*1000);return t>0&&t<36e5?t:null}
 document.addEventListener('click',e=>{if(e.target.id=='dedit'){const s=solves[di];if(!s)return;let box=q('#dedbox');if(box){box.remove();return}box=document.createElement('div');box.id='dedbox';box.style.cssText='display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap';box.innerHTML=`<input id="dedin" inputmode="decimal" value="${(s.t/1000).toFixed(2)}" style="width:110px;background:var(--line);color:var(--fg);border:0;border-radius:10px;padding:9px 10px;font:600 16px ui-monospace,Menlo,monospace"><button class="chip on" id="dedok">${T('Speichern','Save')}</button><span class="nmu" id="dedm" style="font-size:12px;opacity:.7">${T('Zum Beispiel 12.34 oder 1:05.20. Eine Strafe bleibt erhalten.','For example 12.34 or 1:05.20. A penalty is kept.')}</span>`;e.target.closest('.chips,div').insertAdjacentElement('afterend',box);const i=q('#dedin');i.focus();i.select();return}
  if(e.target.id=='dedok'){const s=solves[di];if(!s)return;const t=parseT(q('#dedin').value);if(t==null){q('#dedm').textContent=T('Ungültige Zeit.','Invalid time.');return}s.t=t;s.ed=1;try{upd()}catch(x){try{save();render()}catch(y){}}const b=q('#dedbox');if(b)b.remove();try{detail(di)}catch(x){}}});
+})();
+</script>
+<style>/* v210: 2-Pad beim Lösen aufgeräumt */
+body.smon.run:not(.wrun) #v-timer #wid>*{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+body.smon.run nav,body.smon.run #nav,body.smon.run .hd,body.smon.run #prb{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+body.smon #smat .smp{transition:transform .25s ease}
+body.smon.run #smat .smp[data-p=l]{transform:scale(1.18);transform-origin:left bottom}
+body.smon.run #smat .smp[data-p=r]{transform:scale(1.18);transform-origin:right bottom}
+.runrow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;flex-wrap:wrap}
+.runrow input{width:150px;background:var(--line);color:var(--fg);border:0;border-radius:10px;padding:8px 10px;font:inherit}
+</style>
+<script>
+/* ===== v210 ===== */
+(function(){const q=s=>document.querySelector(s);
+/* Text während des Solves, wenn die Zeit verborgen ist */
+function runInj(){const g=q('#goalin');if(!g||q('#runin'))return;const row=g.closest('.goalrow');const d=document.createElement('div');d.className='runrow';d.innerHTML=`<span>${T('Text während des Solves','Text while solving')}</span><input id="runin" maxlength="20" placeholder="${T('läuft','running')}" value="${esc(cfg.runTxt||'')}"><span style="opacity:.7">${T('Wird gezeigt, wenn "Zeit live zeigen" aus ist.','Shown when "Show time live" is off.')}</span>`;row.insertAdjacentElement('afterend',d);
+ q('#runin').addEventListener('input',e=>{const v=String(e.target.value||'').slice(0,20).trim();if(v&&window.badN2&&badN2(v))return;cfg.runTxt=v;try{S('nt.c',cfg)}catch(x){}})}
+runInj();new MutationObserver(()=>{if(q('#goalin')&&!q('#runin'))runInj()}).observe(document.getElementById('v-set')||document.body,{childList:true,subtree:true});
+/* Widgets neben den Pads passend verkleinern statt abschneiden */
+function fit(){try{const W=q('#wid');if(!W)return;const on=document.body.classList.contains('smon')&&document.body.classList.contains('smw')&&matchMedia('(orientation:landscape)').matches;const base=cfg.wsc||1;
+ [...W.children].forEach(x=>{if(!on){if(x.dataset.fz){x.style.zoom='';delete x.dataset.fz}return}});if(!on)return;
+ const pad=q('#smat .smp');if(!pad)return;const pt=pad.getBoundingClientRect().top;
+ [...W.children].filter(x=>!x.classList.contains('smhid')&&getComputedStyle(x).display!='none').forEach(x=>{const z=+(x.dataset.fz||base);const r=x.getBoundingClientRect();const nat=r.height/z;const avail=pt-r.top-10;if(nat<=0||avail<=0)return;const nz=Math.max(.45,Math.min(base,avail/nat));if(Math.abs(nz-z)>.02){x.style.zoom=String(nz);x.dataset.fz=String(nz)}})}catch(e){}}
+setInterval(fit,500);addEventListener('resize',()=>setTimeout(fit,100));
 })();
 </script>
 </body></html>
