@@ -2736,7 +2736,7 @@ function sxGuide(){const el=$('#sxst');if(!el)return;scGuideBuild();const g=SC.g
 {const o=render;render=()=>{o();if(SX.open&&SX.ph=='scr')sxGuide()}}
 /* ---------- phases ---------- */
 function sxLabel(){const p=SX.ph,e=$('#sxp');if(!e)return;e.textContent=p=='scr'?(SC.lost||SC.W.length?'':T('Dreh den Scramble nach','Follow the scramble')):p=='ready'?T('Bereit – leg los!','Ready – go!'):p=='insp'?T('Inspection – starte, wann du willst','Inspection – start whenever you like'):p=='solve'?T('Läuft …','Solving…'):T('Gelöst!','Solved!')}
-function sxActs(){const p=SX.ph,a=$('#sxa');if(!a)return;a.innerHTML=p=='solve'?`<button class="chip" data-sx="abort">${T('Abbrechen','Cancel')}</button>`:p=='done'?`<button class="big" data-sx="stats">Show Statistics</button><button class="chip" data-sx="next">${T('Nächster Solve','Next solve')}</button>`:`<button class="chip" data-sx="ns">${T('Neuer Scramble','New scramble')}</button><button class="chip${SC.lost?' on':''}" data-sx="rs">${T('Cube ist gelöst','Cube is solved')}</button>`}
+function sxActs(){const p=SX.ph,a=$('#sxa');if(!a)return;a.innerHTML=p=='solve'?`<button class="chip" data-sx="abort">${T('Abbrechen','Cancel')}</button>`:p=='done'?`<button class="big" data-sx="stats">${T('Statistik','Statistics')}</button><button class="chip" data-sx="next">${T('Nächster Solve','Next solve')}</button>`:`<button class="chip" data-sx="ns">${T('Neuer Scramble','New scramble')}</button><button class="chip${SC.lost?' on':''}" data-sx="rs">${T('Cube ist gelöst','Cube is solved')}</button>`}
 function sxSet(p){SX.ph=p;document.body.dataset.sxp=p;const tm=$('#sxtm');tm.className=p=='solve'?'run':p;sxActs();sxLabel()}
 function sxReady(){cfg.vib&&navigator.vibrate&&navigator.vibrate(30);cfg.snd&&beep(660,.08);clearInterval(SX.iT);if(cfg.sxi){SX.i0=performance.now();iS=0;sxSet('insp');setSx('15');SX.iT=setInterval(()=>{const s=15-(performance.now()-SX.i0)/1000;inspSay(15-s);setSx(s>0?String(Math.ceil(s)):s>-2?'+2':'DNF')},100)}else{sxSet('ready');setSx('0.00')}}
 function sxStart(){clearInterval(SX.iT);SX.pen=0;if(SX.ph=='insp'){const o=(performance.now()-SX.i0)/1000-15;SX.pen=o>2?2:o>0?1:0}SX.t0=performance.now();SX.rec=[];sxSet('solve');const f=()=>{if(SX.ph!='solve')return;setSx(F(performance.now()-SX.t0));SX.raf=requestAnimationFrame(f)};f()}
@@ -2776,7 +2776,7 @@ function scOnEv(ev){if(ev.type=='MOVE')scMove(ev.move);else if(ev.type=='GYRO')s
  else if(ev.type=='FACELETS'){if(SC.sync&&ev.facelets&&ev.facelets.length==54){SC.sync=false;if(ev.facelets!=scFl()){SC.st=scFromFl(ev.facelets);SC.g=null;if(C3.r&&$('#rc3w').parentNode.id=='sxc')c3Set(SC.st);if(SX.ph=='scr'){sxGuide();sxEval()}}}}
  else if(ev.type=='BATTERY'){SC.bat=ev.batteryLevel;sxStatus()}else if(ev.type=='DISCONNECT'){scSetMode(null);if(SC.ct0&&Date.now()-SC.ct0<10000){SC.mac='';try{localStorage.removeItem('nt.mac')}catch(e){}const m=T('Der Cube hat die Verbindung sofort getrennt. Schließe CubeStation und andere Apps, die mit dem Cube verbunden sind, schalte den Cube aus und wieder an und verbinde neu. Falls nach der MAC-Adresse gefragt wird: Die steht in CubeStation bei den Cube-Infos.','The cube disconnected right away. Close CubeStation and any other app connected to the cube, turn the cube off and on, then connect again. If you are asked for the MAC address: it is shown in CubeStation under the cube info.');const n=$('#scn');if(n)n.textContent=m;try{toast(m)}catch(e){}}SC.ct0=0}}
 async function scConnect(){try{if(!navigator.bluetooth)throw new Error(sxBtMsg());$('#scn').textContent=T('Bibliothek wird geladen…','Loading library…');const lib=await scLib();$('#scn').textContent=T('Cube wählen…','Pick your cube…');
- const conn=await lib.connectGanCube(async(dev,fb)=>{if(!fb)return null;const m=prompt(T('MAC-Adresse deines Cubes (z. B. AB:12:34:56:78:9A):','Your cube\'s MAC address (e.g. AB:12:34:56:78:9A):'),SC.mac||'');if(m){SC.mac=m.trim();S('nt.mac',SC.mac)}return m?m.trim():null});
+ const conn=await lib.connectGanCube(async(dev,fb)=>{if(!fb)return null;if(SC.mac&&/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(SC.mac))return SC.mac;const m=prompt(T('MAC-Adresse deines Cubes (z. B. AB:12:34:56:78:9A):','Your cube\'s MAC address (e.g. AB:12:34:56:78:9A):'),SC.mac||'');if(m){SC.mac=m.trim();S('nt.mac',SC.mac)}return m?m.trim():null});
  SC.conn=conn;SC.ct0=Date.now();SC.q0inv=null;SC.st=scFresh();scSetMode('ble');if(C3.r)c3Set(SC.st);sxGuide();SC.sync=true;conn.events$.subscribe(scOnEv);
  await conn.sendCubeCommand({type:'REQUEST_FACELETS'});$('#scn').textContent='';sxStatus()}catch(e){$('#scn').textContent=(e&&e.message)||String(e)}}
 /* ---------- analysis: Cross / F2L / OLL / PLL ---------- */
@@ -3676,7 +3676,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v211';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v212';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5265,7 +5265,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v211'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v212'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5293,10 +5293,11 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
- [T('Solve-Analyse für Smart Cubes','Solve analysis for smart cubes'),T('Nach einem Smart-Cube-Solve auf "Analyse ansehen": Replay mit 3D-Würfel und Gyro, Phasen (Cross, F2L, OLL, PLL), Züge pro Sekunde, Pausen und Rotationen. Erkennt deinen OLL- und PLL-Fall und zeigt den Algorithmus. Auch über die Zeitenliste erreichbar.','After a smart cube solve tap "View analysis": replay with 3D cube and gyro, phases (cross, F2L, OLL, PLL), turns per second, pauses and rotations. It recognizes your OLL and PLL case and shows the algorithm. Also reachable from the times list.')],
- [T('Würfel im Replay drehen','Rotate the cube in the replay'),T('Mit dem Finger drehen, Gyro an oder aus, Ansicht zurücksetzen.','Rotate with your finger, gyro on or off, reset the view.')],
- ['#',T('Verbessert','Fixed')],
- [T('Gyro komplett neu','Gyro rebuilt'),T('Die Lage des Smart Cubes wird jetzt richtig berechnet, der Würfel auf dem Bildschirm dreht sich wie deiner in der Hand.','The smart cube orientation is now calculated correctly, the cube on screen turns like the one in your hand.')]];
+ [T('Kamera-Tracking (Beta)','Camera tracking (beta)'),T('Ohne Smart Cube: Tippe oben auf das Kamera-Symbol. Die App kennt deinen Scramble, liest die Würfelseite live und erkennt daraus deine Züge. Danach gibt es die volle Analyse. Gutes Licht hilft, die Seite nicht verdecken.','Without a smart cube: tap the camera icon at the top. The app knows your scramble, reads the cube face live and works out your moves. Then you get the full analysis. Good light helps, do not cover the face.')],
+ [T('Smart-Cube-Ansicht neu','New smart cube view'),T('Der Würfel sieht jetzt aus wie in der Analyse, dreht sich ruhig mit dem Gyro und zeigt M-, E- und S-Züge richtig. Nach dem Solve direkt "Analyse ansehen".','The cube now looks like in the analysis, follows the gyro smoothly and shows M, E and S moves correctly. After the solve tap "View analysis" right away.')],
+ [T('Scramble passt sich an','Scramble adjusts itself'),T('Falsch gedreht? Kein Rückgängig mehr: Der Scramble wird angepasst, du machst einfach weiter.','Turned wrong? No more undo: the scramble adjusts, just keep going.')],
+ [T('MAC-Adresse finden','Find MAC address'),T('Beim Verbinden: "MAC-Adresse finden" sucht sie automatisch oder zeigt dir, wo du sie findest. Einmal gespeichert, wird sie immer benutzt.','When connecting: "Find MAC address" searches for it or shows you where to find it. Once saved, it is always used.')],
+ [T('Solve-Analyse','Solve analysis'),T('Replay mit 3D-Würfel, Phasen, Züge pro Sekunde, Pausen, OLL/PLL-Erkennung. M-Züge werden jetzt als M angezeigt.','Replay with 3D cube, phases, turns per second, pauses, OLL/PLL recognition. M moves now show as M.')]];
 function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu',"What's new")}</b></div><div class="wnl">${(()=>{let n=0;return NEWS.map(([h,d],i)=>h=='#'?`<div class="wnsec">${d}</div>`:`<div class="wni" style="animation-delay:${.08+i*.05}s"><i>${++n}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')})()}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es',"Let's go")}</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',WNV)}catch(er){}sheetClose()}});
 function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==WNV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',WNV);return}if(q('#nx')||q('#intro'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
@@ -6068,7 +6069,7 @@ function toStd(S,cf){for(const r of ROTS){let v=cf.slice();parse(r).forEach(m=>{
 function recog(S,cf,type){try{const LD=LDX();if(!LD||!LD[type])return null;const T=toStd(S,cf);if(!T)return null;const AU=['','U',"U'",'U2'];const ok=type=='oll'?(X=>ollOk(X,[0,-1,0])&&slots(X,[0,-1,0])==4):allOk;
   for(let i=0;i<LD[type].length;i++){const c=LD[type][i];const alg=c.a;for(const y of YS)for(const a of AU){const X=cp(T);run(X,y+' '+a+' '+alg);if(ok(X)||(type=='pll'&&AU.some(b=>{const Z=cp(X);run(Z,b);return allOk(Z)})))return{name:type=='pll'&&!/perm/i.test(c.n)?c.n+'-Perm':c.n,alg,len:parse(alg).length}}}}catch(e){}return null}
 /* ---- Daten eines Solves aufbereiten ---- */
-function decode(s){const mv=String(s.rm||'').trim().split(/\s+/).filter(Boolean).map(x=>{const[a,b]=x.split('@');const m=pm(a);return m?{...m,ms:+b||0}:null}).filter(Boolean);
+function decode(s){const mv=String(s.rm||'').trim().split(/\s+/).filter(Boolean).map(x=>{const[a,b]=x.split('@');const m=pm(a);return m?{...m,ms:+b||0,ap:!!(s.wf&&m.rot)}:null}).filter(Boolean);
  const gy=String(s.gy||'').split(';').filter(Boolean).map(x=>{const[t,w,a,b,c]=x.split(',').map(Number);return{t,q:Qm.n([w,a,b,c])}});return{mv,gy}}
 function gyAt(G,t){if(!G.length)return null;let a=G[0],b=null;for(const k of G){if(k.t<=t)a=k;else{b=k;break}}if(!b)return a.q;const f=Math.max(0,Math.min(1,(t-a.t)/Math.max(1,b.t-a.t)));return Qm.sl(a.q,b.q,f)}
 /* Welche Seite des Würfels zeigt gerade wohin (aus dem Gyro) */
@@ -6078,16 +6079,17 @@ function rotTok(a,b){/* welche Rotation macht aus Lage a die Lage b */const T=['
 function analyse(s){const{mv,gy}=decode(s);if(mv.length<4)return null;const EV=[];
  /* Rotationen aus dem Gyro: Lage muss 250 ms stabil sein */
  let curF=gy.length?frameAt(gy,mv[0].ms-1):null;const rots=[];if(gy.length){let cand=null,ct=0;gy.forEach(g=>{if(g.t>mv.at(-1).ms)return;const f=frameAt(gy,g.t);if(!f||!curF)return;if(f.u!=curF.u||f.f!=curF.f){if(!cand||cand.u!=f.u||cand.f!=f.f){cand=f;ct=g.t}else if(g.t-ct>250){const tk=rotTok(curF,f);if(tk)rots.push({t:ct,tok:tk,from:curF,to:f});curF=f;cand=null}}else cand=null})}
- let ri=0;mv.forEach(m=>{while(ri<rots.length&&rots[ri].t<=m.ms){rots[ri].tok.split(' ').forEach(t=>EV.push({rot:true,disp:t,ms:rots[ri].t,a:1,L:[],deg:0}));ri++}const fr=gy.length?frameAt(gy,m.ms):null;const face=m.t[0];const disp=fr?worldLetter(fr,face)+m.t.slice(1):m.t;EV.push({...m,disp})});
- const S0=solved();run(S0,s.s);const S=cp(S0);const PH=[];let stage='cross',cf=null,ns=0,start=0;const push=(name,end,x)=>{PH.push({name,from:start,to:end,...(x||{})});start=end+1};
- EV.forEach((m,i)=>{if(!m.rot)apply(S,m);if(stage=='cross'){const f=crossFace(S);if(f){cf=f;ns=slots(S,cf);push('Cross',i);stage=ns>=4?'oll':'f2l';if(ns>=4)for(let j=0;j<4;j++)PH.push({name:'F2L '+(j+1),from:i+1,to:i,skip:1})}}
+ let ri=0;mv.forEach(m=>{while(ri<rots.length&&rots[ri].t<=m.ms){rots[ri].tok.split(' ').forEach(t=>EV.push({rot:true,disp:t,ms:rots[ri].t,a:1,L:[],deg:0}));ri++}const fr=gy.length?frameAt(gy,m.ms):null;const face=m.t[0];const disp=fr&&!s.wf?worldLetter(fr,face)+m.t.slice(1):m.t;EV.push({...m,disp})});
+ const SLM={"L' R":"M'","L R'":'M',"L2 R2":'M2',"D' U":"E'","D U'":'E',"D2 U2":'E2',"B F'":'S',"B' F":"S'","B2 F2":'S2'};for(let i=0;i+1<EV.length;i++){const a=EV[i],b=EV[i+1];if(a.rot||b.rot||a.hid||b.hid||b.ms-a.ms>110)continue;const sl=SLM[[a.disp,b.disp].sort().join(' ')];if(sl){a.disp=sl;b.hid=1}}
+ const S0=solved();run(S0,s.s);if(s.co)run(S0,s.co);const S=cp(S0);const PH=[];let stage='cross',cf=null,ns=0,start=0;const push=(name,end,x)=>{PH.push({name,from:start,to:end,...(x||{})});start=end+1};
+ EV.forEach((m,i)=>{if(!m.rot||m.ap)apply(S,m);if(stage=='cross'){const f=crossFace(S);if(f){cf=f;ns=slots(S,cf);push('Cross',i);stage=ns>=4?'oll':'f2l';if(ns>=4)for(let j=0;j<4;j++)PH.push({name:'F2L '+(j+1),from:i+1,to:i,skip:1})}}
   else if(stage=='f2l'){const k=slots(S,cf);if(k>ns){for(let j=ns;j<k;j++){push('F2L '+(PH.filter(p=>/F2L/.test(p.name)).length+1),i)}ns=k;if(k>=4)stage='oll'}}
   else if(stage=='oll'){if(ollOk(S,cf)){const st=stAt(S0,EV,PH.length?PH.at(-1).to+1:0);push('OLL',i,{rec:recog(st,cf,'oll')});stage='pll';if(allOk(S)){push('PLL',i,{skip:1});stage='done'}}}
   else if(stage=='pll'){if(allOk(S)){const st=stAt(S0,EV,PH.at(-1).to+1);push('PLL',i,{rec:recog(st,cf,'pll')});stage='done'}}});
  if(stage!='done'&&start<EV.length)PH.push({name:T('Rest','Rest'),from:start,to:EV.length-1});
- const total=s.t||EV.at(-1).ms;PH.forEach((p,i)=>{const prevEnd=i?(EV[PH[i-1].to]||{ms:0}).ms:0;const seg=EV.slice(p.from,p.to+1);p.t0=prevEnd;p.t1=seg.length?seg.at(-1).ms:prevEnd;p.first=seg.length?seg[0].ms:prevEnd;p.pause=Math.max(0,p.first-prevEnd);p.turns=seg.filter(m=>!m.rot).length;p.rots=seg.filter(m=>m.rot).length;p.moves=seg.map(m=>m.disp).join(' ');p.dur=p.t1-p.t0;p.tps=p.turns/Math.max(.05,(p.t1-p.first)/1000)});
- return{s,EV,PH,S0,gy,total,turns:EV.filter(m=>!m.rot).length,rots:EV.filter(m=>m.rot).length,cf}}
-function stAt(S0,EV,i){const S=cp(S0);for(let k=0;k<i&&k<EV.length;k++)if(!EV[k].rot)apply(S,EV[k]);return S}
+ const total=s.t||EV.at(-1).ms;PH.forEach((p,i)=>{const prevEnd=i?(EV[PH[i-1].to]||{ms:0}).ms:0;const seg=EV.slice(p.from,p.to+1);p.t0=prevEnd;p.t1=seg.length?seg.at(-1).ms:prevEnd;p.first=seg.length?seg[0].ms:prevEnd;p.pause=Math.max(0,p.first-prevEnd);p.turns=seg.filter(m=>!m.rot&&!m.hid).length;p.rots=seg.filter(m=>m.rot).length;p.moves=seg.filter(m=>!m.hid).map(m=>m.disp).join(' ');p.dur=p.t1-p.t0;p.tps=p.turns/Math.max(.05,(p.t1-p.first)/1000)});
+ return{s,EV,PH,S0,gy,total,turns:EV.filter(m=>!m.rot&&!m.hid).length,rots:EV.filter(m=>m.rot).length,cf}}
+function stAt(S0,EV,i){const S=cp(S0);for(let k=0;k<i&&k<EV.length;k++)if(!EV[k].rot||EV[k].ap)apply(S,EV[k]);return S}
 /* ---- Oberfläche ---- */
 const PCOL={'Cross':'#60a5fa','F2L 1':'#34d399','F2L 2':'#2dd4bf','F2L 3':'#a78bfa','F2L 4':'#f472b6','OLL':'#fbbf24','PLL':'#fb7185'};const pc=n=>PCOL[n]||'#94a3b8';
 const f2=ms=>(ms/1000).toFixed(2);
@@ -6099,26 +6101,26 @@ function close(){const r=q('#sa');if(r)r.hidden=true;document.body.style.overflo
 addEventListener('popstate',()=>{const r=q('#sa');if(r&&!r.hidden)close()});
 function orient(){const g=P.gy&&A.gy.length?gyAt(A.gy,P.t):null;const base=g?Qm.mul(HOME,g):HOME;return Qm.n(Qm.mul(P.qu,base))}
 function phaseOf(i){const p=A.PH.find(p=>!p.skip&&i>=p.from&&i<=p.to);return p?p.name:(i<((A.PH[0]||{}).from||0)?T('Inspektion','Inspection'):T('Fertig','Done'))}
-function paint(){if(!A||q('#sa').hidden)return;const i=P.i,m=A.EV[i];let ang=0,mv=null;if(P.play&&m&&!m.rot){const prev=i?A.EV[i-1].ms:0,span=Math.min(140,Math.max(60,m.ms-prev));const k=Math.min(1,(P.t-(m.ms-span))/span);if(k>0){mv=m;ang=m.deg*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2)}}
+function paint(){if(!A||q('#sa').hidden)return;const i=P.i,m=A.EV[i];let ang=0,mv=null;if(P.play&&m&&(!m.rot||m.ap)&&!m.hid){const prev=i?A.EV[i-1].ms:0,span=Math.min(140,Math.max(60,m.ms-prev));const k=Math.min(1,(P.t-(m.ms-span))/span);if(k>0){mv=m;ang=m.deg*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2)}}
  q('#saCube').innerHTML=draw(P.S,mv,ang,orient(),36);q('#saClk').textContent=f2(Math.min(P.t,A.total));const ph=phaseOf(Math.min(i,A.EV.length-1));const b=q('#saPh');b.textContent=ph;b.style.color=pc(ph);
  q('#saNow').textContent=mv?mv.disp:(i>0?A.EV[i-1].disp:'');q('#saHead').style.left=(Math.min(P.t,A.total)/A.total*100)+'%';
  document.querySelectorAll('#saMv span').forEach((s,k)=>{s.classList.toggle('dn',k<i);s.classList.toggle('on',k==i-1)});document.querySelectorAll('#sa .ph').forEach(e=>{const p=A.PH[+e.dataset.p];e.classList.toggle('on',i-1>=p.from&&i-1<=p.to)})}
 function seekIdx(i){P.i=Math.max(0,Math.min(A.EV.length,i));P.t=P.i?A.EV[P.i-1].ms:0;P.S=stAt(A.S0,A.EV,P.i);paint()}
 function seek(t){P.t=Math.max(0,Math.min(A.total,t));let i=0;while(i<A.EV.length&&A.EV[i].ms<=P.t)i++;P.i=i;P.S=stAt(A.S0,A.EV,i);paint()}
-function tick(now){if(!P.play||!A)return;const dt=Math.min(64,now-P.last);P.last=now;P.t+=dt*P.spd;while(P.i<A.EV.length&&P.t>=A.EV[P.i].ms){if(!A.EV[P.i].rot)apply(P.S,A.EV[P.i]);P.i++}if(P.t>=A.total+600){P.play=false;setPl()}paint();if(P.play)requestAnimationFrame(tick)}
+function tick(now){if(!P.play||!A)return;const dt=Math.min(64,now-P.last);P.last=now;P.t+=dt*P.spd;while(P.i<A.EV.length&&P.t>=A.EV[P.i].ms){if(!A.EV[P.i].rot||A.EV[P.i].ap)apply(P.S,A.EV[P.i]);P.i++}if(P.t>=A.total+600){P.play=false;setPl()}paint();if(P.play)requestAnimationFrame(tick)}
 function setPl(){const i=q('#saPlI');if(i)i.innerHTML=P.play?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'}
 const ICX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 function render(){const r=el(),s=A.s,PH=A.PH.filter(p=>!p.skip),tps=A.turns/(A.total/1000),pauses=PH.reduce((a,p)=>a+p.pause,0);const dt=new Date(s.d||Date.now());
  const hist=solves.map((x,i)=>({x,i})).filter(o=>o.x&&o.x.rm).slice(-12).reverse();
  r.innerHTML=`<div class="w">
- <div class="top"><div><h1>${T('Solve-Analyse','Solve analysis')}</h1><div class="sub">${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · Smart Cube${A.gy.length?' · Gyro':''}</div></div><button class="x" data-sa="x" aria-label="${T('Schließen','Close')}">${ICX}</button></div>
- <div class="cd"><div class="tiles"><div class="tile big"><span class="k">${T('Zeit','Time')}</span><b>${F(E(s))}</b></div><div class="tile"><span class="k">${T('Züge','Turns')}</span><b>${A.turns}</b></div><div class="tile"><span class="k">TPS</span><b>${tps.toFixed(2)}</b></div><div class="tile"><span class="k">${T('Rotationen','Rotations')}</span><b>${A.gy.length?A.rots:'–'}</b></div><div class="tile"><span class="k">${T('Pausen','Pauses')}</span><b>${f2(pauses)}<small>s</small></b></div></div>
+ <div class="top"><div><h1>${T('Solve-Analyse','Solve analysis')}</h1><div class="sub">${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · ${s.cam?T('Kamera (Beta)','Camera (beta)'):'Smart Cube'}${A.gy.length?' · Gyro':''}</div></div><button class="x" data-sa="x" aria-label="${T('Schließen','Close')}">${ICX}</button></div>
+ <div class="cd"><div class="tiles"><div class="tile big"><span class="k">${T('Zeit','Time')}</span><b>${F(E(s))}</b></div><div class="tile"><span class="k">${T('Züge','Turns')}</span><b>${A.turns}</b></div><div class="tile"><span class="k">TPS</span><b>${tps.toFixed(2)}</b></div><div class="tile"><span class="k">${T('Rotationen','Rotations')}</span><b>${A.gy.length||s.wf?A.rots:'–'}</b></div><div class="tile"><span class="k">${T('Pausen','Pauses')}</span><b>${f2(pauses)}<small>s</small></b></div></div>
   <div class="scr"><span class="k">Scramble</span><span class="mono">${esc(s.s||'')}</span></div></div>
  <div class="g2"><div class="cd"><div class="stage" id="saSt"><span class="badge" id="saPh"></span><span class="clock" id="saClk">0.00</span><span class="nowmv" id="saNow"></span><div id="saCube"></div><span class="hint" id="saHint">${T('Ziehen zum Drehen','Drag to rotate')}</span>
    <div class="views">${A.gy.length?`<button class="chip sm${P.gy?' on':''}" data-sa="gy">${P.gy?T('Gyro an','Gyro on'):T('Gyro aus','Gyro off')}</button>`:''}<button class="chip sm" data-sa="rv">${T('Ansicht zurück','Reset view')}</button></div></div>
   <div class="tl" id="saTl"><div class="lbls">${PH.map(p=>`<span style="left:${(p.t0+p.t1)/2/A.total*100}%">${p.name.replace('F2L ','')}</span>`).join('')}</div><div class="bar">${PH.map(p=>`<div class="seg" style="width:${(p.t1-p.t0)/A.total*100}%;background:${pc(p.name)}"></div>`).join('')}</div><div class="head" id="saHead"></div></div>
   <div class="ctl"><button class="btn" data-sa="rs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button><button class="btn" data-sa="pv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 6 8 12l7 6z"/></svg></button><button class="btn play" data-sa="pl"><svg id="saPlI" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></button><button class="btn" data-sa="nx"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m9 6 7 6-7 6z"/></svg></button><select class="chip" id="saSpd"><option value=".25">0.25x</option><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></div>
-  <div class="mvs" id="saMv">${A.EV.map((m,k)=>{const p=A.PH.find(p=>!p.skip&&p.from==k);return(p?`<i style="color:${pc(p.name)}">${p.name}</i>`:'')+`<span data-k="${k}"${m.rot?' class="r"':''}>${esc(m.disp)}</span>`}).join('')}</div></div>
+  <div class="mvs" id="saMv">${A.EV.map((m,k)=>{const p=A.PH.find(p=>!p.skip&&p.from==k);return(p?`<i style="color:${pc(p.name)}">${p.name}</i>`:'')+`<span data-k="${k}"${m.rot?' class="r"':''}${m.hid?' hidden':''}>${esc(m.disp)}</span>`}).join('')}</div></div>
  <div class="cd"><div class="sec"><h2>${T('Rekonstruktion','Reconstruction')}</h2><span class="pill">${T('automatisch erkannt','detected automatically')}</span></div>${PH.map(p=>{const j=A.PH.indexOf(p),S=stAt(A.S0,A.EV,p.to+1);const r=p.rec;const perfect=r&&p.turns<=r.len+2;
   const pills=(r?`<span class="pill">${esc(r.name)}</span>`+(perfect?`<span class="pill ok">${T('Perfekt','Perfect')}</span>`:'')+`<span class="pill rec" data-rec="${j}">${perfect?T('Algorithmus ansehen','View algorithm'):T('Empfehlung ansehen','View recommendation')}</span>`:'')+(p.rots?`<span class="pill warn">${p.rots} ${p.rots>1?T('Rotationen','rotations'):T('Rotation','rotation')}</span>`:'')+(!r&&p.pause>450?`<span class="pill warn">${T('lange Pause','long pause')}</span>`:'');
   const skipped=A.PH.filter(x=>x.skip&&x.name==(p.name=='OLL'?'PLL':'')).length;
@@ -6132,7 +6134,7 @@ function render(){const r=el(),s=A.s,PH=A.PH.filter(p=>!p.skip),tps=A.turns/(A.t
  const st=q('#saSt');let d=null;st.onpointerdown=e=>{if(e.target.closest('button'))return;d={x:e.clientX,y:e.clientY};st.setPointerCapture(e.pointerId);q('#saHint').style.opacity=0};st.onpointermove=e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d={x:e.clientX,y:e.clientY};P.qu=Qm.n(Qm.mul(Qm.mul(Qm.ax(0,1,0,dx*.6),Qm.ax(1,0,0,dy*.6)),P.qu));if(!P.play)paint()};st.onpointerup=st.onpointercancel=()=>d=null;
  const tl=q('#saTl');let dn=false;const go=e=>{const b=tl.getBoundingClientRect();seek((e.clientX-b.left)/b.width*A.total)};tl.onpointerdown=e=>{dn=true;P.play=false;setPl();tl.setPointerCapture(e.pointerId);go(e)};tl.onpointermove=e=>{if(dn)go(e)};tl.onpointerup=()=>dn=false;
  q('#saSpd').onchange=e=>P.spd=+e.target.value}
-function graph(PH,pauses){const W=Math.max(300,Math.round((q('#saGr').clientWidth||600))),H=200,pad=24,N=120,xs=[],ys=[],TT=A.total;for(let k=0;k<=N;k++){const t=k/N*TT,w=400;const c=A.EV.filter(m=>!m.rot&&m.ms>t-w/2&&m.ms<=t+w/2).length;xs.push(t);ys.push(c/(w/1000))}
+function graph(PH,pauses){const W=Math.max(300,Math.round((q('#saGr').clientWidth||600))),H=200,pad=24,N=120,xs=[],ys=[],TT=A.total;for(let k=0;k<=N;k++){const t=k/N*TT,w=400;const c=A.EV.filter(m=>!m.rot&&!m.hid&&m.ms>t-w/2&&m.ms<=t+w/2).length;xs.push(t);ys.push(c/(w/1000))}
  const sm=ys.map((v,i)=>(ys[i-1]??v)*.25+v*.5+(ys[i+1]??v)*.25),mx=Math.max(12,...sm),X=t=>pad+t/TT*(W-pad*2),Y=v=>H-pad-v/mx*(H-pad*2);
  let d='M'+X(xs[0])+','+Y(sm[0]);for(let i=1;i<xs.length;i++){const x0=X(xs[i-1]),x1=X(xs[i]);d+=` C${(x0+x1)/2},${Y(sm[i-1])} ${(x0+x1)/2},${Y(sm[i])} ${x1},${Y(sm[i])}`}
  const bands=PH.map(p=>`<rect x="${X(p.t0)}" y="${pad-14}" width="${Math.max(0,X(p.t1)-X(p.t0))}" height="${H-pad*2+14}" fill="${pc(p.name)}" opacity=".07"/><text x="${(X(p.t0)+X(p.t1))/2}" y="${pad-3}" fill="${pc(p.name)}" font-size="11" text-anchor="middle" font-weight="700">${p.name}</text>`).join('');
@@ -6169,6 +6171,325 @@ let lastG=0;window.__saRec=qq=>{try{if(!SX||SX.ph!='solve')return;const n=perfor
 function addBtn(){try{const c=q('#sxrc');if(c&&!c.querySelector('[data-saopen]')){const b=document.createElement('button');b.className='chip saBtn';b.dataset.saopen='last';b.textContent=T('Analyse ansehen','View analysis');c.appendChild(b)}}catch(e){}}
 new MutationObserver(()=>{const c=q('#sxrc');if(c&&!c.querySelector('[data-saopen]')&&SX&&SX.ri>=0&&solves[SX.ri]&&solves[SX.ri].rm)addBtn();const d=q('#ds');if(d&&!d.hidden&&typeof di=='number'&&solves[di]&&solves[di].rm&&!d.querySelector('[data-saopen=di]')){const x=q('#dedit');if(x){const b=document.createElement('button');b.className='chip saBtn';b.dataset.saopen='di';b.textContent=T('Analyse','Analysis');x.insertAdjacentElement('afterend',b)}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-saopen]');if(!b)return;e.preventDefault();e.stopPropagation();open(b.dataset.saopen=='di'?di:SX.ri)},true);
+})();
+</script>
+
+<style>/* v212: Kamera-Tracking (Beta) */
+#cam{position:fixed;inset:0;z-index:92;background:#05070d;color:#eef1fb;font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;overflow:hidden;touch-action:none}
+#cam[hidden]{display:none}
+#cam *{box-sizing:border-box}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+#cam video.mir{transform:scaleX(-1)}
+#cam .vg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,transparent 35%,rgba(3,5,10,.78) 100%),linear-gradient(180deg,rgba(3,5,10,.75),transparent 22%,transparent 62%,rgba(3,5,10,.92));pointer-events:none}
+#cam .tb{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 0}
+#cam .ib{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(10,14,26,.55);backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+#cam .ib svg{width:19px;height:19px}
+#cam .tt{font-weight:750;font-size:15px}#cam .beta{font-size:10px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#4f8cff,#7c5cff);margin-left:6px;vertical-align:2px}
+#cam .sp{flex:1}
+#cam .gd{position:absolute;border-radius:22px;pointer-events:none;transition:left .12s,top .12s,width .12s,height .12s}
+#cam .gd i{position:absolute;width:34px;height:34px;border:3.5px solid #fff;filter:drop-shadow(0 0 8px rgba(79,140,255,.9))}
+#cam .gd i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0;border-radius:18px 0 0 0}#cam .gd i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0;border-radius:0 18px 0 0}#cam .gd i:nth-child(3){left:-3px;bottom:-3px;border-right:0;border-top:0;border-radius:0 0 0 18px}#cam .gd i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0;border-radius:0 0 18px 0}
+#cam .gd.ok i{border-color:#34d399;filter:drop-shadow(0 0 10px rgba(52,211,153,.9))}#cam .gd.lost i{border-color:#fbbf24;filter:drop-shadow(0 0 10px rgba(251,191,36,.9))}
+#cam .cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+#cam .cells b{display:grid;place-items:center}
+#cam .cells b span{width:30%;height:30%;border-radius:50%;border:2.5px solid rgba(255,255,255,.85);box-shadow:0 0 0 3px rgba(0,0,0,.35);transition:background .1s}
+#cam .cells b span.u{background:transparent!important;border-style:dashed;border-color:rgba(255,255,255,.4)}
+#cam .st{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);padding:8px 14px;border-radius:99px;background:rgba(10,14,26,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:650;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
+#cam .st .d{width:8px;height:8px;border-radius:50%;background:#8b93ad;flex:none}#cam .st.ok .d{background:#34d399;box-shadow:0 0 10px #34d399}#cam .st.run .d{background:#ef4444;box-shadow:0 0 10px #ef4444;animation:camb 1s infinite}#cam .st.warn .d{background:#fbbf24}
+@keyframes camb{50%{opacity:.3}}
+#cam .bt{position:absolute;left:0;right:0;bottom:0;padding:0 14px calc(env(safe-area-inset-bottom) + 14px)}
+#cam .row{display:flex;align-items:flex-end;gap:12px}
+#cam .clk{font:800 54px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.03em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#cam .meta{font-size:12px;color:#a9b1cc;margin-top:6px;display:flex;gap:12px}#cam .meta b{color:#fff}
+#cam .mini{width:96px;height:96px;flex:none;margin-left:auto;border-radius:20px;background:rgba(10,14,26,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center}
+#cam .mini svg{width:84px;height:84px;overflow:visible}
+#cam .mvs{margin-top:10px;height:30px;display:flex;gap:6px;overflow:hidden;align-items:center;font:700 15px ui-monospace,Menlo,monospace;mask-image:linear-gradient(90deg,transparent,#000 18%)}
+#cam .mvs span{padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.08);flex:none;animation:camin .25s ease-out}#cam .mvs span:last-child{background:#4f8cff}#cam .mvs span.r{color:#fbbf24}
+@keyframes camin{from{transform:translateY(10px);opacity:0}}
+#cam .scr{margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(10,14,26,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);font:600 15px ui-monospace,Menlo,monospace;line-height:1.5;word-spacing:4px}
+#cam .scr .k{display:block;font:700 10.5px -apple-system,system-ui;letter-spacing:.09em;text-transform:uppercase;color:#8b93ad;margin-bottom:4px;word-spacing:0}
+#cam .acts{display:flex;gap:8px;margin-top:10px}
+#cam .bb{flex:1;height:50px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(10,14,26,.62);backdrop-filter:blur(10px);color:#fff;font:700 15px -apple-system,system-ui;cursor:pointer}
+#cam .bb.p{background:linear-gradient(135deg,#4f8cff,#7c5cff);border:0}#cam .bb.stop{background:#ef4444;border:0}
+#cam .hint{font-size:12px;color:#a9b1cc;margin-top:8px;line-height:1.4}
+#cam .conf{height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:10px}#cam .conf i{display:block;height:100%;background:linear-gradient(90deg,#4f8cff,#34d399);transition:width .2s}
+#cam .err{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#c6cbe0}
+#cam .done{position:absolute;inset:0;background:rgba(5,7,13,.78);backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#cam .done .big{font:900 64px/1 -apple-system,system-ui;letter-spacing:-.04em;background:linear-gradient(135deg,#fff,#a9c3ff);-webkit-background-clip:text;color:transparent}
+#cam .done .sub{color:#a9b1cc;margin:10px 0 22px;font-size:14px}
+#cam .done .acts{width:min(360px,100%)}#cam .done .acts .bb{flex:none;width:100%;height:52px}
+#camE svg{width:17px;height:17px}
+</style>
+<script>
+/* ===== v212: Kamera-Tracking ohne Smart Cube (Beta) ===== */
+(function(){
+/* ---------- Engine: Würfel als 54 Felder ---------- */
+const CE=(()=>{
+const MV={R:[0,[1],-1],L:[0,[-1],1],U:[1,[1],-1],D:[1,[-1],1],F:[2,[1],-1],B:[2,[-1],1],M:[0,[0],1],E:[1,[0],1],S:[2,[0],-1],r:[0,[0,1],-1],l:[0,[-1,0],1],u:[1,[0,1],-1],d:[1,[-1,0],1],f:[2,[0,1],-1],b:[2,[-1,0],1],x:[0,[-1,0,1],-1],y:[1,[-1,0,1],-1],z:[2,[-1,0,1],-1]};
+const pm=t=>{const m=String(t).replace('′',"'").match(/^([RLUDFBMESrludfbxyz])(w?)(2?)('?)(2?)$/);if(!m)return null;let k=m[1];if(m[2])k=k.toLowerCase();const d=MV[k],two=m[3]||m[5];return{t,a:d[0],L:d[1],deg:d[2]*90*(two?2:1)*(m[4]?-1:1)}};
+const rot=(v,a,deg)=>{const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r),[x,y,z]=v;return a==0?[x,y*c-z*s,y*s+z*c]:a==1?[z*s+x*c,y,z*c-x*s]:[x*c-y*s,x*s+y*c,z]};
+const rnd=v=>v.map(Math.round);const NRM=[[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]];
+const SL=[];NRM.forEach((n,f)=>{for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const p=[x,y,z];if(p[0]*n[0]+p[1]*n[1]+p[2]*n[2]==1)SL.push({p,n,f})}});
+const key=(p,n)=>p.join()+'|'+n.join();const IDX={};SL.forEach((s,i)=>IDX[key(s.p,s.n)]=i);
+const PC={};function perm(t){if(PC[t])return PC[t];const m=pm(t);if(!m)return null;const P=new Uint8Array(54);SL.forEach((s,i)=>{let p=s.p,n=s.n;if(m.L.includes(p[m.a])){p=rnd(rot(p,m.a,m.deg));n=rnd(rot(n,m.a,m.deg))}P[i]=IDX[key(p,n)]});return PC[t]=P}
+const ap=(st,P)=>{const o=new Uint8Array(54);for(let i=0;i<54;i++)o[P[i]]=st[i];return o};
+const run=(st,alg)=>{String(alg||'').replace(/[()\[\]]/g,' ').trim().split(/\s+/).filter(Boolean).forEach(t=>{const P=perm(t);if(P)st=ap(st,P)});return st};
+const SOLVED=Uint8Array.from(SL.map(s=>s.f));
+/* Die Kamera schaut auf die Seite, die von dir weg zeigt (z = -1). Bild links = +x, oben = +y. */
+const VIS=SL.map((s,i)=>i).filter(i=>SL[i].n[2]==-1).sort((a,b)=>(SL[b].p[1]-SL[a].p[1])||(SL[b].p[0]-SL[a].p[0]));
+const SUF=['',"'",'2'];const ML=[];
+'UDRL FB'.replace(' ','').split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:s=='2'?1.08:1,k:f})));
+'MES'.split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:1.7,k:f})));
+'rludfb'.split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:1.85,k:f})));
+'xyz'.split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:1.45,k:f,rot:1})));
+ML.forEach(m=>{m.P=perm(m.t);m.I=new Uint8Array(54);for(let i=0;i<54;i++)m.I[m.P[i]]=i;m.Q=Uint8Array.from(VIS,v=>m.I[v])});const INV=ML.filter(m=>VIS.every(i=>m.P[i]==i));const FAST=ML.filter(m=>/^[UDRLFBxyz]/.test(m.t));
+const solvedQ=st=>{for(let f=0;f<6;f++){const c=st[f*9];for(let k=1;k<9;k++)if(st[f*9+k]!=c)return false}return true};
+const ORI=[];['','x','x2',"x'",'z',"z'"].forEach(a=>['','y','y2',"y'"].forEach(b=>ORI.push((a+' '+b).trim())));
+const hk=st=>String.fromCharCode.apply(null,st);
+return{pm,perm,ap,run,SOLVED,VIS,ML,INV,FAST,solvedQ,ORI,hk,SL}})();
+/* ---------- Tracker: mehrere Möglichkeiten gleichzeitig ---------- */
+function Tracker(cands){this.H=cands.map(o=>({st:o.st,c:0,nd:null,o:o.o}));this.lost=0;this.steps=0}
+const mis=(st,obs)=>{let m=0;for(let k=0;k<9;k++){const o=obs[k];if(o>=0&&st[CE.VIS[k]]!=o)m++}return m};
+Tracker.prototype.step=function(obs,t){let kn=0;for(const o of obs)if(o>=0)kn++;if(kn<7)return'weak';
+ /* weiches Verfahren: Kosten für Züge und für Felder, die nicht passen. Erst nur die 9 sichtbaren Felder prüfen (schnell). */
+ const MP=4,lim=kn==9?1:0;const seen=new Map();const VIS=CE.VIS;const ix=new Uint8Array(9);
+ const mq=(st,idx)=>{let m=0;for(let k=0;k<9;k++){const o=obs[k];if(o>=0&&st[idx[k]]!=o){if(++m>lim)return 9}}return m};
+ const put=(st,c,nd,o,m)=>{c+=m*MP;const k=CE.hk(st);const x=seen.get(k);if(x&&x.c<=c)return;seen.set(k,{st,c,nd,o,m})};
+ const base=this.H.slice().sort((a,b)=>a.c-b.c);const b0=base[0].c;const live=base.filter(h=>h.c<b0+9);
+ for(const h of live){const m0=mq(h.st,VIS);if(m0<=lim)put(h.st,h.c,h.nd,h.o,m0);for(const M of CE.ML){const m=mq(h.st,M.Q);if(m<=lim)put(CE.ap(h.st,M.P),h.c+M.c,{m:M.t,t,p:h.nd,r:M.rot},h.o,m)}}
+ const two=(h,A,B,extra,nd)=>{for(let k=0;k<9;k++)ix[k]=A.I[B.Q[k]];const m=mq(h.st,ix);if(m<=lim)put(CE.ap(CE.ap(h.st,A.P),B.P),h.c+A.c+B.c+extra,nd,h.o,m)};
+ for(const h of live.slice(0,40))for(const A of CE.INV)for(const M of CE.ML){if(M.k==A.k)continue;two(h,A,M,.6,{m:M.t,t,r:M.rot,p:{m:A.t,t:t-80,p:h.nd}})}
+ const bestM=()=>{let b=9;for(const x of seen.values())if(x.m<b)b=x.m;return b};let best=bestM();
+ for(const h of live.slice(0,best>0?40:20))for(const A of CE.ML)for(const B of CE.ML){if(B.k==A.k)continue;two(h,A,B,0,{m:B.t,t,r:B.rot,p:{m:A.t,t:t-70,r:A.rot,p:h.nd}})}
+ best=bestM();
+ if(best>0){const L3=CE.FAST.concat(CE.INV);for(const h of live.slice(0,this.lost?10:5))for(const A of L3)for(const B of CE.FAST){if(B.k==A.k)continue;for(const C3 of CE.FAST){if(C3.k==B.k)continue;for(let k=0;k<9;k++)ix[k]=A.I[B.I[C3.Q[k]]];const m=mq(h.st,ix);if(m==0)put(CE.ap(CE.ap(CE.ap(h.st,A.P),B.P),C3.P),h.c+A.c+B.c+C3.c+.5,{m:C3.t,t,r:C3.rot,p:{m:B.t,t:t-60,r:B.rot,p:{m:A.t,t:t-120,r:A.rot,p:h.nd}}},h.o,0)}}best=bestM()}
+ if(!seen.size){this.lost++;return'lost'}
+ const out=[...seen.values()].sort((a,b)=>a.c-b.c).slice(0,200);
+ const moved=out[0].nd!==base[0].nd;
+ if(!moved&&best==0){const sn=new Map(out.map(h=>[CE.hk(h.st),h]));for(const h of out.slice(0,40))for(const M of CE.INV){const s2=CE.ap(h.st,M.P),k=CE.hk(s2);if(!sn.has(k))sn.set(k,{st:s2,c:h.c+M.c+.6,nd:{m:M.t,t,p:h.nd},o:h.o,m:0})}this.H=[...sn.values()].sort((a,b)=>a.c-b.c).slice(0,200)}else this.H=out;
+ this.lost=best>0?this.lost+1:0;this.steps++;return moved?'move':'same'};
+Tracker.prototype.best=function(){return this.H.slice().sort((a,b)=>a.c-b.c)[0]};
+Tracker.prototype.moves=function(h){h=h||this.best();const out=[];let n=h&&h.nd;while(n){out.push({m:n.m,t:n.t,r:n.r});n=n.p}return out.reverse()};
+/* Züge zusammenfassen: R R -> R2, R R' -> weg */
+function tidy(ms){const out=[];const val={'':1,"'":3,'2':2};ms.forEach(x=>{const l=out[out.length-1];const f=x.m[0],s=x.m.slice(1);if(l&&l.m[0]==f&&x.t-l.t<450){const v=(val[l.m.slice(1)]+val[s])%4;if(!v)out.pop();else{l.m=f+['',"",'2',"'"][v];l.t=x.t}}else out.push({...x})});return out}
+window.NTCamEngine={CE,Tracker,tidy,mis};
+/* ---------- Farben lesen ---------- */
+const CN=['#ffffff','#ef3333','#22b04a','#ffd526','#ff8a1f','#2a5cff'];
+function hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx==r)h=((g-b)/d)%6;else if(mx==g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]}
+let CAL=null;/* gelernte Farben je Farbe: [cos h, sin h, s, v] */
+const hv=h=>[Math.cos(h*Math.PI/180),Math.sin(h*Math.PI/180)];
+function cls(r,g,b){const[h,s,v]=hsv(r,g,b);if(v<.16)return-1;if(s>=.24&&s<.42)return-1;if(s<.24&&v<.5)return-1;
+ if(CAL){const[hx,hy]=hv(h);let bi=-1,bd=1e9;CAL.forEach((c,i)=>{if(!c)return;let d;if(i==0)d=Math.abs(s-c[2])*2.2+Math.abs(v-c[3])*.6+(s>.3?1:0);else{if(s<.3){d=9}else{const dh=Math.hypot(hx-c[0],hy-c[1]);d=dh*1.6+Math.abs(s-c[2])*.8+Math.abs(v-c[3])*.3}}if(d<bd){bd=d;bi=i}});if(bd<.5)return bi}
+ if(s<.24&&v>.5)return 0;
+ if(h<12||h>335)return 1;if(h<38)return 4;if(h<74)return 3;if(h<170)return 2;if(h<262)return 5;if(h>315)return 1;return-1}
+function learn(samples,cols){const nc=(CAL||[]).slice();const acc=Array.from({length:6},()=>[]);samples.forEach((x,i)=>{if(cols[i]>=0&&x&&cls(...hsvInv(x))==cols[i])acc[cols[i]].push(x)});
+ acc.forEach((a,i)=>{if(!a.length)return;let cx=0,cy=0,s=0,v=0;a.forEach(([h,ss,vv])=>{const[x,y]=hv(h);cx+=x;cy+=y;s+=ss;v+=vv});const n=a.length,l=Math.hypot(cx,cy)||1;const m=[cx/l,cy/l,s/n,v/n];const o=nc[i];nc[i]=o?(()=>{const x=o[0]*.8+m[0]*.2,y=o[1]*.8+m[1]*.2,L=Math.hypot(x,y)||1;return[x/L,y/L,o[2]*.8+m[2]*.2,o[3]*.8+m[3]*.2]})():m});CAL=nc}
+/* hsv zurück in rgb (nur für die Prüfung beim Lernen) */
+function hsvInv([h,s,v]){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}return[(r+m)*255,(g+m)*255,(b+m)*255]}
+/* ---------- Oberfläche ---------- */
+const q=s=>document.querySelector(s);const f2=ms=>(ms/1000).toFixed(2);
+const IC={x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',fl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.6"/></svg>'};
+let C=null;
+function el(){let r=q('#cam');if(r)return r;r=document.createElement('div');r.id='cam';r.hidden=true;document.body.appendChild(r);return r}
+function newScr(){try{return scr()}catch(e){return"R U R' U'"}}
+async function open(sc){const r=el();C={ph:'scr',fm:(()=>{try{return localStorage.getItem('nt.camf')||'user'}catch(e){return'user'}})(),scr:typeof sc=='string'?sc:newScr(),hist:[],stab:null,stabN:0,last:null,tr:null,t0:0,raf:0,conf:0,box:null,res:null};
+ r.innerHTML=`<video playsinline muted autoplay></video><canvas id="camC" width="96" height="96" hidden></canvas><div class="vg"></div>
+ <div class="gd" id="camG"><i></i><i></i><i></i><i></i><div class="cells">${'<b><span class="u"></span></b>'.repeat(9)}</div></div>
+ <div class="tb"><button class="ib" data-cm="x" aria-label="${T('Schließen','Close')}">${IC.x}</button><div class="tt">${T('Kamera-Tracking','Camera tracking')}<span class="beta">BETA</span></div><span class="sp"></span><button class="ib" data-cm="fl" aria-label="${T('Kamera wechseln','Switch camera')}">${IC.fl}</button></div>
+ <div class="st" id="camS"><span class="d"></span><span id="camSt"></span></div>
+ <div class="bt"><div class="row"><div><div class="clk" id="camT">0.00</div><div class="meta" id="camM"></div></div><div class="mini" id="camQ"></div></div>
+ <div class="mvs" id="camV"></div><div id="camB"></div><div class="conf"><i id="camK" style="width:0"></i></div></div>`;
+ r.hidden=false;document.body.style.overflow='hidden';try{history.pushState({cam:1},'')}catch(e){}
+ ui();await start()}
+async function start(){stopCam();const v=q('#cam video');try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:C.fm,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}},audio:false});C.stream=s;v.srcObject=s;v.classList.toggle('mir',C.fm=='user');await v.play().catch(()=>{});loop()}catch(e){q('#cam .bt').insertAdjacentHTML('beforebegin',`<div class="err"><div><b>${T('Kein Kamera-Zugriff','No camera access')}</b><div class="hint">${T('Erlaube die Kamera in den Browser-Einstellungen und öffne das Tracking nochmal.','Allow the camera in your browser settings and open tracking again.')}</div></div></div>`)}}
+function stopCam(){try{cancelAnimationFrame(C.raf);C.stream&&C.stream.getTracks().forEach(t=>t.stop())}catch(e){}}
+function close(){stopCam();const r=q('#cam');if(r){r.hidden=true;r.innerHTML=''}document.body.style.overflow='';C=null}
+addEventListener('popstate',()=>{const r=q('#cam');if(r&&!r.hidden)close()});
+function status(txt,k){const s=q('#camS');if(!s)return;s.className='st '+(k||'');q('#camSt').textContent=txt}
+function expect(){/* Erwartete Seite nach dem Scramble, alle 24 Lagen */return CE.ORI.map(o=>({o,st:CE.run(CE.run(CE.SOLVED,C.scr),o)}))}
+function ui(){if(!C)return;const b=q('#camB');if(C.ph=='scr'){b.innerHTML=`<div class="scr"><span class="k">${T('1. Scramble','1. Scramble')}</span>${C.scr}</div><div class="hint">${T('Weiß oben, Grün zu dir. Dann halte den Würfel so, dass die Kamera die Rückseite sieht (die Seite, die von dir weg zeigt). Nicht verdecken, gutes Licht. Der Timer startet beim ersten Zug.','White on top, green facing you. Then hold the cube so the camera sees the back face (the side pointing away from you). Do not cover it, good light. The timer starts on the first move.')}</div><div class="acts"><button class="bb" data-cm="ns">${T('Neuer Scramble','New scramble')}</button></div>`;status(T('Suche die Würfelseite …','Looking for the cube face …'))}
+ else if(C.ph=='ready'){b.innerHTML=`<div class="hint">${T('Erkannt. Leg los, der Timer startet beim ersten Zug.','Locked. Go, the timer starts on the first move.')}</div><div class="acts"><button class="bb" data-cm="rs">${T('Zurück','Back')}</button></div>`;status(T('Bereit','Ready'),'ok')}
+ else if(C.ph=='solve'){b.innerHTML=`<div class="acts"><button class="bb stop" data-cm="st">${T('Stopp','Stop')}</button></div>`;status(T('Tracking läuft','Tracking'),'run')}
+ else if(C.ph=='done'){const R=C.res;q('#cam').insertAdjacentHTML('beforeend',`<div class="done" id="camD"><div class="k" style="color:#8b93ad;font-size:12px;letter-spacing:.09em;font-weight:700">${R.ok?T('GELÖST','SOLVED'):T('GESTOPPT','STOPPED')}</div><div class="big">${f2(R.t)}</div><div class="sub">${R.n} ${T('Züge','turns')} · ${(R.n/Math.max(.1,R.t/1000)).toFixed(2)} TPS${R.ok?'':' · '+T('Tracking nicht vollständig','tracking incomplete')}</div><div class="acts" style="flex-direction:column"><button class="bb p" data-cm="an">${T('Analyse ansehen','View analysis')}</button><button class="bb" data-cm="nx">${T('Nächster Solve','Next solve')}</button></div></div>`);b.innerHTML=''}}
+/* Rahmen: mittig, quadratisch; folgt dem Würfel, wenn er erkannt wird */
+function frameBox(){const r=q('#cam').getBoundingClientRect(),s=Math.min(r.width*.68,r.height*.42,360);return{x:(r.width-s)/2,y:Math.max(110,r.height*.36-s/2),s}}
+function toRaw(v,b){const r=q('#cam').getBoundingClientRect();const vw=v.videoWidth,vh=v.videoHeight,sc=Math.max(r.width/vw,r.height/vh),ox=(r.width-vw*sc)/2,oy=(r.height-vh*sc)/2;let x=b.x;if(C.fm=='user')x=r.width-b.x-b.s;return{x:(x-ox)/sc,y:(b.y-oy)/sc,s:b.s/sc}}
+/* Würfel im Bild suchen: Rahmen passt sich an Größe und Lage an */
+function follow(v){const f=frameBox(),e=f.s*1.6,reg={x:f.x+f.s/2-e/2,y:f.y+f.s/2-e/2,s:e};const R=toRaw(v,reg),N=80;let cv=C.fc;if(!cv){cv=C.fc=document.createElement('canvas');cv.width=cv.height=N}const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,R.x,R.y,R.s,R.s,0,0,N,N);const d=cx.getImageData(0,0,N,N).data;const xs=[],ys=[];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;const[h,sa,va]=hsv(d[i],d[i+1],d[i+2]);if((sa>.5&&va>.35)||(sa<.18&&va>.8)){xs.push(x);ys.push(y)}}
+ if(xs.length<N*N*.08)return;xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const p=(A,k)=>A[Math.floor(A.length*k)];const x0=p(xs,.01),x1=p(xs,.99),y0=p(ys,.01),y1=p(ys,.99);const w=x1-x0,hh=y1-y0;if(w<N*.18||hh<N*.18||w/hh>1.45||hh/w>1.45){return}
+ let sz=Math.max(w,hh)*1.05,cxp=(x0+x1)/2,cyp=(y0+y1)/2;/* Bildschirm ist bei der Frontkamera gespiegelt */const k=e/N;let dx=cxp*k;if(C.fm=='user')dx=e-dx;const nb={x:reg.x+dx-sz*k/2,y:reg.y+cyp*k-sz*k/2,s:sz*k};const o=C.box||f;const a=.22;C.box={x:o.x+(nb.x-o.x)*a,y:o.y+(nb.y-o.y)*a,s:o.s+(nb.s-o.s)*a}}
+function read(v){const cv=q('#camC'),N=96,cx=cv.getContext('2d',{willReadFrequently:true});const b=C.box||frameBox();const R=toRaw(v,b);cx.drawImage(v,R.x,R.y,R.s,R.s,0,0,N,N);const d=cx.getImageData(0,0,N,N).data;const obs=[],raw=[];
+ for(let k=0;k<9;k++){const rr=Math.floor(k/3),cc=k%3;/* Kamera-Bild: links = +x */let sr=0,sg=0,sb=0,n=0;const x0=Math.round((cc+.3)*N/3),x1=Math.round((cc+.7)*N/3),y0=Math.round((rr+.3)*N/3),y1=Math.round((rr+.7)*N/3);const px=[];for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2){const i=(y*N+x)*4;px.push([d[i],d[i+1],d[i+2]])}
+  px.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));const mid=px.slice(Math.floor(px.length*.2),Math.ceil(px.length*.8));mid.forEach(p=>{sr+=p[0];sg+=p[1];sb+=p[2];n++});sr/=n;sg/=n;sb/=n;
+  /* Gleichmäßigkeit: Finger/Kanten ergeben stark gemischte Farben */let va=0;mid.forEach(p=>{va+=Math.abs(p[0]-sr)+Math.abs(p[1]-sg)+Math.abs(p[2]-sb)});va/=n;
+  const c=va>95?-1:cls(sr,sg,sb);obs.push(c);raw.push(hsv(sr,sg,sb))}
+ /* Bildschirm ist bei der Frontkamera gespiegelt */
+ const cells=q('#camG .cells').children;for(let k=0;k<9;k++){const rr=Math.floor(k/3),cc=k%3,dk=C.fm=='user'?rr*3+(2-cc):k;const sp=cells[dk].firstChild;const c=obs[k];sp.className=c<0?'u':'';sp.style.background=c<0?'':CN[c]}
+ return{obs,raw}}
+function setBox(){const g=q('#camG'),b=C.box||frameBox();g.style.left=b.x+'px';g.style.top=b.y+'px';g.style.width=b.s+'px';g.style.height=b.s+'px'}
+function loop(){const v=q('#cam video');const f=()=>{if(!C||q('#cam').hidden)return;C.raf=requestAnimationFrame(f);if(!v.videoWidth||v.readyState<2)return;try{if(!C.fz)follow(v)}catch(e){}setBox();const{obs,raw}=read(v);tick(obs,raw)};C.raf=requestAnimationFrame(f)}
+const same=(a,b)=>a&&b&&a.every((x,i)=>x==b[i]);
+function tick(obs,raw){const now=performance.now();const kn=obs.filter(x=>x>=0).length;q('#camK').style.width=Math.round(kn/9*100)+'%';
+ if(C.ph=='solve')q('#camT').textContent=f2(now-C.t0);
+ if(window.__camDbg2&&C.ph!='scr')__camDbg2.push(obs.join(',')); /* Lesung muss kurz stabil sein */
+ if(same(obs,C.stab))C.stabN++;else{C.stab=obs.slice();C.stabN=1;C.stabT=now}
+ if(C.stabN<3)return;
+ if(C.ph=='scr'){if(kn<8)return;const E=expect().map(e=>({...e,m:NTCamEngine.mis(e.st,obs)}));const ok=E.filter(e=>e.m==0);if(ok.length&&ok.length<=4){C.ori=ok.length==1?ok[0].o:null;C.tr=new Tracker(ok.map(e=>({st:e.st,o:e.o})));C.last=obs.slice();C.lockN=(C.lockN||0)+1;learn(raw,obs);if(C.lockN>=4){C.ph='ready';q('#camG').className='gd ok';ui();vib(30)}}else{C.lockN=0;if(kn==9&&C.stabN==6)status(T('Seite passt nicht zum Scramble. Richtig gescrambelt? Weiß oben, Grün zu dir.','Face does not match the scramble. Scrambled correctly? White top, green facing you.'),'warn')}return}
+ if(same(obs,C.last))return;
+ const res=C.tr.step(obs,now);if(window.__camDbg)__camDbg.push(obs.join('')+':'+res);
+ if(res=='weak')return;
+ if(res=='lost'){q('#camG').className='gd lost';if(C.tr.lost>4)status(T('Unsicher, halte die Seite ruhig in den Rahmen','Unsure, hold the face steady in the frame'),'warn');return}
+ q('#camG').className='gd ok';C.last=obs.slice();
+ const b=C.tr.best();try{learn(raw,Array.from(CE.VIS,i=>b.st[i]))}catch(e){}
+ if(res=='move'){if(C.ph=='ready'){C.ph='solve';const ms=C.tr.moves();C.t0=(ms.length?ms[0].t:now)-180;ui();vib(15)}
+  paintMoves();if(C.ph=='solve'&&CE.solvedQ(b.st)&&new Set(obs.filter(x=>x>=0)).size==1)finish(true)}}
+function paintMoves(){const ms=tidy(C.tr.moves());const v=q('#camV');v.innerHTML=ms.slice(-14).map(m=>`<span${m.r?' class="r"':''}>${m.m}</span>`).join('');const b=C.tr.best();try{q('#camQ').innerHTML=window.NTCube&&b?mini(b.st):''}catch(e){}
+ const n=ms.filter(m=>!m.r).length;q('#camM').innerHTML=`<span><b>${n}</b> ${T('Züge','turns')}</span>`}
+function mini(st){/* kleines 3D-Bild des erkannten Zustands */const S=CE.SL.map((s,i)=>({p:s.p.slice(),n:s.n.slice(),f:st[i]}));try{return NTCube.draw(S,null,0,'r')}catch(e){return''}}
+function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
+function finish(ok){if(!C||C.ph=='done')return;const now=performance.now();const ms=tidy(C.tr.moves());const end=ok&&ms.length?ms.at(-1).t:now;const t=Math.max(1,Math.round(end-C.t0));
+ const b=C.tr.best();
+ const rm=ms.map(m=>m.m+'@'+Math.max(0,Math.round(m.t-C.t0))).join(' ');
+ const s={t,p:0,s:C.scr,d:Date.now(),rm,wf:1,cam:1};const ori=(b&&b.o)||C.ori||'';if(ori)s.co=ori;
+ solves.push(s);try{save();render()}catch(e){}C.res={t,n:ms.filter(m=>!m.r).length,ok,i:solves.length-1};C.ph='done';try{celebrate&&ok&&celebrate()}catch(e){}ui()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b||!C)return;const a=b.dataset.cm;
+ if(a=='x'){close();try{history.back()}catch(x){}}
+ else if(a=='fl'){C.fm=C.fm=='user'?'environment':'user';try{localStorage.setItem('nt.camf',C.fm)}catch(x){}start()}
+ else if(a=='ns'){C.scr=newScr();C.lockN=0;ui()}
+ else if(a=='rs'){C.ph='scr';C.lockN=0;q('#camG').className='gd';ui()}
+ else if(a=='st')finish(false)
+ else if(a=='an'){const i=C.res.i;close();try{history.back()}catch(x){}setTimeout(()=>{try{saOpen(i)}catch(x){}},60)}
+ else if(a=='nx'){const d=q('#camD');d&&d.remove();C.scr=newScr();C.ph='scr';C.tr=null;C.last=null;C.lockN=0;C.res=null;q('#camT').textContent='0.00';q('#camV').innerHTML='';q('#camM').innerHTML='';q('#camQ').innerHTML='';q('#camG').className='gd';ui()}});
+/* Orientierung beim Erkennen merken (für die Analyse) */
+window.camOpen=open;window.__camC=()=>C;
+/* ---------- Einstiege ---------- */
+function addEntries(){const hd=q('#sxe');if(hd&&!q('#camE')){const b=document.createElement('button');b.className='pill';b.id='camE';b.setAttribute('aria-label',T('Kamera-Tracking','Camera tracking'));b.innerHTML=IC.cam;hd.insertAdjacentElement('afterend',b)}
+ const n=q('#scsim');if(n&&!q('#camX')){const b=document.createElement('button');b.className='chip';b.id='camX';b.textContent=T('Kamera (Beta)','Camera (beta)');n.insertAdjacentElement('afterend',b)}
+ const so=q('#sco');if(so&&!q('#camY')){const b=document.createElement('button');b.className='chip';b.id='camY';b.textContent=T('Kamera-Tracking (Beta)','Camera tracking (beta)');so.insertAdjacentElement('afterend',b)}}
+addEntries();setTimeout(addEntries,1500);
+document.addEventListener('click',e=>{const b=e.target.closest('#camE,#camX,#camY');if(!b)return;e.preventDefault();e.stopPropagation();try{if(typeof sxClose=='function'&&SX&&SX.open)sxClose()}catch(x){}open()},true);
+})();
+</script>
+
+
+
+
+<style>/* v212: Smart-Cube-Ansicht neu */
+body.sx #sx{background:radial-gradient(900px 520px at 12% -10%,rgba(79,140,255,.16),transparent 60%),radial-gradient(700px 520px at 110% 8%,rgba(124,92,255,.14),transparent 60%),#070a12;color:#eef1fb}
+#sx .card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0)),rgba(15,20,34,.86);border:1px solid #1f2840;border-radius:20px;backdrop-filter:blur(10px)}
+#sxh .pill{background:rgba(20,27,45,.85);border:1px solid #1f2840;border-radius:99px;color:#eef1fb}
+#sxt{font-size:16px!important;letter-spacing:.01em}
+#sxs{min-height:118px!important}
+#sxst .gd{display:flex;flex-wrap:wrap;gap:6px 7px;font:700 19px ui-monospace,SFMono-Regular,Menlo,monospace!important;justify-content:center}
+#sxst .gt{padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.04);color:#cfd5ea;transition:all .18s}
+#sxst .gt.cur{background:linear-gradient(135deg,#4f8cff,#7c5cff);color:#fff;transform:scale(1.12);text-shadow:none;box-shadow:0 6px 20px -6px rgba(79,140,255,.9)}
+#sxs.adj{border-color:rgba(251,191,36,.55)!important}#sxs.adj .gm{color:#fbbf24}
+#sxst .gm b{color:#fff}
+body.sxble #sxc #rc3w,body.sxble #sxc .msg{display:none!important}body:not(.sxble) #sxv{display:none!important}
+#sxv{position:relative;width:min(100cqw,100cqh,420px);aspect-ratio:1;display:grid;place-items:center;touch-action:none;cursor:grab;border-radius:26px;background:radial-gradient(closest-side,rgba(79,140,255,.2),transparent 75%)}
+#sxv svg{width:84%;height:84%;overflow:visible;filter:drop-shadow(0 22px 32px rgba(0,0,0,.6))}
+#sxv .vb{position:absolute;bottom:4px;right:4px;display:flex;gap:6px}
+#sxv .vb button{appearance:none;border:1px solid #1f2840;background:rgba(20,27,45,.85);color:#c6cbe0;border-radius:99px;padding:6px 11px;font:600 12px -apple-system,system-ui;cursor:pointer}
+#sxv .lm{position:absolute;top:6px;right:8px;font:800 22px ui-monospace,Menlo,monospace;color:#a9c3ff;min-height:26px}
+#sxtm{font-weight:800!important;letter-spacing:-.03em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#sxtm.done{background:linear-gradient(135deg,#fff,#a9c3ff);-webkit-background-clip:text;color:transparent!important}
+#sxa{gap:8px}#sxa .chip{border-radius:99px;padding:10px 16px;background:rgba(20,27,45,.85);border:1px solid #1f2840;color:#eef1fb}
+#sxa .big{background:linear-gradient(135deg,#4f8cff,#7c5cff)!important;color:#fff!important;box-shadow:0 10px 26px -10px rgba(79,140,255,.9)}
+#sxn{background:rgba(12,16,28,.96)!important}
+#macm{position:fixed;inset:0;z-index:96;background:rgba(3,5,10,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#macm[hidden]{display:none}
+#macm .mb{width:min(460px,100%);max-height:90vh;overflow:auto;background:#0f1422;border:1px solid #1f2840;border-radius:24px;padding:18px;color:#eef1fb;font-family:-apple-system,system-ui,sans-serif;margin-bottom:env(safe-area-inset-bottom)}
+#macm h3{margin:0 0 4px;font-size:18px}#macm p{margin:6px 0;font-size:13.5px;color:#a9b1cc;line-height:1.45}
+#macm .mv{margin:12px 0;padding:14px;border-radius:16px;background:#141b2d;border:1px solid #1f2840;font:800 22px ui-monospace,Menlo,monospace;text-align:center;letter-spacing:.04em}
+#macm input{width:100%;box-sizing:border-box;margin:8px 0;padding:13px 14px;border-radius:14px;border:1px solid #1f2840;background:#141b2d;color:#fff;font:700 17px ui-monospace,Menlo,monospace;text-transform:uppercase}
+#macm .ab{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#macm button.b{flex:1;min-width:120px;height:46px;border-radius:14px;border:1px solid #1f2840;background:#141b2d;color:#fff;font:700 14px -apple-system,system-ui;cursor:pointer}
+#macm button.b.p{background:linear-gradient(135deg,#4f8cff,#7c5cff);border:0}
+#macm ol{margin:6px 0 0;padding-left:20px;font-size:13.5px;color:#c6cbe0;line-height:1.5}
+#macm .sec{margin-top:14px;padding-top:12px;border-top:1px solid #1f2840}
+#macm .k{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#8b93ad}
+#macm .er{color:#fbbf24}
+#macm code{font:600 12.5px ui-monospace,Menlo,monospace;background:#141b2d;padding:2px 6px;border-radius:6px}
+</style>
+<script>
+/* ===== v212: Smart-Cube-Ansicht wie in der Analyse, Scramble anpassen, M-Züge, MAC-Adresse finden ===== */
+(function(){
+const q=s=>document.querySelector(s);
+const MV={R:[0,[1],-1],L:[0,[-1],1],U:[1,[1],-1],D:[1,[-1],1],F:[2,[1],-1],B:[2,[-1],1]};
+const pm=t=>{const d=MV[t[0]];if(!d)return null;return{t,a:d[0],L:d[1],deg:d[2]*90*(t[1]=='2'?2:1)*(t[1]=="'"?-1:1)}};
+const rot=(v,a,deg)=>{const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r),[x,y,z]=v;return a==0?[x,y*c-z*s,y*s+z*c]:a==1?[z*s+x*c,y,z*c-x*s]:[x*c-y*s,x*s+y*c,z]};
+const rnd=v=>v.map(Math.round);const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const Qm={mul:(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]],ax:(x,y,z,deg)=>{const h=deg*Math.PI/360,s=Math.sin(h);return[Math.cos(h),x*s,y*s,z*s]},rv:(q,v)=>{const[w,x,y,z]=q,ix=w*v[0]+y*v[2]-z*v[1],iy=w*v[1]+z*v[0]-x*v[2],iz=w*v[2]+x*v[1]-y*v[0],iw=-x*v[0]-y*v[1]-z*v[2];return[ix*w+iw*-x+iy*-z-iz*-y,iy*w+iw*-y+iz*-x-ix*-z,iz*w+iw*-z+ix*-y-iy*-x]},n:q=>{const l=Math.hypot(...q)||1;return q.map(x=>x/l)},sl:(a,b,t)=>{let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(x=>-x);d=-d}if(d>.9995)return Qm.n(a.map((x,i)=>x+(b[i]-x)*t));const th=Math.acos(d),s=Math.sin(th);return a.map((x,i)=>(x*Math.sin((1-t)*th)+b[i]*Math.sin(t*th))/s)}};
+const HOME=Qm.n(Qm.mul(Qm.ax(1,0,0,28),Qm.ax(0,1,0,-32)));
+const tang=n=>{const a=n.findIndex(v=>v);const t1=[0,0,0],t2=[0,0,0];t1[(a+1)%3]=1;t2[(a+2)%3]=1;return[t1,t2]};
+const FC=()=>(window.cfg&&cfg.fc)||['#fff','#e33','#2b4','#fd3','#f82','#24f'];
+function draw(S,mvs,ang,qo,k){const fc=FC(),P=[];const O=v=>Qm.rv(qo,v);
+ S.forEach(s=>{const mv=mvs&&mvs.find(m=>m.L.includes(s.p[m.a]));const T=v=>O(mv?rot(v,mv.a,ang*mv.deg):v);const nn=T(s.n);if(nn[2]<.02)return;const[t1,t2]=tang(s.n);
+  const mk=h=>[[-h,-h],[h,-h],[h,h],[-h,h]].map(([i,j])=>T([s.p[0]+s.n[0]*.5+t1[0]*i+t2[0]*j,s.p[1]+s.n[1]*.5+t1[1]*i+t2[1]*j,s.p[2]+s.n[2]*.5+t1[2]*i+t2[2]*j]));
+  const c=T([s.p[0]+s.n[0]*.5,s.p[1]+s.n[1]*.5,s.p[2]+s.n[2]*.5]);P.push({d:c[2],b:mk(.5),s:mk(.41),c:fc[s.f],l:dot(nn,[.35,.85,.4])})});
+ P.sort((a,b)=>a.d-b.d);const pt=q=>q.map(v=>(v[0]*k).toFixed(1)+','+(-v[1]*k).toFixed(1)).join(' ');
+ return`<svg viewBox="${-2.3*k} ${-2.3*k} ${4.6*k} ${4.6*k}">`+P.map(q=>`<polygon points="${pt(q.b)}" fill="#090b11" stroke="#090b11" stroke-width="${(k*.05).toFixed(1)}" stroke-linejoin="round"/><polygon points="${pt(q.s)}" fill="${q.c}" stroke="${q.c}" stroke-width="${(k*.06).toFixed(1)}" stroke-linejoin="round" style="filter:brightness(${(.86+.2*Math.max(0,q.l)).toFixed(2)})"/>`).join('')+'</svg>'}
+/* ---------- Würfel-Ansicht ---------- */
+const V={S:null,q:HOME.slice(),qu:[1,0,0,0],queue:[],an:null,raf:0,last:0,lm:''};
+const fromSC=()=>SC.st.filter(t=>!t.body).map(t=>({p:t.p.map(v=>Math.round(v/2)),n:t.n.map(v=>Math.round(v)),f:t.f}));
+const on=()=>SX&&SX.open&&!q('#sx').hidden;
+function mount(){const c=q('#sxc');if(!c||q('#sxv'))return;const d=document.createElement('div');d.id='sxv';d.innerHTML=`<span class="lm" id="sxvl"></span><div id="sxvc"></div><div class="vb"><button data-sxv="rv">${T('Ansicht zurück','Reset view')}</button></div>`;c.appendChild(d);
+ let dr=null;d.onpointerdown=e=>{if(e.target.closest('button'))return;dr={x:e.clientX,y:e.clientY};d.setPointerCapture(e.pointerId)};d.onpointermove=e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;dr={x:e.clientX,y:e.clientY};V.qu=Qm.n(Qm.mul(Qm.mul(Qm.ax(0,1,0,dx*.6),Qm.ax(1,0,0,dy*.6)),V.qu))};d.onpointerup=d.onpointercancel=()=>dr=null;loop()}
+function target(){/* Lage aus dem Gyro (gleiche Rechnung wie im Spiel), sonst Standard */let g=null;try{if(cfg.scgyro&&SC.tq&&SC.gyro){const t=SC.tq;g=[t.w,t.x,t.y,t.z]}}catch(e){}return Qm.n(Qm.mul(V.qu,g||HOME))}
+function loop(){if(V.raf)return;const f=now=>{V.raf=0;if(!on()||!q('#sxv'))return;document.body.classList.toggle('sxble',SC.mode=='ble');const dt=Math.min(60,Math.max(1,now-(V.last||now)));V.last=now;
+ /* weich nachziehen, ohne Vorhersage: kein Zucken */const tq=target();V.q=Qm.sl(V.q,tq,1-Math.exp(-dt/38));
+ if(!V.S&&SC.st)V.S=fromSC();
+ let mvs=null,ang=0;if(!V.an&&V.queue.length){const a=V.queue.shift();const b=V.queue[0];const pa=pm(a.m);let set=[pa];/* M/E/S: zwei Gegenseiten fast gleichzeitig */if(b&&b.t-a.t<90){const pb=pm(b.m);if(pb&&pb.a==pa.a&&pb.L[0]==-pa.L[0]&&Math.sign(pb.deg)==Math.sign(pa.deg)&&Math.abs(pb.deg)==Math.abs(pa.deg)){set.push(pb);V.queue.shift()}}V.an={set,t0:now,d:V.queue.length>2?55:V.queue.length?80:115};V.lm=set.length>1?slice(set):a.m}
+ if(V.an){const k=Math.min(1,(now-V.an.t0)/V.an.d);if(k>=1){V.an.set.forEach(m=>V.S&&V.S.forEach(s=>{if(m.L.includes(s.p[m.a])){s.p=rnd(rot(s.p,m.a,m.deg));s.n=rnd(rot(s.n,m.a,m.deg))}}));V.an=null;if(!V.queue.length&&SC.st)V.S=fromSC()}else{mvs=V.an.set;ang=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2}}
+ if(V.S)q('#sxvc').innerHTML=draw(V.S,mvs,ang,V.q,40);const l=q('#sxvl');if(l&&l.textContent!=V.lm)l.textContent=V.lm;
+ V.raf=requestAnimationFrame(f)};V.raf=requestAnimationFrame(f)}
+function slice(set){const t=set.map(m=>m.t).sort().join(' ');const M={"L' R":"M'","L R'":'M',"L2 R2":'M2',"D' U":"E'","D U'":'E',"D2 U2":'E2',"B F'":'S',"B' F":"S'","B2 F2":'S2'};return M[t]||set.map(m=>m.t).join(' ')}
+{const o=scMove;scMove=function(m){const before=SC.st;const r=o.apply(this,arguments);try{if(on()&&typeof m=='string'&&/^[UDRLFB]['2]?$/.test(m)&&m[1]!='2')V.queue.push({m,t:performance.now()})}catch(e){}return r}}
+{const o=sxOpen;sxOpen=function(){const r=o.apply(this,arguments);try{mount();V.S=SC.st?fromSC():null;V.queue=[];V.an=null;loop()}catch(e){}return r}}
+if(typeof c3Set=='function'){const o=c3Set;c3Set=function(st){const r=o.apply(this,arguments);try{if(on()&&st===SC.st&&!V.queue.length&&!V.an)V.S=fromSC()}catch(e){}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sxv]');if(!b)return;if(b.dataset.sxv=='rv'){V.qu=[1,0,0,0];try{scCal()}catch(x){}}});
+/* ---------- Scramble anpassen statt "rückgängig" ---------- */
+const OPP={U:'D',D:'U',R:'L',L:'R',F:'B',B:'F'};
+function simp(list){const o=[];list.forEach(m=>{const f=m[0],v=m[1]=="'"?3:m[1]=='2'?2:1;let j=o.length-1;if(j>=0&&o[j][0]!=f&&o[j][0]==OPP[f])j--;if(j>=0&&o[j][0]==f){o[j][1]=(o[j][1]+v)%4;if(!o[j][1])o.splice(j,1)}else o.push([f,v])});return o.map(([f,v])=>f+['','','2',"'"][v])}
+{const o=sxGuide;sxGuide=function(){const r=o.apply(this,arguments);try{const el=q('#sxst'),box=q('#sxs'),g=SC.g;if(!el||!g)return r;const adj=SC.W.length>0&&!SC.lost;box.classList.toggle('adj',adj);if(adj){box.classList.remove('bad');const rest=simp(SC.W.slice().reverse().map(scInv).concat(g.q.slice(SC.k)));const key='adj:'+rest.join(' ');if(el.dataset.gk!=key){el.dataset.gk=key;el.innerHTML='<div class="gd">'+rest.map((t,i)=>`<span class="gt${i==0?' cur':''}">${t}</span>`).join('')+'</div><div class="gm"></div>'}el.querySelector('.gm').textContent=T('Scramble angepasst, mach einfach weiter','Scramble adjusted, just keep going')}else if(String(el.dataset.gk).startsWith('adj:')){el.dataset.gk='';o.apply(this,arguments)}}catch(e){}return r}}
+/* ---------- Analyse-Knopf nach dem Solve ---------- */
+{const o=sxActs;sxActs=function(){const r=o.apply(this,arguments);try{if(SX.ph=='done'){const a=q('#sxa');a.innerHTML=`<button class="big" data-saopen="last">${T('Analyse ansehen','View analysis')}</button><button class="chip" data-sx="stats">${T('Statistik','Statistics')}</button><button class="chip" data-sx="next">${T('Nächster Solve','Next solve')}</button>`}}catch(e){}return r}}
+try{if(SX&&SX.open)sxActs()}catch(e){}
+/* ---------- MAC-Adresse finden ---------- */
+const CIC=Array.from({length:256},(_,i)=>(i<<8)|1);
+const fmt=s=>String(s||'').toUpperCase().replace(/[^0-9A-F]/g,'').slice(0,12).replace(/(..)(?=.)/g,'$1:');
+const okMac=s=>/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(fmt(s));
+function macOpen(){let m=q('#macm');if(!m){m=document.createElement('div');m.id='macm';document.body.appendChild(m)}m.hidden=false;const cur=(SC&&SC.mac)||'';const android=/Android/i.test(navigator.userAgent),ios=/iPhone|iPad/i.test(navigator.userAgent);
+ m.innerHTML=`<div class="mb"><h3>${T('MAC-Adresse finden','Find MAC address')}</h3><p>${T('Manche Smart Cubes (z. B. GAN) brauchen ihre MAC-Adresse, damit die Verbindung klappt. Sie sieht so aus: AB:12:34:56:78:9A.','Some smart cubes (e.g. GAN) need their MAC address to connect. It looks like this: AB:12:34:56:78:9A.')}</p>
+ <div class="mv" id="macv">${cur?fmt(cur):'––:––:––:––:––:––'}</div>
+ <div class="ab"><button class="b p" data-mac="auto">${T('Automatisch suchen','Search automatically')}</button></div><p id="macs"></p>
+ <div class="sec"><div class="k">${T('Selbst eintragen','Enter it yourself')}</div><input id="maci" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB:12:34:56:78:9A" value="${cur?fmt(cur):''}"><div class="ab"><button class="b p" data-mac="save">${T('Speichern','Save')}</button>${cur?`<button class="b" data-mac="del">${T('Löschen','Delete')}</button>`:''}</div></div>
+ <div class="sec"><div class="k">${T('So findest du sie','How to find it')}</div><ol>
+ ${android?`<li>${T('Chrome öffnen und <code>chrome://bluetooth-internals</code> in die Adresszeile tippen. Bei "Devices" auf "Start Scan" tippen, Cube anmachen. Beim Cube (z. B. "GAN…") steht die Adresse.','Open Chrome and type <code>chrome://bluetooth-internals</code> in the address bar. Under "Devices" tap "Start Scan" and turn the cube on. The address is shown next to the cube (e.g. "GAN…").')}</li><li>${T('Oder die App "nRF Connect" installieren, scannen: unter dem Cube-Namen steht die Adresse.','Or install the app "nRF Connect" and scan: the address is shown under the cube name.')}</li>`:''}
+ ${ios?`<li>${T('Auf dem iPhone zeigt das System keine MAC-Adressen an. Schau in der App des Herstellers (z. B. CubeStation) bei den Cube-Infos oder such die Adresse einmal an einem Android-Handy oder PC.','iPhone does not show MAC addresses. Check the manufacturer app (e.g. CubeStation) in the cube info, or look it up once on an Android phone or a PC.')}</li>`:''}
+ ${!android&&!ios?`<li>${T('In Chrome <code>chrome://bluetooth-internals</code> öffnen, bei "Devices" auf "Start Scan" klicken, Cube anmachen: Beim Cube steht die Adresse.','In Chrome open <code>chrome://bluetooth-internals</code>, click "Start Scan" under "Devices" and turn the cube on: the address is shown next to the cube.')}</li>`:''}
+ <li>${T('Automatisch suchen klappt nur, wenn in Chrome unter <code>chrome://flags</code> "Experimental Web Platform features" an ist.','Automatic search only works if "Experimental Web Platform features" is enabled in Chrome under <code>chrome://flags</code>.')}</li></ol></div>
+ <div class="ab" style="margin-top:14px"><button class="b" data-mac="x">${T('Schließen','Close')}</button></div></div>`}
+async function macAuto(){const st=q('#macs');const say=(t,er)=>{st.textContent=t;st.className=er?'er':''};
+ if(!navigator.bluetooth){say(T('Dieser Browser kann kein Bluetooth. Nimm Chrome auf Android oder am PC.','This browser has no Bluetooth. Use Chrome on Android or a PC.'),1);return}
+ try{say(T('Cube anmachen und in der Liste auswählen …','Turn the cube on and pick it in the list …'));
+  const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'GAN'},{namePrefix:'MG'},{namePrefix:'AiCube'}],optionalManufacturerData:CIC});
+  if(!dev.watchAdvertisements){say(T('Automatisch geht hier nicht. Schalte in chrome://flags "Experimental Web Platform features" an oder nimm einen Weg unten.','Automatic does not work here. Enable "Experimental Web Platform features" in chrome://flags or use a way below.'),1);return}
+  say(T('Suche … Cube kurz bewegen.','Searching … move the cube a little.'));const ac=new AbortController();
+  const mac=await new Promise((res,rej)=>{const to=setTimeout(()=>{ac.abort();rej(new Error('timeout'))},12000);dev.addEventListener('advertisementreceived',ev=>{const md=ev.manufacturerData;for(const id of CIC){if(md&&md.has(id)){const dv=md.get(id);if(dv.byteLength>=6){const a=[];for(let i=1;i<=6;i++)a.push(dv.getUint8(dv.byteLength-i).toString(16).padStart(2,'0'));clearTimeout(to);ac.abort();res(a.join(':').toUpperCase());return}}}});dev.watchAdvertisements({signal:ac.signal}).catch(rej)});
+  q('#macv').textContent=mac;q('#maci').value=mac;SC.mac=mac;try{S('nt.mac',mac)}catch(e){localStorage.setItem('nt.mac',JSON.stringify(mac))}say(T('Gefunden und gespeichert. Jetzt einfach verbinden.','Found and saved. Now just connect.'))}
+ catch(e){if(/cancel|abort/i.test(String(e&&e.name)+String(e&&e.message))&&!/timeout/.test(e.message))say('');else say(T('Nicht gefunden. Cube an? Andere Apps zu? Sonst einen Weg unten nehmen.','Not found. Cube on? Other apps closed? Otherwise use a way below.'),1)}}
+document.addEventListener('input',e=>{if(e.target.id=='maci'){const p=e.target.selectionStart,v=fmt(e.target.value);e.target.value=v}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mac]');if(!b)return;const a=b.dataset.mac;const m=q('#macm');
+ if(a=='x')m.hidden=true;else if(a=='auto')macAuto();
+ else if(a=='save'){const v=fmt(q('#maci').value);if(!okMac(v)){q('#macs').textContent=T('Das Format stimmt nicht. Beispiel: AB:12:34:56:78:9A','Wrong format. Example: AB:12:34:56:78:9A');q('#macs').className='er';return}SC.mac=v;try{S('nt.mac',v)}catch(x){}q('#macv').textContent=v;q('#macs').className='';q('#macs').textContent=T('Gespeichert. Beim Verbinden wird sie benutzt.','Saved. It will be used when connecting.')}
+ else if(a=='del'){SC.mac='';try{localStorage.removeItem('nt.mac')}catch(x){}macOpen()}});
+document.addEventListener('click',e=>{if(e.target.closest('#macB,#macB2')){e.preventDefault();macOpen()}});
+function addMac(){const n=q('#scbt');if(n&&!q('#macB')){const b=document.createElement('button');b.className='chip';b.id='macB';b.textContent=T('MAC-Adresse finden','Find MAC address');(q('#camX')||q('#scsim')||n).insertAdjacentElement('afterend',b)}const o=q('#sxdc');if(o&&!q('#macB2')){const b=document.createElement('button');b.className='chip';b.id='macB2';b.textContent=T('MAC-Adresse','MAC address');o.insertAdjacentElement('beforebegin',b)}}
+addMac();setTimeout(addMac,1600);
+/* Gespeicherte MAC beim Verbinden nicht abfragen, sondern direkt nutzen */
+window.macOpen=macOpen;
 })();
 </script>
 
