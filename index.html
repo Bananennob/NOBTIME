@@ -3676,7 +3676,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v212';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v213';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5265,7 +5265,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v212'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v213'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5293,11 +5293,10 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
- [T('Kamera-Tracking (Beta)','Camera tracking (beta)'),T('Ohne Smart Cube: Tippe oben auf das Kamera-Symbol. Die App kennt deinen Scramble, liest die Würfelseite live und erkennt daraus deine Züge. Danach gibt es die volle Analyse. Gutes Licht hilft, die Seite nicht verdecken.','Without a smart cube: tap the camera icon at the top. The app knows your scramble, reads the cube face live and works out your moves. Then you get the full analysis. Good light helps, do not cover the face.')],
- [T('Smart-Cube-Ansicht neu','New smart cube view'),T('Der Würfel sieht jetzt aus wie in der Analyse, dreht sich ruhig mit dem Gyro und zeigt M-, E- und S-Züge richtig. Nach dem Solve direkt "Analyse ansehen".','The cube now looks like in the analysis, follows the gyro smoothly and shows M, E and S moves correctly. After the solve tap "View analysis" right away.')],
- [T('Scramble passt sich an','Scramble adjusts itself'),T('Falsch gedreht? Kein Rückgängig mehr: Der Scramble wird angepasst, du machst einfach weiter.','Turned wrong? No more undo: the scramble adjusts, just keep going.')],
- [T('MAC-Adresse finden','Find MAC address'),T('Beim Verbinden: "MAC-Adresse finden" sucht sie automatisch oder zeigt dir, wo du sie findest. Einmal gespeichert, wird sie immer benutzt.','When connecting: "Find MAC address" searches for it or shows you where to find it. Once saved, it is always used.')],
- [T('Solve-Analyse','Solve analysis'),T('Replay mit 3D-Würfel, Phasen, Züge pro Sekunde, Pausen, OLL/PLL-Erkennung. M-Züge werden jetzt als M angezeigt.','Replay with 3D cube, phases, turns per second, pauses, OLL/PLL recognition. M moves now show as M.')]];
+ [T('Kamera-Tracking neu gebaut','Camera tracking rebuilt'),T('Einstellungen > Eingabe > Kamera. Die App sucht jetzt selbst den Würfel im Bild und liest Oberseite und Vorderseite (18 Felder statt 9). Hände werden ignoriert, das Bild ist nicht mehr gespiegelt. Ein Beispielbild zeigt, wie du den Würfel hältst.','Settings > Input > Camera. The app now finds the cube in the picture by itself and reads the top and the front (18 stickers instead of 9). Hands are ignored, the picture is no longer mirrored. An example shows how to hold the cube.')],
+ [T('Scramble-Anzeige neu','New scramble display'),T('Schlichter und größer. Wenn du dich verdreht hast, wird der Scramble angepasst. Bei vielen falschen Zügen wird er ab deinem Würfel neu berechnet, statt eine lange Liste zu zeigen.','Cleaner and bigger. If you turned wrong, the scramble adjusts. After many wrong moves it is recalculated from your cube instead of showing a long list.')],
+ [T('Smart-Cube-Ansicht','Smart cube view'),T('Würfel wie in der Analyse, ruhiger Gyro, M-, E- und S-Züge. Nach dem Solve direkt "Analyse ansehen".','Cube like in the analysis, smooth gyro, M, E and S moves. After the solve tap "View analysis".')],
+ [T('MAC-Adresse finden','Find MAC address'),T('Unter Eingabe > Smart Cube und beim Verbinden.','Under Input > Smart Cube and when connecting.')]];
 function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu',"What's new")}</b></div><div class="wnl">${(()=>{let n=0;return NEWS.map(([h,d],i)=>h=='#'?`<div class="wnsec">${d}</div>`:`<div class="wni" style="animation-delay:${.08+i*.05}s"><i>${++n}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')})()}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es',"Let's go")}</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',WNV)}catch(er){}sheetClose()}});
 function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==WNV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',WNV);return}if(q('#nx')||q('#intro'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
@@ -6174,56 +6173,49 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-saopen]');
 })();
 </script>
 
-<style>/* v212: Kamera-Tracking (Beta) */
+<style>/* v213: Kamera-Tracking (Beta) neu */
 #cam{position:fixed;inset:0;z-index:92;background:#05070d;color:#eef1fb;font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;overflow:hidden;touch-action:none}
 #cam[hidden]{display:none}
 #cam *{box-sizing:border-box}
-#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
-#cam video.mir{transform:scaleX(-1)}
-#cam .vg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 45%,transparent 35%,rgba(3,5,10,.78) 100%),linear-gradient(180deg,rgba(3,5,10,.75),transparent 22%,transparent 62%,rgba(3,5,10,.92));pointer-events:none}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam canvas.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cam .vg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,5,10,.82),transparent 20%,transparent 55%,rgba(3,5,10,.94));pointer-events:none}
 #cam .tb{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 14px 0}
-#cam .ib{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(10,14,26,.55);backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+#cam .ib{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(10,14,26,.6);backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 #cam .ib svg{width:19px;height:19px}
 #cam .tt{font-weight:750;font-size:15px}#cam .beta{font-size:10px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#4f8cff,#7c5cff);margin-left:6px;vertical-align:2px}
 #cam .sp{flex:1}
-#cam .gd{position:absolute;border-radius:22px;pointer-events:none;transition:left .12s,top .12s,width .12s,height .12s}
-#cam .gd i{position:absolute;width:34px;height:34px;border:3.5px solid #fff;filter:drop-shadow(0 0 8px rgba(79,140,255,.9))}
-#cam .gd i:nth-child(1){left:-3px;top:-3px;border-right:0;border-bottom:0;border-radius:18px 0 0 0}#cam .gd i:nth-child(2){right:-3px;top:-3px;border-left:0;border-bottom:0;border-radius:0 18px 0 0}#cam .gd i:nth-child(3){left:-3px;bottom:-3px;border-right:0;border-top:0;border-radius:0 0 0 18px}#cam .gd i:nth-child(4){right:-3px;bottom:-3px;border-left:0;border-top:0;border-radius:0 0 18px 0}
-#cam .gd.ok i{border-color:#34d399;filter:drop-shadow(0 0 10px rgba(52,211,153,.9))}#cam .gd.lost i{border-color:#fbbf24;filter:drop-shadow(0 0 10px rgba(251,191,36,.9))}
-#cam .cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
-#cam .cells b{display:grid;place-items:center}
-#cam .cells b span{width:30%;height:30%;border-radius:50%;border:2.5px solid rgba(255,255,255,.85);box-shadow:0 0 0 3px rgba(0,0,0,.35);transition:background .1s}
-#cam .cells b span.u{background:transparent!important;border-style:dashed;border-color:rgba(255,255,255,.4)}
-#cam .st{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 66px);padding:8px 14px;border-radius:99px;background:rgba(10,14,26,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:650;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
+#cam .st{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);padding:8px 14px;border-radius:99px;background:rgba(10,14,26,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);font-size:13px;font-weight:650;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
 #cam .st .d{width:8px;height:8px;border-radius:50%;background:#8b93ad;flex:none}#cam .st.ok .d{background:#34d399;box-shadow:0 0 10px #34d399}#cam .st.run .d{background:#ef4444;box-shadow:0 0 10px #ef4444;animation:camb 1s infinite}#cam .st.warn .d{background:#fbbf24}
 @keyframes camb{50%{opacity:.3}}
-#cam .bt{position:absolute;left:0;right:0;bottom:0;padding:0 14px calc(env(safe-area-inset-bottom) + 14px)}
+#cam .bt{position:absolute;left:0;right:0;bottom:0;padding:0 14px calc(env(safe-area-inset-bottom) + 14px);max-width:560px;margin:0 auto}
 #cam .row{display:flex;align-items:flex-end;gap:12px}
 #cam .clk{font:800 54px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.03em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
-#cam .meta{font-size:12px;color:#a9b1cc;margin-top:6px;display:flex;gap:12px}#cam .meta b{color:#fff}
-#cam .mini{width:96px;height:96px;flex:none;margin-left:auto;border-radius:20px;background:rgba(10,14,26,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center}
-#cam .mini svg{width:84px;height:84px;overflow:visible}
+#cam .meta{font-size:12px;color:#a9b1cc;margin-top:6px}#cam .meta b{color:#fff}
+#cam .mini{width:92px;height:92px;flex:none;margin-left:auto;border-radius:20px;background:rgba(10,14,26,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center}
+#cam .mini svg{width:80px;height:80px;overflow:visible}
 #cam .mvs{margin-top:10px;height:30px;display:flex;gap:6px;overflow:hidden;align-items:center;font:700 15px ui-monospace,Menlo,monospace;mask-image:linear-gradient(90deg,transparent,#000 18%)}
-#cam .mvs span{padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.08);flex:none;animation:camin .25s ease-out}#cam .mvs span:last-child{background:#4f8cff}#cam .mvs span.r{color:#fbbf24}
-@keyframes camin{from{transform:translateY(10px);opacity:0}}
-#cam .scr{margin-top:10px;padding:12px 14px;border-radius:16px;background:rgba(10,14,26,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);font:600 15px ui-monospace,Menlo,monospace;line-height:1.5;word-spacing:4px}
-#cam .scr .k{display:block;font:700 10.5px -apple-system,system-ui;letter-spacing:.09em;text-transform:uppercase;color:#8b93ad;margin-bottom:4px;word-spacing:0}
+#cam .mvs span{padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.08);flex:none}#cam .mvs span:last-child{background:#4f8cff}#cam .mvs span.r{color:#fbbf24}
+#cam .setup{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;background:rgba(10,14,26,.72);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1)}
+#cam .setup svg{width:74px;height:60px;flex:none;overflow:visible}
+#cam .setup b{display:block;font-size:13px;margin-bottom:2px}#cam .setup span{font-size:12px;color:#a9b1cc;line-height:1.35}
+#cam .scr{position:absolute;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 108px);max-width:560px;margin:0 auto;padding:9px 13px;font-size:14px!important;border-radius:16px;background:rgba(10,14,26,.72);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);font:600 15px ui-monospace,Menlo,monospace;line-height:1.5;word-spacing:4px}
+#cam .scr .k{display:block;font:700 10.5px -apple-system,system-ui;letter-spacing:.09em;text-transform:uppercase;color:#8b93ad;margin-bottom:2px;word-spacing:0}
 #cam .acts{display:flex;gap:8px;margin-top:10px}
-#cam .bb{flex:1;height:50px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(10,14,26,.62);backdrop-filter:blur(10px);color:#fff;font:700 15px -apple-system,system-ui;cursor:pointer}
+#cam .bb{flex:1;height:50px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(10,14,26,.7);backdrop-filter:blur(10px);color:#fff;font:700 15px -apple-system,system-ui;cursor:pointer}
 #cam .bb.p{background:linear-gradient(135deg,#4f8cff,#7c5cff);border:0}#cam .bb.stop{background:#ef4444;border:0}
-#cam .hint{font-size:12px;color:#a9b1cc;margin-top:8px;line-height:1.4}
 #cam .conf{height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:10px}#cam .conf i{display:block;height:100%;background:linear-gradient(90deg,#4f8cff,#34d399);transition:width .2s}
 #cam .err{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#c6cbe0}
-#cam .done{position:absolute;inset:0;background:rgba(5,7,13,.78);backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#cam .done{position:absolute;inset:0;background:rgba(5,7,13,.8);backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 #cam .done .big{font:900 64px/1 -apple-system,system-ui;letter-spacing:-.04em;background:linear-gradient(135deg,#fff,#a9c3ff);-webkit-background-clip:text;color:transparent}
 #cam .done .sub{color:#a9b1cc;margin:10px 0 22px;font-size:14px}
-#cam .done .acts{width:min(360px,100%)}#cam .done .acts .bb{flex:none;width:100%;height:52px}
-#camE svg{width:17px;height:17px}
+#cam .done .acts{width:min(360px,100%);flex-direction:column}#cam .done .acts .bb{flex:none;width:100%;height:52px}
+body .inpcard .inpg{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}body .inpcard .inpt{padding:12px 2px!important;font-size:11.5px!important}
 </style>
 <script>
-/* ===== v212: Kamera-Tracking ohne Smart Cube (Beta) ===== */
+/* ===== v213: Kamera-Tracking neu. Würfel suchen, Oberseite + vordere Seite lesen (18 Felder) ===== */
 (function(){
-/* ---------- Engine: Würfel als 54 Felder ---------- */
+/* ---------- Engine ---------- */
 const CE=(()=>{
 const MV={R:[0,[1],-1],L:[0,[-1],1],U:[1,[1],-1],D:[1,[-1],1],F:[2,[1],-1],B:[2,[-1],1],M:[0,[0],1],E:[1,[0],1],S:[2,[0],-1],r:[0,[0,1],-1],l:[0,[-1,0],1],u:[1,[0,1],-1],d:[1,[-1,0],1],f:[2,[0,1],-1],b:[2,[-1,0],1],x:[0,[-1,0,1],-1],y:[1,[-1,0,1],-1],z:[2,[-1,0,1],-1]};
 const pm=t=>{const m=String(t).replace('′',"'").match(/^([RLUDFBMESrludfbxyz])(w?)(2?)('?)(2?)$/);if(!m)return null;let k=m[1];if(m[2])k=k.toLowerCase();const d=MV[k],two=m[3]||m[5];return{t,a:d[0],L:d[1],deg:d[2]*90*(two?2:1)*(m[4]?-1:1)}};
@@ -6233,144 +6225,167 @@ const SL=[];NRM.forEach((n,f)=>{for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(le
 const key=(p,n)=>p.join()+'|'+n.join();const IDX={};SL.forEach((s,i)=>IDX[key(s.p,s.n)]=i);
 const PC={};function perm(t){if(PC[t])return PC[t];const m=pm(t);if(!m)return null;const P=new Uint8Array(54);SL.forEach((s,i)=>{let p=s.p,n=s.n;if(m.L.includes(p[m.a])){p=rnd(rot(p,m.a,m.deg));n=rnd(rot(n,m.a,m.deg))}P[i]=IDX[key(p,n)]});return PC[t]=P}
 const ap=(st,P)=>{const o=new Uint8Array(54);for(let i=0;i<54;i++)o[P[i]]=st[i];return o};
-const run=(st,alg)=>{String(alg||'').replace(/[()\[\]]/g,' ').trim().split(/\s+/).filter(Boolean).forEach(t=>{const P=perm(t);if(P)st=ap(st,P)});return st};
+const toks=a=>String(a||'').replace(/[()\[\]]/g,' ').trim().split(/\s+/).filter(Boolean);
+const run=(st,alg)=>{toks(alg).forEach(t=>{const P=perm(t);if(P)st=ap(st,P)});return st};
 const SOLVED=Uint8Array.from(SL.map(s=>s.f));
-/* Die Kamera schaut auf die Seite, die von dir weg zeigt (z = -1). Bild links = +x, oben = +y. */
-const VIS=SL.map((s,i)=>i).filter(i=>SL[i].n[2]==-1).sort((a,b)=>(SL[b].p[1]-SL[a].p[1])||(SL[b].p[0]-SL[a].p[0]));
+/* Kamera-Sicht: Oberseite (hinten -> vorne, links -> rechts), dann die Seite zur Kamera (oben -> unten, links -> rechts) */
+const UF=SL.map((s,i)=>i).filter(i=>SL[i].n[1]==1).sort((a,b)=>(SL[a].p[2]-SL[b].p[2])||(SL[a].p[0]-SL[b].p[0]));
+const FF=SL.map((s,i)=>i).filter(i=>SL[i].n[2]==1).sort((a,b)=>(SL[b].p[1]-SL[a].p[1])||(SL[a].p[0]-SL[b].p[0]));
+const VIS=UF.concat(FF);const NV=VIS.length;
 const SUF=['',"'",'2'];const ML=[];
-'UDRL FB'.replace(' ','').split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:s=='2'?1.08:1,k:f})));
+'UDRLFB'.split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:s=='2'?1.08:1,k:f})));
 'MES'.split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:1.7,k:f})));
-'rludfb'.split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:1.85,k:f})));
+'rludfb'.split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:2.6,k:f})));
 'xyz'.split('').forEach(f=>SUF.forEach(s=>ML.push({t:f+s,c:1.45,k:f,rot:1})));
-ML.forEach(m=>{m.P=perm(m.t);m.I=new Uint8Array(54);for(let i=0;i<54;i++)m.I[m.P[i]]=i;m.Q=Uint8Array.from(VIS,v=>m.I[v])});const INV=ML.filter(m=>VIS.every(i=>m.P[i]==i));const FAST=ML.filter(m=>/^[UDRLFBxyz]/.test(m.t));
+ML.forEach(m=>{m.P=perm(m.t);m.I=new Uint8Array(54);for(let i=0;i<54;i++)m.I[m.P[i]]=i;m.Q=Uint8Array.from(VIS,v=>m.I[v])});
+const FAST=ML.filter(m=>/^[UDRLFBxyz]/.test(m.t));
 const solvedQ=st=>{for(let f=0;f<6;f++){const c=st[f*9];for(let k=1;k<9;k++)if(st[f*9+k]!=c)return false}return true};
 const ORI=[];['','x','x2',"x'",'z',"z'"].forEach(a=>['','y','y2',"y'"].forEach(b=>ORI.push((a+' '+b).trim())));
 const hk=st=>String.fromCharCode.apply(null,st);
-return{pm,perm,ap,run,SOLVED,VIS,ML,INV,FAST,solvedQ,ORI,hk,SL}})();
-/* ---------- Tracker: mehrere Möglichkeiten gleichzeitig ---------- */
-function Tracker(cands){this.H=cands.map(o=>({st:o.st,c:0,nd:null,o:o.o}));this.lost=0;this.steps=0}
-const mis=(st,obs)=>{let m=0;for(let k=0;k<9;k++){const o=obs[k];if(o>=0&&st[CE.VIS[k]]!=o)m++}return m};
-Tracker.prototype.step=function(obs,t){let kn=0;for(const o of obs)if(o>=0)kn++;if(kn<7)return'weak';
- /* weiches Verfahren: Kosten für Züge und für Felder, die nicht passen. Erst nur die 9 sichtbaren Felder prüfen (schnell). */
- const MP=4,lim=kn==9?1:0;const seen=new Map();const VIS=CE.VIS;const ix=new Uint8Array(9);
- const mq=(st,idx)=>{let m=0;for(let k=0;k<9;k++){const o=obs[k];if(o>=0&&st[idx[k]]!=o){if(++m>lim)return 9}}return m};
+/* Kamera-Zug -> Zug aus deiner Sicht (du sitzt der Kamera gegenüber: y2) */
+const eqP=(a,b)=>a.every((v,i)=>v==b[i]);
+const comp=ts=>{let st=Uint8Array.from({length:54},(_,i)=>i);ts.forEach(t=>{st=ap(st,perm(t))});return st};
+const HM={};ML.forEach(m=>{const P=comp(['y2',m.t,'y2']);const u=ML.find(x=>eqP(comp([x.t]),P));HM[m.t]=u?u.t:m.t});
+return{pm,perm,ap,run,SOLVED,VIS,NV,ML,FAST,solvedQ,ORI,hk,SL,HM}})();
+/* ---------- Tracker: viele Möglichkeiten gleichzeitig ---------- */
+function Tracker(cands){this.H=cands.map(o=>({st:o.st,c:o.c||0,nd:null,o:o.o}));this.lost=0;this.steps=0}
+const NV=CE.NV;
+const mis=(st,obs)=>{let m=0;for(let k=0;k<NV;k++){const o=obs[k];if(o>=0&&st[CE.VIS[k]]!=o)m++}return m};
+Tracker.prototype.step=function(obs,t){let kn=0;for(const o of obs)if(o>=0)kn++;if(kn<10)return'weak';
+ const MP=4,lim=kn>=16?2:kn>=13?1:0;const seen=new Map();const VIS=CE.VIS;const ix=new Uint8Array(NV);
+ const mq=(st,idx)=>{let m=0;for(let k=0;k<NV;k++){const o=obs[k];if(o>=0&&st[idx[k]]!=o){if(++m>lim)return 99}}return m};
  const put=(st,c,nd,o,m)=>{c+=m*MP;const k=CE.hk(st);const x=seen.get(k);if(x&&x.c<=c)return;seen.set(k,{st,c,nd,o,m})};
  const base=this.H.slice().sort((a,b)=>a.c-b.c);const b0=base[0].c;const live=base.filter(h=>h.c<b0+9);
  for(const h of live){const m0=mq(h.st,VIS);if(m0<=lim)put(h.st,h.c,h.nd,h.o,m0);for(const M of CE.ML){const m=mq(h.st,M.Q);if(m<=lim)put(CE.ap(h.st,M.P),h.c+M.c,{m:M.t,t,p:h.nd,r:M.rot},h.o,m)}}
- const two=(h,A,B,extra,nd)=>{for(let k=0;k<9;k++)ix[k]=A.I[B.Q[k]];const m=mq(h.st,ix);if(m<=lim)put(CE.ap(CE.ap(h.st,A.P),B.P),h.c+A.c+B.c+extra,nd,h.o,m)};
- for(const h of live.slice(0,40))for(const A of CE.INV)for(const M of CE.ML){if(M.k==A.k)continue;two(h,A,M,.6,{m:M.t,t,r:M.rot,p:{m:A.t,t:t-80,p:h.nd}})}
- const bestM=()=>{let b=9;for(const x of seen.values())if(x.m<b)b=x.m;return b};let best=bestM();
- for(const h of live.slice(0,best>0?40:20))for(const A of CE.ML)for(const B of CE.ML){if(B.k==A.k)continue;two(h,A,B,0,{m:B.t,t,r:B.rot,p:{m:A.t,t:t-70,r:A.rot,p:h.nd}})}
+ const two=(h,A,B,nd)=>{for(let k=0;k<NV;k++)ix[k]=A.I[B.Q[k]];const m=mq(h.st,ix);if(m<=lim)put(CE.ap(CE.ap(h.st,A.P),B.P),h.c+A.c+B.c,nd,h.o,m)};
+ const bestM=()=>{let b=99;for(const x of seen.values())if(x.m<b)b=x.m;return b};let best=bestM();
+ for(const h of live.slice(0,best>0?40:16))for(const A of CE.ML)for(const B of CE.ML){if(B.k==A.k)continue;two(h,A,B,{m:B.t,t,r:B.rot,p:{m:A.t,t:t-70,r:A.rot,p:h.nd}})}
  best=bestM();
- if(best>0){const L3=CE.FAST.concat(CE.INV);for(const h of live.slice(0,this.lost?10:5))for(const A of L3)for(const B of CE.FAST){if(B.k==A.k)continue;for(const C3 of CE.FAST){if(C3.k==B.k)continue;for(let k=0;k<9;k++)ix[k]=A.I[B.I[C3.Q[k]]];const m=mq(h.st,ix);if(m==0)put(CE.ap(CE.ap(CE.ap(h.st,A.P),B.P),C3.P),h.c+A.c+B.c+C3.c+.5,{m:C3.t,t,r:C3.rot,p:{m:B.t,t:t-60,r:B.rot,p:{m:A.t,t:t-120,r:A.rot,p:h.nd}}},h.o,0)}}best=bestM()}
+ if(best>0){for(const h of live.slice(0,this.lost?10:5))for(const A of CE.FAST)for(const B of CE.FAST){if(B.k==A.k)continue;for(const C3 of CE.FAST){if(C3.k==B.k)continue;for(let k=0;k<NV;k++)ix[k]=A.I[B.I[C3.Q[k]]];const m=mq(h.st,ix);if(m==0)put(CE.ap(CE.ap(CE.ap(h.st,A.P),B.P),C3.P),h.c+A.c+B.c+C3.c+.5,{m:C3.t,t,r:C3.rot,p:{m:B.t,t:t-60,r:B.rot,p:{m:A.t,t:t-120,r:A.rot,p:h.nd}}},h.o,0)}}best=bestM()}
  if(!seen.size){this.lost++;return'lost'}
- const out=[...seen.values()].sort((a,b)=>a.c-b.c).slice(0,200);
- const moved=out[0].nd!==base[0].nd;
- if(!moved&&best==0){const sn=new Map(out.map(h=>[CE.hk(h.st),h]));for(const h of out.slice(0,40))for(const M of CE.INV){const s2=CE.ap(h.st,M.P),k=CE.hk(s2);if(!sn.has(k))sn.set(k,{st:s2,c:h.c+M.c+.6,nd:{m:M.t,t,p:h.nd},o:h.o,m:0})}this.H=[...sn.values()].sort((a,b)=>a.c-b.c).slice(0,200)}else this.H=out;
- this.lost=best>0?this.lost+1:0;this.steps++;return moved?'move':'same'};
+ this.H=[...seen.values()].sort((a,b)=>a.c-b.c).slice(0,160);
+ const moved=this.H[0].nd!==base[0].nd;this.lost=best>0?this.lost+1:0;this.steps++;return moved?'move':'same'};
 Tracker.prototype.best=function(){return this.H.slice().sort((a,b)=>a.c-b.c)[0]};
 Tracker.prototype.moves=function(h){h=h||this.best();const out=[];let n=h&&h.nd;while(n){out.push({m:n.m,t:n.t,r:n.r});n=n.p}return out.reverse()};
-/* Züge zusammenfassen: R R -> R2, R R' -> weg */
-function tidy(ms){const out=[];const val={'':1,"'":3,'2':2};ms.forEach(x=>{const l=out[out.length-1];const f=x.m[0],s=x.m.slice(1);if(l&&l.m[0]==f&&x.t-l.t<450){const v=(val[l.m.slice(1)]+val[s])%4;if(!v)out.pop();else{l.m=f+['',"",'2',"'"][v];l.t=x.t}}else out.push({...x})});return out}
+function tidy(ms){const out=[];const val={'':1,"'":3,'2':2};ms.forEach(x=>{const l=out[out.length-1];const f=x.m[0],s=x.m.slice(1);if(l&&l.m[0]==f&&x.t-l.t<450){const v=(val[l.m.slice(1)]+val[s])%4;if(!v)out.pop();else{l.m=f+['','','2',"'"][v];l.t=x.t}}else out.push({...x})});return out}
 window.NTCamEngine={CE,Tracker,tidy,mis};
-/* ---------- Farben lesen ---------- */
+/* ---------- Farben ---------- */
 const CN=['#ffffff','#ef3333','#22b04a','#ffd526','#ff8a1f','#2a5cff'];
 function hsv(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx==r)h=((g-b)/d)%6;else if(mx==g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]}
-let CAL=null;/* gelernte Farben je Farbe: [cos h, sin h, s, v] */
-const hv=h=>[Math.cos(h*Math.PI/180),Math.sin(h*Math.PI/180)];
-function cls(r,g,b){const[h,s,v]=hsv(r,g,b);if(v<.16)return-1;if(s>=.24&&s<.42)return-1;if(s<.24&&v<.5)return-1;
- if(CAL){const[hx,hy]=hv(h);let bi=-1,bd=1e9;CAL.forEach((c,i)=>{if(!c)return;let d;if(i==0)d=Math.abs(s-c[2])*2.2+Math.abs(v-c[3])*.6+(s>.3?1:0);else{if(s<.3){d=9}else{const dh=Math.hypot(hx-c[0],hy-c[1]);d=dh*1.6+Math.abs(s-c[2])*.8+Math.abs(v-c[3])*.3}}if(d<bd){bd=d;bi=i}});if(bd<.5)return bi}
- if(s<.24&&v>.5)return 0;
- if(h<12||h>335)return 1;if(h<38)return 4;if(h<74)return 3;if(h<170)return 2;if(h<262)return 5;if(h>315)return 1;return-1}
-function learn(samples,cols){const nc=(CAL||[]).slice();const acc=Array.from({length:6},()=>[]);samples.forEach((x,i)=>{if(cols[i]>=0&&x&&cls(...hsvInv(x))==cols[i])acc[cols[i]].push(x)});
- acc.forEach((a,i)=>{if(!a.length)return;let cx=0,cy=0,s=0,v=0;a.forEach(([h,ss,vv])=>{const[x,y]=hv(h);cx+=x;cy+=y;s+=ss;v+=vv});const n=a.length,l=Math.hypot(cx,cy)||1;const m=[cx/l,cy/l,s/n,v/n];const o=nc[i];nc[i]=o?(()=>{const x=o[0]*.8+m[0]*.2,y=o[1]*.8+m[1]*.2,L=Math.hypot(x,y)||1;return[x/L,y/L,o[2]*.8+m[2]*.2,o[3]*.8+m[3]*.2]})():m});CAL=nc}
-/* hsv zurück in rgb (nur für die Prüfung beim Lernen) */
-function hsvInv([h,s,v]){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}return[(r+m)*255,(g+m)*255,(b+m)*255]}
+/* Haut ausschließen: Haut ist rötlich, aber nicht so kräftig wie Rot/Orange am Würfel */
+const skin=(h,s,v)=>(h<45||h>340)&&s>.15&&s<.62&&v>.25;
+function cls(h,s,v){if(v<.2)return-1;if(s<.2)return v>.6?0:-1;if(skin(h,s,v))return-1;if(s<.45)return-1;
+ if(h<12||h>338)return 1;if(h<40)return 4;if(h<75)return 3;if(h<170)return 2;if(h<262)return 5;if(h>318)return 1;return-1}
+/* ---------- Würfel im Bild finden ---------- */
+const DW=112;let DC=null,SCV=null;
+function detect(v){const vw=v.videoWidth,vh=v.videoHeight,W=DW,H=Math.round(DW*vh/vw);if(!DC)DC=document.createElement('canvas');DC.width=W;DC.height=H;const cx=DC.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,W,H);const d=cx.getImageData(0,0,W,H).data;
+ const m=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const[h,s,va]=hsv(d[i*4],d[i*4+1],d[i*4+2]);m[i]=cls(h,s,va)>=0?1:0}
+ /* dünne Linien und Rauschen weg */const e=new Uint8Array(W*H);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;e[i]=m[i]&m[i-1]&m[i+1]&m[i-W]&m[i+W]}
+ /* größte zusammenhängende Fläche, die zur Mitte nah ist */const lab=new Int32Array(W*H);let best=null,id=0;const st=[];
+ for(let i=0;i<W*H;i++){if(!e[i]||lab[i])continue;id++;let n=0,x0=W,x1=0,y0=H,y1=0,sx=0,sy=0;st.push(i);lab[i]=id;while(st.length){const j=st.pop();n++;const x=j%W,y=(j/W)|0;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   if(x>0&&e[j-1]&&!lab[j-1]){lab[j-1]=id;st.push(j-1)}if(x<W-1&&e[j+1]&&!lab[j+1]){lab[j+1]=id;st.push(j+1)}if(y>0&&e[j-W]&&!lab[j-W]){lab[j-W]=id;st.push(j-W)}if(y<H-1&&e[j+W]&&!lab[j+W]){lab[j+W]=id;st.push(j+W)}}
+  const score=n*(1-Math.hypot(sx/n/W-.5,sy/n/H-.5));if(n>W*H*.012&&(!best||score>best.score))best={n,x0:x0-1,x1:x1+1,y0:y0-1,y1:y1+1,score}}
+ if(!best)return null;const w=best.x1-best.x0,hh=best.y1-best.y0;if(w<6||hh<6||hh/w>1.7||w/hh>1.6)return null;
+ if(best.n/(w*hh)<.45)return null;
+ return{x:best.x0/W*vw,y:best.y0/H*vh,w:w/W*vw,h:hh/H*vh}}
+/* Aus dem Umriss: Oberseite + vordere Seite (Kamera leicht von oben) */
+function geom(b){const r=Math.max(1,Math.min(1.414,b.h/b.w));const th=Math.asin(Math.min(1,r/Math.SQRT2))-Math.PI/4;const hf=b.w*Math.cos(th),ht=b.h-hf;return{x:b.x,y:b.y,w:b.w,ht:ht>b.w*.12?ht:0,hf:ht>b.w*.12?hf:b.h}}
+function sample(v,g0){const vw=v.videoWidth,vh=v.videoHeight,W=320,H=Math.round(320*vh/vw),k=W/vw;if(!SCV)SCV=document.createElement('canvas');SCV.width=W;SCV.height=H;const cx=SCV.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,W,H);const img=cx.getImageData(0,0,W,H).data;
+ const cell=(px,py,cw,ch)=>{const xs=Math.round((px+cw*.3)*k),xe=Math.round((px+cw*.7)*k),ys=Math.round((py+ch*.3)*k),ye=Math.round((py+ch*.7)*k);const cnt=[0,0,0,0,0,0];let n=0;for(let y=Math.max(0,ys);y<=Math.min(H-1,ye);y++)for(let x=Math.max(0,xs);x<=Math.min(W-1,xe);x++){const i=(y*W+x)*4;const[h,s,vv]=hsv(img[i],img[i+1],img[i+2]);const c=cls(h,s,vv);n++;if(c>=0)cnt[c]++}if(!n)return[-1,0];
+  /* Mehrheit entscheidet, gemischte Felder (Finger, Kante) = unbekannt */const bi=cnt.indexOf(Math.max(...cnt));const f=cnt[bi]/n;return[f>=.6?bi:-1,f]};
+ const read=g=>{const out=[];let sc=0;const cw=g.w/3;
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){const r=g.ht?cell(g.x+j*cw,g.y+i*g.ht/3,cw,g.ht/3):[-1,0];out.push(r[0]);sc+=r[1]}
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){const r=cell(g.x+j*cw,g.y+g.ht+i*g.hf/3,cw,g.hf/3);out.push(r[0]);sc+=r[1]}
+  /* Nachbarfelder an der Kante oben/vorne sollten sich unterscheiden dürfen, gemischte Felder kosten Punkte */return{out,sc}};
+ /* Grenze zwischen Oberseite und Vorderseite: mehrere Lagen probieren, die sauberste nehmen */
+ let best=null;const tot=g0.ht+g0.hf;const base=C&&C.split!=null?C.split:(g0.ht/tot);
+ for(const d of [0,-.05,.05,-.1,.1]){const sp=Math.max(0,Math.min(.6,base+d));const g={...g0,ht:sp<.08?0:tot*sp,hf:sp<.08?tot:tot*(1-sp)};const r=read(g);if(!best||r.sc>best.sc+.15)best={...r,sp,g}}
+ if(C)C.split=(C.split==null?best.sp:C.split*.6+best.sp*.4);C.geo=best.g;return best.out}
 /* ---------- Oberfläche ---------- */
 const q=s=>document.querySelector(s);const f2=ms=>(ms/1000).toFixed(2);
-const IC={x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',fl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.6"/></svg>'};
+const IC={x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',fl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>'};
 let C=null;
 function el(){let r=q('#cam');if(r)return r;r=document.createElement('div');r.id='cam';r.hidden=true;document.body.appendChild(r);return r}
 function newScr(){try{return scr()}catch(e){return"R U R' U'"}}
-async function open(sc){const r=el();C={ph:'scr',fm:(()=>{try{return localStorage.getItem('nt.camf')||'user'}catch(e){return'user'}})(),scr:typeof sc=='string'?sc:newScr(),hist:[],stab:null,stabN:0,last:null,tr:null,t0:0,raf:0,conf:0,box:null,res:null};
- r.innerHTML=`<video playsinline muted autoplay></video><canvas id="camC" width="96" height="96" hidden></canvas><div class="vg"></div>
- <div class="gd" id="camG"><i></i><i></i><i></i><i></i><div class="cells">${'<b><span class="u"></span></b>'.repeat(9)}</div></div>
+/* Beispielbild: Kamera oben, sieht Oberseite und vordere Seite */
+function setupSvg(){const fc=(window.cfg&&cfg.fc)||CN;const top=[0,1,2].map(i=>[0,1,2].map(j=>{const y0=44+i*9,y1=y0+9,a=(x)=>x;return`<polygon points="${34+j*17-((2-i)*2)},${y0} ${51+j*17-((2-i)*2)},${y0} ${51+j*17-((2-i)*2)+2},${y1} ${34+j*17-((2-i)*2)+2},${y1}" fill="${fc[0]}" stroke="#0b0e15" stroke-width="1.6"/>`}).join('')).join('');
+ const fr=[0,1,2].map(i=>[0,1,2].map(j=>`<rect x="${34+j*17}" y="${71+i*8}" width="17" height="8" fill="${fc[5]}" stroke="#0b0e15" stroke-width="1.6"/>`).join('')).join('');
+ return`<svg viewBox="0 0 118 96"><rect x="46" y="2" width="26" height="16" rx="3" fill="#1f2840" stroke="#4f8cff" stroke-width="1.5"/><circle cx="59" cy="10" r="3.6" fill="#4f8cff"/><path d="M53 19 L30 44 M65 19 L88 44" stroke="#4f8cff" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>${top}${fr}</svg>`}
+async function open(sc){const r=el();C={ph:'find',fm:(()=>{try{return localStorage.getItem('nt.camf')||'user'}catch(e){return'user'}})(),scr:typeof sc=='string'?sc:newScr(),stab:null,stabN:0,last:null,tr:null,t0:0,raf:0,gN:0,miss:0,res:null,lockN:0,box:null};
+ r.innerHTML=`<video playsinline muted autoplay></video><canvas class="ov" id="camO"></canvas><div class="vg"></div>
  <div class="tb"><button class="ib" data-cm="x" aria-label="${T('Schließen','Close')}">${IC.x}</button><div class="tt">${T('Kamera-Tracking','Camera tracking')}<span class="beta">BETA</span></div><span class="sp"></span><button class="ib" data-cm="fl" aria-label="${T('Kamera wechseln','Switch camera')}">${IC.fl}</button></div>
  <div class="st" id="camS"><span class="d"></span><span id="camSt"></span></div>
- <div class="bt"><div class="row"><div><div class="clk" id="camT">0.00</div><div class="meta" id="camM"></div></div><div class="mini" id="camQ"></div></div>
- <div class="mvs" id="camV"></div><div id="camB"></div><div class="conf"><i id="camK" style="width:0"></i></div></div>`;
- r.hidden=false;document.body.style.overflow='hidden';try{history.pushState({cam:1},'')}catch(e){}
- ui();await start()}
-async function start(){stopCam();const v=q('#cam video');try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:C.fm,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}},audio:false});C.stream=s;v.srcObject=s;v.classList.toggle('mir',C.fm=='user');await v.play().catch(()=>{});loop()}catch(e){q('#cam .bt').insertAdjacentHTML('beforebegin',`<div class="err"><div><b>${T('Kein Kamera-Zugriff','No camera access')}</b><div class="hint">${T('Erlaube die Kamera in den Browser-Einstellungen und öffne das Tracking nochmal.','Allow the camera in your browser settings and open tracking again.')}</div></div></div>`)}}
+ <div class="bt"><div id="camRun" hidden><div class="row"><div><div class="clk" id="camT">0.00</div><div class="meta" id="camM"></div></div><div class="mini" id="camQ"></div></div><div class="mvs" id="camV"></div></div><div id="camB"></div><div class="conf"><i id="camK" style="width:0"></i></div></div>`;
+ r.hidden=false;document.body.style.overflow='hidden';try{history.pushState({cam:1},'')}catch(e){}ui();await start()}
+async function start(){stopCam();const v=q('#cam video');try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:C.fm,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}},audio:false});C.stream=s;v.srcObject=s;await v.play().catch(()=>{});loop()}catch(e){q('#cam .bt').insertAdjacentHTML('beforebegin',`<div class="err"><div><b>${T('Kein Kamera-Zugriff','No camera access')}</b><p style="font-size:13px;color:#a9b1cc">${T('Erlaube die Kamera in den Browser-Einstellungen und öffne das Tracking nochmal.','Allow the camera in your browser settings and open tracking again.')}</p></div></div>`)}}
 function stopCam(){try{cancelAnimationFrame(C.raf);C.stream&&C.stream.getTracks().forEach(t=>t.stop())}catch(e){}}
 function close(){stopCam();const r=q('#cam');if(r){r.hidden=true;r.innerHTML=''}document.body.style.overflow='';C=null}
 addEventListener('popstate',()=>{const r=q('#cam');if(r&&!r.hidden)close()});
 function status(txt,k){const s=q('#camS');if(!s)return;s.className='st '+(k||'');q('#camSt').textContent=txt}
-function expect(){/* Erwartete Seite nach dem Scramble, alle 24 Lagen */return CE.ORI.map(o=>({o,st:CE.run(CE.run(CE.SOLVED,C.scr),o)}))}
-function ui(){if(!C)return;const b=q('#camB');if(C.ph=='scr'){b.innerHTML=`<div class="scr"><span class="k">${T('1. Scramble','1. Scramble')}</span>${C.scr}</div><div class="hint">${T('Weiß oben, Grün zu dir. Dann halte den Würfel so, dass die Kamera die Rückseite sieht (die Seite, die von dir weg zeigt). Nicht verdecken, gutes Licht. Der Timer startet beim ersten Zug.','White on top, green facing you. Then hold the cube so the camera sees the back face (the side pointing away from you). Do not cover it, good light. The timer starts on the first move.')}</div><div class="acts"><button class="bb" data-cm="ns">${T('Neuer Scramble','New scramble')}</button></div>`;status(T('Suche die Würfelseite …','Looking for the cube face …'))}
- else if(C.ph=='ready'){b.innerHTML=`<div class="hint">${T('Erkannt. Leg los, der Timer startet beim ersten Zug.','Locked. Go, the timer starts on the first move.')}</div><div class="acts"><button class="bb" data-cm="rs">${T('Zurück','Back')}</button></div>`;status(T('Bereit','Ready'),'ok')}
+function ui(){if(!C)return;const b=q('#camB'),run=q('#camRun');run.hidden=!(C.ph=='solve'||C.ph=='ready');
+ if(C.ph=='find'||C.ph=='lock'){b.innerHTML=`<div class="scr"><span class="k">Scramble</span>${C.scr}</div>${C.ph=='find'?`<div class="setup">${setupSvg()}<div><b>${T('So hältst du den Würfel','How to hold the cube')}</b><span>${T('Kamera vor dir, etwas höher als der Würfel. Weiß oben, Grün zu dir. Die Kamera muss die Oberseite und die Seite zu ihr sehen.','Camera in front of you, a bit higher than the cube. White on top, green facing you. The camera has to see the top and the side facing it.')}</span></div></div>`:''}<div class="acts"><button class="bb" data-cm="ns">${T('Neuer Scramble','New scramble')}</button></div>`;status(C.ph=='find'?T('Suche den Würfel …','Looking for the cube …'):T('Würfel gefunden, prüfe Scramble …','Cube found, checking scramble …'),C.ph=='lock'?'ok':'')}
+ else if(C.ph=='ready'){b.innerHTML=`<div class="acts"><button class="bb" data-cm="rs">${T('Zurück','Back')}</button></div>`;status(T('Bereit, der Timer startet beim ersten Zug','Ready, the timer starts on the first move'),'ok')}
  else if(C.ph=='solve'){b.innerHTML=`<div class="acts"><button class="bb stop" data-cm="st">${T('Stopp','Stop')}</button></div>`;status(T('Tracking läuft','Tracking'),'run')}
- else if(C.ph=='done'){const R=C.res;q('#cam').insertAdjacentHTML('beforeend',`<div class="done" id="camD"><div class="k" style="color:#8b93ad;font-size:12px;letter-spacing:.09em;font-weight:700">${R.ok?T('GELÖST','SOLVED'):T('GESTOPPT','STOPPED')}</div><div class="big">${f2(R.t)}</div><div class="sub">${R.n} ${T('Züge','turns')} · ${(R.n/Math.max(.1,R.t/1000)).toFixed(2)} TPS${R.ok?'':' · '+T('Tracking nicht vollständig','tracking incomplete')}</div><div class="acts" style="flex-direction:column"><button class="bb p" data-cm="an">${T('Analyse ansehen','View analysis')}</button><button class="bb" data-cm="nx">${T('Nächster Solve','Next solve')}</button></div></div>`);b.innerHTML=''}}
-/* Rahmen: mittig, quadratisch; folgt dem Würfel, wenn er erkannt wird */
-function frameBox(){const r=q('#cam').getBoundingClientRect(),s=Math.min(r.width*.68,r.height*.42,360);return{x:(r.width-s)/2,y:Math.max(110,r.height*.36-s/2),s}}
-function toRaw(v,b){const r=q('#cam').getBoundingClientRect();const vw=v.videoWidth,vh=v.videoHeight,sc=Math.max(r.width/vw,r.height/vh),ox=(r.width-vw*sc)/2,oy=(r.height-vh*sc)/2;let x=b.x;if(C.fm=='user')x=r.width-b.x-b.s;return{x:(x-ox)/sc,y:(b.y-oy)/sc,s:b.s/sc}}
-/* Würfel im Bild suchen: Rahmen passt sich an Größe und Lage an */
-function follow(v){const f=frameBox(),e=f.s*1.6,reg={x:f.x+f.s/2-e/2,y:f.y+f.s/2-e/2,s:e};const R=toRaw(v,reg),N=80;let cv=C.fc;if(!cv){cv=C.fc=document.createElement('canvas');cv.width=cv.height=N}const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,R.x,R.y,R.s,R.s,0,0,N,N);const d=cx.getImageData(0,0,N,N).data;const xs=[],ys=[];
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=(y*N+x)*4;const[h,sa,va]=hsv(d[i],d[i+1],d[i+2]);if((sa>.5&&va>.35)||(sa<.18&&va>.8)){xs.push(x);ys.push(y)}}
- if(xs.length<N*N*.08)return;xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const p=(A,k)=>A[Math.floor(A.length*k)];const x0=p(xs,.01),x1=p(xs,.99),y0=p(ys,.01),y1=p(ys,.99);const w=x1-x0,hh=y1-y0;if(w<N*.18||hh<N*.18||w/hh>1.45||hh/w>1.45){return}
- let sz=Math.max(w,hh)*1.05,cxp=(x0+x1)/2,cyp=(y0+y1)/2;/* Bildschirm ist bei der Frontkamera gespiegelt */const k=e/N;let dx=cxp*k;if(C.fm=='user')dx=e-dx;const nb={x:reg.x+dx-sz*k/2,y:reg.y+cyp*k-sz*k/2,s:sz*k};const o=C.box||f;const a=.22;C.box={x:o.x+(nb.x-o.x)*a,y:o.y+(nb.y-o.y)*a,s:o.s+(nb.s-o.s)*a}}
-function read(v){const cv=q('#camC'),N=96,cx=cv.getContext('2d',{willReadFrequently:true});const b=C.box||frameBox();const R=toRaw(v,b);cx.drawImage(v,R.x,R.y,R.s,R.s,0,0,N,N);const d=cx.getImageData(0,0,N,N).data;const obs=[],raw=[];
- for(let k=0;k<9;k++){const rr=Math.floor(k/3),cc=k%3;/* Kamera-Bild: links = +x */let sr=0,sg=0,sb=0,n=0;const x0=Math.round((cc+.3)*N/3),x1=Math.round((cc+.7)*N/3),y0=Math.round((rr+.3)*N/3),y1=Math.round((rr+.7)*N/3);const px=[];for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2){const i=(y*N+x)*4;px.push([d[i],d[i+1],d[i+2]])}
-  px.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));const mid=px.slice(Math.floor(px.length*.2),Math.ceil(px.length*.8));mid.forEach(p=>{sr+=p[0];sg+=p[1];sb+=p[2];n++});sr/=n;sg/=n;sb/=n;
-  /* Gleichmäßigkeit: Finger/Kanten ergeben stark gemischte Farben */let va=0;mid.forEach(p=>{va+=Math.abs(p[0]-sr)+Math.abs(p[1]-sg)+Math.abs(p[2]-sb)});va/=n;
-  const c=va>95?-1:cls(sr,sg,sb);obs.push(c);raw.push(hsv(sr,sg,sb))}
- /* Bildschirm ist bei der Frontkamera gespiegelt */
- const cells=q('#camG .cells').children;for(let k=0;k<9;k++){const rr=Math.floor(k/3),cc=k%3,dk=C.fm=='user'?rr*3+(2-cc):k;const sp=cells[dk].firstChild;const c=obs[k];sp.className=c<0?'u':'';sp.style.background=c<0?'':CN[c]}
- return{obs,raw}}
-function setBox(){const g=q('#camG'),b=C.box||frameBox();g.style.left=b.x+'px';g.style.top=b.y+'px';g.style.width=b.s+'px';g.style.height=b.s+'px'}
-function loop(){const v=q('#cam video');const f=()=>{if(!C||q('#cam').hidden)return;C.raf=requestAnimationFrame(f);if(!v.videoWidth||v.readyState<2)return;try{if(!C.fz)follow(v)}catch(e){}setBox();const{obs,raw}=read(v);tick(obs,raw)};C.raf=requestAnimationFrame(f)}
+ else if(C.ph=='done'){const R=C.res;q('#cam').insertAdjacentHTML('beforeend',`<div class="done" id="camD"><div style="color:#8b93ad;font-size:12px;letter-spacing:.09em;font-weight:700">${R.ok?T('GELÖST','SOLVED'):T('GESTOPPT','STOPPED')}</div><div class="big">${f2(R.t)}</div><div class="sub">${R.n} ${T('Züge','turns')} · ${(R.n/Math.max(.1,R.t/1000)).toFixed(2)} TPS${R.ok?'':' · '+T('Tracking nicht vollständig','tracking incomplete')}</div><div class="acts"><button class="bb p" data-cm="an">${T('Analyse ansehen','View analysis')}</button><button class="bb" data-cm="nx">${T('Nächster Solve','Next solve')}</button></div></div>`);b.innerHTML=''}}
+/* Overlay: Video wird mit object-fit:cover gezeigt, nicht gespiegelt */
+function paint(v,g,obs){const cv=q('#camO');if(!cv)return;const R=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(R.width*dpr)){cv.width=Math.round(R.width*dpr);cv.height=Math.round(R.height*dpr)}const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,R.width,R.height);if(!g)return;
+ const vw=v.videoWidth,vh=v.videoHeight,sc=Math.max(R.width/vw,R.height/vh),ox=(R.width-vw*sc)/2,oy=(R.height-vh*sc)/2;const P=(a,b)=>[ox+a*sc,oy+b*sc];
+ const col=C.ph=='solve'?'#ef4444':C.ph=='ready'?'#34d399':'#4f8cff';x.lineJoin='round';
+ const quad=(y0,h)=>{const[a,b]=P(g.x,y0),[c,d]=P(g.x+g.w,y0+h);x.shadowColor=col;x.shadowBlur=14;x.strokeStyle=col;x.lineWidth=3;x.strokeRect(a,b,c-a,d-b);x.shadowBlur=0;x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;x.beginPath();for(let i=1;i<3;i++){x.moveTo(a+(c-a)*i/3,b);x.lineTo(a+(c-a)*i/3,d);x.moveTo(a,b+(d-b)*i/3);x.lineTo(c,b+(d-b)*i/3)}x.stroke()};
+ if(g.ht)quad(g.y,g.ht);quad(g.y+g.ht,g.hf);
+ const dot=(k,cxp,cyp)=>{const[a,b]=P(cxp,cyp);const o=obs[k];x.beginPath();x.arc(a,b,6,0,7);if(o>=0){x.fillStyle=CN[o];x.fill();x.lineWidth=2;x.strokeStyle='rgba(0,0,0,.6)';x.stroke()}else{x.setLineDash([3,3]);x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.5;x.stroke();x.setLineDash([])}};
+ const cw=g.w/3;for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(g.ht)dot(i*3+j,g.x+(j+.5)*cw,g.y+(i+.5)*g.ht/3);dot(9+i*3+j,g.x+(j+.5)*cw,g.y+g.ht+(i+.5)*g.hf/3)}}
+function loop(){const v=q('#cam video');const f=()=>{if(!C||q('#cam').hidden)return;C.raf=requestAnimationFrame(f);if(!v.videoWidth||v.readyState<2)return;let b=null;try{b=detect(v)}catch(e){}
+ if(b){const o=C.box;C.box=o?{x:o.x+(b.x-o.x)*.45,y:o.y+(b.y-o.y)*.45,w:o.w+(b.w-o.w)*.45,h:o.h+(b.h-o.h)*.45}:b;C.miss=0}else if(++C.miss>8)C.box=null;
+ const g0=C.box?geom(C.box):null;const obs=g0?sample(v,g0):new Array(NV).fill(-1);const g=g0?C.geo:null;paint(v,g,obs);tick(obs,g)};C.raf=requestAnimationFrame(f)}
 const same=(a,b)=>a&&b&&a.every((x,i)=>x==b[i]);
-function tick(obs,raw){const now=performance.now();const kn=obs.filter(x=>x>=0).length;q('#camK').style.width=Math.round(kn/9*100)+'%';
+/* Standard: Weiß oben, Grün zu dir -> die Kamera sieht Blau. Alle 24 Lagen werden geprüft. */
+function expect(){const S0=CE.run(CE.SOLVED,C.scr);return CE.ORI.map(o=>({o,st:CE.run(S0,o),c:o=='y2'?0:.5}))}
+function tick(obs,g){const now=performance.now();const kn=obs.filter(x=>x>=0).length;const K=q('#camK');if(K)K.style.width=Math.round(kn/NV*100)+'%';
  if(C.ph=='solve')q('#camT').textContent=f2(now-C.t0);
- if(window.__camDbg2&&C.ph!='scr')__camDbg2.push(obs.join(',')); /* Lesung muss kurz stabil sein */
- if(same(obs,C.stab))C.stabN++;else{C.stab=obs.slice();C.stabN=1;C.stabT=now}
+ if(C.ph=='find'){if(g&&kn>=9){if(++C.gN>6){C.ph='lock';ui()}}else C.gN=0;return}
+ if(same(obs,C.stab))C.stabN++;else{C.stab=obs.slice();C.stabN=1}
  if(C.stabN<3)return;
- if(C.ph=='scr'){if(kn<8)return;const E=expect().map(e=>({...e,m:NTCamEngine.mis(e.st,obs)}));const ok=E.filter(e=>e.m==0);if(ok.length&&ok.length<=4){C.ori=ok.length==1?ok[0].o:null;C.tr=new Tracker(ok.map(e=>({st:e.st,o:e.o})));C.last=obs.slice();C.lockN=(C.lockN||0)+1;learn(raw,obs);if(C.lockN>=4){C.ph='ready';q('#camG').className='gd ok';ui();vib(30)}}else{C.lockN=0;if(kn==9&&C.stabN==6)status(T('Seite passt nicht zum Scramble. Richtig gescrambelt? Weiß oben, Grün zu dir.','Face does not match the scramble. Scrambled correctly? White top, green facing you.'),'warn')}return}
+ if(C.ph=='lock'){if(!g||kn<12)return;const E=expect().map(e=>({...e,m:mis(e.st,obs)}));const mn=Math.min(...E.map(e=>e.m));const ok=E.filter(e=>e.m==mn&&mn<=1);
+  if(ok.length&&ok.length<=3){C.tr=new Tracker(ok.map(e=>({st:e.st,o:e.o,c:e.c})));C.last=obs.slice();if(++C.lockN>=3){C.ori=ok.sort((a,b)=>a.c-b.c)[0].o;C.ph='ready';ui();vib(30)}}else{C.lockN=0;if(kn>=15&&C.stabN==8)status(T('Passt nicht zum Scramble. Weiß oben, Grün zu dir, richtig gescrambelt?','Does not match the scramble. White top, green facing you, scrambled correctly?'),'warn')}return}
  if(same(obs,C.last))return;
- const res=C.tr.step(obs,now);if(window.__camDbg)__camDbg.push(obs.join('')+':'+res);
+ const res=C.tr.step(obs,now);if(window.__camDbg)__camDbg.push(obs.join(',')+':'+res);
  if(res=='weak')return;
- if(res=='lost'){q('#camG').className='gd lost';if(C.tr.lost>4)status(T('Unsicher, halte die Seite ruhig in den Rahmen','Unsure, hold the face steady in the frame'),'warn');return}
- q('#camG').className='gd ok';C.last=obs.slice();
- const b=C.tr.best();try{learn(raw,Array.from(CE.VIS,i=>b.st[i]))}catch(e){}
- if(res=='move'){if(C.ph=='ready'){C.ph='solve';const ms=C.tr.moves();C.t0=(ms.length?ms[0].t:now)-180;ui();vib(15)}
-  paintMoves();if(C.ph=='solve'&&CE.solvedQ(b.st)&&new Set(obs.filter(x=>x>=0)).size==1)finish(true)}}
-function paintMoves(){const ms=tidy(C.tr.moves());const v=q('#camV');v.innerHTML=ms.slice(-14).map(m=>`<span${m.r?' class="r"':''}>${m.m}</span>`).join('');const b=C.tr.best();try{q('#camQ').innerHTML=window.NTCube&&b?mini(b.st):''}catch(e){}
- const n=ms.filter(m=>!m.r).length;q('#camM').innerHTML=`<span><b>${n}</b> ${T('Züge','turns')}</span>`}
-function mini(st){/* kleines 3D-Bild des erkannten Zustands */const S=CE.SL.map((s,i)=>({p:s.p.slice(),n:s.n.slice(),f:st[i]}));try{return NTCube.draw(S,null,0,'r')}catch(e){return''}}
+ if(res=='lost'){if(C.tr.lost>4)status(T('Unsicher, halte Oberseite und Vorderseite in die Kamera','Unsure, keep top and front in view'),'warn');return}
+ if(C.ph=='solve')status(T('Tracking läuft','Tracking'),'run');
+ C.last=obs.slice();const b=C.tr.best();
+ if(res=='move'){if(C.ph=='ready'){C.ph='solve';const ms=C.tr.moves();C.t0=(ms.length?ms[0].t:now)-150;ui();vib(15)}
+  paintMoves();if(C.ph=='solve'&&CE.solvedQ(b.st))finish(true)}}
+const hold=ms=>ms.map(m=>({...m,m:CE.HM[m.m]||m.m}));
+function paintMoves(){const ms=hold(tidy(C.tr.moves()));q('#camV').innerHTML=ms.slice(-14).map(m=>`<span${m.r?' class="r"':''}>${m.m}</span>`).join('');const b=C.tr.best();try{const S=CE.SL.map((s,i)=>({p:s.p.slice(),n:s.n.slice(),f:b.st[i]}));q('#camQ').innerHTML=NTCube.draw(S,null,0,'r')}catch(e){}
+ q('#camM').innerHTML=`<b>${ms.filter(m=>!m.r).length}</b> ${T('Züge','turns')}`}
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
-function finish(ok){if(!C||C.ph=='done')return;const now=performance.now();const ms=tidy(C.tr.moves());const end=ok&&ms.length?ms.at(-1).t:now;const t=Math.max(1,Math.round(end-C.t0));
- const b=C.tr.best();
+function finish(ok){if(!C||C.ph=='done')return;const now=performance.now();const ms=hold(tidy(C.tr.moves()));const end=ok&&ms.length?ms.at(-1).t:now;const t=Math.max(1,Math.round(end-C.t0));
+ const b=C.tr.best();const o=(b&&b.o!=null?b.o:C.ori)||'';
  const rm=ms.map(m=>m.m+'@'+Math.max(0,Math.round(m.t-C.t0))).join(' ');
- const s={t,p:0,s:C.scr,d:Date.now(),rm,wf:1,cam:1};const ori=(b&&b.o)||C.ori||'';if(ori)s.co=ori;
- solves.push(s);try{save();render()}catch(e){}C.res={t,n:ms.filter(m=>!m.r).length,ok,i:solves.length-1};C.ph='done';try{celebrate&&ok&&celebrate()}catch(e){}ui()}
+ /* Startlage aus deiner Sicht: Kamera-Lage, dann y2 */const s={t,p:0,s:C.scr,d:Date.now(),rm,wf:1,cam:1,co:(o+' y2').trim()};
+ solves.push(s);try{save();render()}catch(e){}C.res={t,n:ms.filter(m=>!m.r).length,ok,i:solves.length-1};C.ph='done';try{ok&&celebrate()}catch(e){}ui()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b||!C)return;const a=b.dataset.cm;
  if(a=='x'){close();try{history.back()}catch(x){}}
- else if(a=='fl'){C.fm=C.fm=='user'?'environment':'user';try{localStorage.setItem('nt.camf',C.fm)}catch(x){}start()}
+ else if(a=='fl'){C.fm=C.fm=='user'?'environment':'user';try{localStorage.setItem('nt.camf',C.fm)}catch(x){}C.box=null;start()}
  else if(a=='ns'){C.scr=newScr();C.lockN=0;ui()}
- else if(a=='rs'){C.ph='scr';C.lockN=0;q('#camG').className='gd';ui()}
+ else if(a=='rs'){C.ph='find';C.lockN=0;C.gN=0;ui()}
  else if(a=='st')finish(false)
  else if(a=='an'){const i=C.res.i;close();try{history.back()}catch(x){}setTimeout(()=>{try{saOpen(i)}catch(x){}},60)}
- else if(a=='nx'){const d=q('#camD');d&&d.remove();C.scr=newScr();C.ph='scr';C.tr=null;C.last=null;C.lockN=0;C.res=null;q('#camT').textContent='0.00';q('#camV').innerHTML='';q('#camM').innerHTML='';q('#camQ').innerHTML='';q('#camG').className='gd';ui()}});
-/* Orientierung beim Erkennen merken (für die Analyse) */
+ else if(a=='nx'){const d=q('#camD');d&&d.remove();C.scr=newScr();C.ph='find';C.tr=null;C.last=null;C.lockN=0;C.gN=0;C.res=null;q('#camT').textContent='0.00';q('#camV').innerHTML='';q('#camM').innerHTML='';q('#camQ').innerHTML='';ui()}});
 window.camOpen=open;window.__camC=()=>C;
-/* ---------- Einstiege ---------- */
-function addEntries(){const hd=q('#sxe');if(hd&&!q('#camE')){const b=document.createElement('button');b.className='pill';b.id='camE';b.setAttribute('aria-label',T('Kamera-Tracking','Camera tracking'));b.innerHTML=IC.cam;hd.insertAdjacentElement('afterend',b)}
- const n=q('#scsim');if(n&&!q('#camX')){const b=document.createElement('button');b.className='chip';b.id='camX';b.textContent=T('Kamera (Beta)','Camera (beta)');n.insertAdjacentElement('afterend',b)}
- const so=q('#sco');if(so&&!q('#camY')){const b=document.createElement('button');b.className='chip';b.id='camY';b.textContent=T('Kamera-Tracking (Beta)','Camera tracking (beta)');so.insertAdjacentElement('afterend',b)}}
-addEntries();setTimeout(addEntries,1500);
-document.addEventListener('click',e=>{const b=e.target.closest('#camE,#camX,#camY');if(!b)return;e.preventDefault();e.stopPropagation();try{if(typeof sxClose=='function'&&SX&&SX.open)sxClose()}catch(x){}open()},true);
+/* ---------- Einstieg: Einstellungen > Eingabe ---------- */
+function addTile(){document.querySelectorAll('.inpg').forEach(g=>{if(g.querySelector('[data-incam]'))return;const b=document.createElement('button');b.className='inpt';b.dataset.incam='1';b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.6"/></svg><span>${T('Kamera','Camera')}</span>`;g.appendChild(b)});
+ const sm=document.querySelector('.inpcard [data-inp=bt],.inpcard [data-inp=dc]');if(sm&&!document.querySelector('.inpcard [data-macx]')){const b=document.createElement('button');b.className='chip';b.dataset.macx='1';b.textContent=T('MAC-Adresse finden','Find MAC address');sm.parentNode.appendChild(b)}}
+addTile();new MutationObserver(addTile).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{if(e.target.closest('[data-incam]')){e.preventDefault();e.stopPropagation();open()}else if(e.target.closest('[data-macx]')){e.preventDefault();e.stopPropagation();try{macOpen()}catch(x){}}},true);
 })();
 </script>
+
+
+
+
+
 
 
 
@@ -6381,9 +6396,12 @@ body.sx #sx{background:radial-gradient(900px 520px at 12% -10%,rgba(79,140,255,.
 #sxh .pill{background:rgba(20,27,45,.85);border:1px solid #1f2840;border-radius:99px;color:#eef1fb}
 #sxt{font-size:16px!important;letter-spacing:.01em}
 #sxs{min-height:118px!important}
-#sxst .gd{display:flex;flex-wrap:wrap;gap:6px 7px;font:700 19px ui-monospace,SFMono-Regular,Menlo,monospace!important;justify-content:center}
-#sxst .gt{padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.04);color:#cfd5ea;transition:all .18s}
-#sxst .gt.cur{background:linear-gradient(135deg,#4f8cff,#7c5cff);color:#fff;transform:scale(1.12);text-shadow:none;box-shadow:0 6px 20px -6px rgba(79,140,255,.9)}
+#sxst .gd{display:flex;flex-wrap:wrap;gap:4px 14px;font:700 21px ui-monospace,SFMono-Regular,Menlo,monospace!important;justify-content:center;padding:4px 2px}
+#sxst .gt{color:#7d86a3;transition:color .15s;position:relative;padding-bottom:4px}
+#sxst .gt.done{display:none!important}
+#sxst .gt.cur{color:#fff;transform:none!important;text-shadow:none!important}
+#sxst .gt.cur::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:#4f8cff}
+#sxst .gt.cur+.gt{color:#c6cbe0}
 #sxs.adj{border-color:rgba(251,191,36,.55)!important}#sxs.adj .gm{color:#fbbf24}
 #sxst .gm b{color:#fff}
 body.sxble #sxc #rc3w,body.sxble #sxc .msg{display:none!important}body:not(.sxble) #sxv{display:none!important}
@@ -6452,7 +6470,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sxv]');if(
 /* ---------- Scramble anpassen statt "rückgängig" ---------- */
 const OPP={U:'D',D:'U',R:'L',L:'R',F:'B',B:'F'};
 function simp(list){const o=[];list.forEach(m=>{const f=m[0],v=m[1]=="'"?3:m[1]=='2'?2:1;let j=o.length-1;if(j>=0&&o[j][0]!=f&&o[j][0]==OPP[f])j--;if(j>=0&&o[j][0]==f){o[j][1]=(o[j][1]+v)%4;if(!o[j][1])o.splice(j,1)}else o.push([f,v])});return o.map(([f,v])=>f+['','','2',"'"][v])}
-{const o=sxGuide;sxGuide=function(){const r=o.apply(this,arguments);try{const el=q('#sxst'),box=q('#sxs'),g=SC.g;if(!el||!g)return r;const adj=SC.W.length>0&&!SC.lost;box.classList.toggle('adj',adj);if(adj){box.classList.remove('bad');const rest=simp(SC.W.slice().reverse().map(scInv).concat(g.q.slice(SC.k)));const key='adj:'+rest.join(' ');if(el.dataset.gk!=key){el.dataset.gk=key;el.innerHTML='<div class="gd">'+rest.map((t,i)=>`<span class="gt${i==0?' cur':''}">${t}</span>`).join('')+'</div><div class="gm"></div>'}el.querySelector('.gm').textContent=T('Scramble angepasst, mach einfach weiter','Scramble adjusted, just keep going')}else if(String(el.dataset.gk).startsWith('adj:')){el.dataset.gk='';o.apply(this,arguments)}}catch(e){}return r}}
+{const o=sxGuide;sxGuide=function(){const r=o.apply(this,arguments);try{const el=q('#sxst'),box=q('#sxs'),g=SC.g;if(!el||!g)return r;if(SC.W.length>3&&!SC.lost){/* zu weit weg: ab dem jetzigen Würfel neu weiter scramblen */const pre=simp(g.q.slice(0,SC.k).concat(SC.W));const ax=f=>'UD RL FB'.split(' ').findIndex(p=>p.includes(f));let la=pre.length?ax(pre.at(-1)[0]):-1;const tail=[];const F='UDRLFB';while(tail.length<12){const f=F[Math.floor(Math.random()*6)];if(ax(f)==la)continue;la=ax(f);tail.push(f+['',"'",'2'][Math.floor(Math.random()*3)])}cur=pre.concat(tail).join(' ');SX.scr=cur;SC.g=null;o.apply(this,arguments);const m=q('#sxst .gm');if(m)m.textContent=T('Scramble neu berechnet, mach einfach weiter','Scramble recalculated, just keep going');q('#sxs').classList.add('adj');return r}
+ const adj=SC.W.length>0&&!SC.lost;box.classList.toggle('adj',adj);if(adj){box.classList.remove('bad');const rest=simp(SC.W.slice().reverse().map(scInv).concat(g.q.slice(SC.k)));const key='adj:'+rest.join(' ');if(el.dataset.gk!=key){el.dataset.gk=key;el.innerHTML='<div class="gd">'+rest.map((t,i)=>`<span class="gt${i==0?' cur':''}">${t}</span>`).join('')+'</div><div class="gm"></div>'}el.querySelector('.gm').textContent=T('Scramble angepasst, mach einfach weiter','Scramble adjusted, just keep going')}else if(String(el.dataset.gk).startsWith('adj:')){el.dataset.gk='';o.apply(this,arguments)}}catch(e){}return r}}
 /* ---------- Analyse-Knopf nach dem Solve ---------- */
 {const o=sxActs;sxActs=function(){const r=o.apply(this,arguments);try{if(SX.ph=='done'){const a=q('#sxa');a.innerHTML=`<button class="big" data-saopen="last">${T('Analyse ansehen','View analysis')}</button><button class="chip" data-sx="stats">${T('Statistik','Statistics')}</button><button class="chip" data-sx="next">${T('Nächster Solve','Next solve')}</button>`}}catch(e){}return r}}
 try{if(SX&&SX.open)sxActs()}catch(e){}
@@ -6486,11 +6505,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mac]');if(
  else if(a=='save'){const v=fmt(q('#maci').value);if(!okMac(v)){q('#macs').textContent=T('Das Format stimmt nicht. Beispiel: AB:12:34:56:78:9A','Wrong format. Example: AB:12:34:56:78:9A');q('#macs').className='er';return}SC.mac=v;try{S('nt.mac',v)}catch(x){}q('#macv').textContent=v;q('#macs').className='';q('#macs').textContent=T('Gespeichert. Beim Verbinden wird sie benutzt.','Saved. It will be used when connecting.')}
  else if(a=='del'){SC.mac='';try{localStorage.removeItem('nt.mac')}catch(x){}macOpen()}});
 document.addEventListener('click',e=>{if(e.target.closest('#macB,#macB2')){e.preventDefault();macOpen()}});
-function addMac(){const n=q('#scbt');if(n&&!q('#macB')){const b=document.createElement('button');b.className='chip';b.id='macB';b.textContent=T('MAC-Adresse finden','Find MAC address');(q('#camX')||q('#scsim')||n).insertAdjacentElement('afterend',b)}const o=q('#sxdc');if(o&&!q('#macB2')){const b=document.createElement('button');b.className='chip';b.id='macB2';b.textContent=T('MAC-Adresse','MAC address');o.insertAdjacentElement('beforebegin',b)}}
+function addMac(){const n=q('#scbt');if(n&&!q('#macB')){const b=document.createElement('button');b.className='chip';b.id='macB';b.textContent=T('MAC-Adresse finden','Find MAC address');(q('#scsim')||n).insertAdjacentElement('afterend',b)}const o=q('#sxdc');if(o&&!q('#macB2')){const b=document.createElement('button');b.className='chip';b.id='macB2';b.textContent=T('MAC-Adresse','MAC address');o.insertAdjacentElement('beforebegin',b)}}
 addMac();setTimeout(addMac,1600);
 /* Gespeicherte MAC beim Verbinden nicht abfragen, sondern direkt nutzen */
 window.macOpen=macOpen;
 })();
 </script>
+
 
 </body></html>
