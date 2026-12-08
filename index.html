@@ -3676,7 +3676,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v214';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v215';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5265,7 +5265,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v214'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v215'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5292,11 +5292,9 @@ const D1=Date.UTC(2026,11,8,23,0,0);
 try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day One',en:'Day One',dde:'In der ersten Woche nach dem Release dabei. Gibt es danach nie wieder.',den:'Joined in the first week after launch. Never available again.',f:()=>{const m=(typeof ME!='undefined'&&ME),c=m&&(m.created||Date.now());const ok=!!(c&&c<D1)||(()=>{try{return localStorage.getItem('nt.d1')=='1'}catch(e){return false}})();return{ok,p:ok?1:0,tx:ok?'Day One':Date.now()<D1?T('Konto erstellen','Create an account'):T('Vorbei','Over')}}})}catch(e){}
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
-const NEWS=[['#',T('Neu','New')],
- [T('Kamera-Tracking mit 3D-Modell','Camera tracking with a 3D model'),T('Einstellungen > Eingabe > Kamera. Die App legt ein 3D-Würfelmodell über deinen Würfel, egal von welcher Seite die Kamera schaut, und setzt auf jedes Feld ein kleines Viereck. Jeder erkannte Pixel wird als Punkt gezeigt. Sie erkennt selbst, ob dein Würfel zum Scramble passt, dann geht es los. Hände werden ignoriert, die Farben lernt sie von deiner Kamera.','Settings > Input > Camera. The app lays a 3D cube model over your cube, from whatever side the camera looks, and puts a small square on every sticker. Every detected pixel is shown as a dot. It checks by itself whether your cube matches the scramble, then you go. Hands are ignored, it learns the colors of your camera.')],
- [T('Kamera-Solves in der Analyse','Camera solves in the analysis'),T('Mit Phasen, Zügen aus deiner Sicht und Replay.','With phases, moves from your view and replay.')],
- ['#',T('Verbessert','Fixed')],
- [T('Scramble sichtbar, PC-Ansicht','Scramble visible, PC view'),T('Der Scramble steht oben im Kamerabild. Am PC wird das Kamerabild nicht mehr abgeschnitten.','The scramble is shown at the top of the camera view. On PC the camera picture is no longer cut off.')]];
+const NEWS=[['#',T('Verbessert','Fixed')],
+ [T('Kamera-Tracking: schlichter','Camera tracking: cleaner'),T('Kein Gitter und kein Würfel-Overlay mehr. Nur eine Box um den Würfel und ein Farbpunkt pro Feld.','No grid and no cube overlay any more. Just a box around the cube and one color dot per sticker.')],
+ [T('Kamera-Tracking mit 3D-Modell (Beta)','Camera tracking with a 3D model (beta)'),T('Einstellungen > Eingabe > Kamera. Die App prüft selbst, ob dein Würfel zum Scramble passt, und lernt die Farben deiner Kamera.','Settings > Input > Camera. The app checks by itself whether your cube matches the scramble and learns the colors of your camera.')]];
 function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu',"What's new")}</b></div><div class="wnl">${(()=>{let n=0;return NEWS.map(([h,d],i)=>h=='#'?`<div class="wnsec">${d}</div>`:`<div class="wni" style="animation-delay:${.08+i*.05}s"><i>${++n}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')})()}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es',"Let's go")}</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',WNV)}catch(er){}sheetClose()}});
 function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==WNV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',WNV);return}if(q('#nx')||q('#intro'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
@@ -6376,15 +6374,13 @@ function ui(){if(!C)return;const b=q('#camB'),run=q('#camRun'),sc=q('#camScr');r
 /* Bild -> Anzeige (object-fit:contain) */
 function xf(v){const cv=q('#camO');const R=cv.getBoundingClientRect();const vw=v.videoWidth,vh=v.videoHeight,sc=Math.min(R.width/vw,R.height/vh),ox=(R.width-vw*sc)/2,oy=(R.height-vh*sc)/2;return{R,k:vw/AW*sc,ox,oy}}
 function paint(v,I,cells){const cv=q('#camO');if(!cv)return;const T0=xf(v),R=T0.R,dpr=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(R.width*dpr)){cv.width=Math.round(R.width*dpr);cv.height=Math.round(R.height*dpr)}const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,R.width,R.height);
- const P2=(a,b)=>[T0.ox+a*T0.k,T0.oy+b*T0.k];
- /* jeder erkannte Pixel als kleiner Punkt (nur rund um den Würfel) */
- if(I){const P=C.P;const cx=P?P.tx:AW/2,cy=P?P.ty:I.H/2,rad=P?P.s*3.2:AW;for(let y=0;y<I.H;y+=2)for(let xx=0;xx<I.W;xx+=2){if(Math.hypot(xx-cx,y-cy)>rad)continue;const c=I.C[y*I.W+xx];if(c<0)continue;const[a,b]=P2(xx,y);x.fillStyle=CN[c];x.globalAlpha=.55;x.fillRect(a-1,b-1,2,2)}x.globalAlpha=1}
- if(!C.P)return;const P=C.P;const col=C.ph=='solve'?'#ef4444':C.ph=='ready'?'#34d399':'#4f8cff';
- /* kleine Vierecke auf jedem Feld */
- for(const cl of cells){const nz=CV3.qr(P.q,CV3.NRM[cl.f])[2];if(nz<.22)continue;const pts=[[-.38,-.38],[.38,-.38],[.38,.38],[-.38,.38]].map(([da,db])=>{const p=CV3.proj(P,CV3.cell3(cl.f,cl.a,cl.b,da,db));return P2(p[0],p[1])});
-  x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();if(cl.c>=0){x.fillStyle=CN[cl.c];x.globalAlpha=.35;x.fill();x.globalAlpha=1;x.strokeStyle=CN[cl.c];x.lineWidth=2.2;x.stroke()}else{x.setLineDash([3,3]);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=1.4;x.stroke();x.setLineDash([])}}
- /* Umriss */const corners=[];for(const a of[-1.5,1.5])for(const b of[-1.5,1.5])for(const c of[-1.5,1.5])corners.push(CV3.proj(P,[a,b,c]));
- for(const[i,j]of[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]]){const a=corners[i],b=corners[j];if(a[2]<-1.2&&b[2]<-1.2)continue;const A=P2(a[0],a[1]),B=P2(b[0],b[1]);x.shadowColor=col;x.shadowBlur=10;x.strokeStyle=col;x.globalAlpha=(a[2]>-.5&&b[2]>-.5)?.9:.25;x.lineWidth=2;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()}x.globalAlpha=1;x.shadowBlur=0}
+ if(!C.P)return;const P=C.P;const P2=(a,b)=>[T0.ox+a*T0.k,T0.oy+b*T0.k];
+ /* nur eine Box um den Würfel (Ecken), kein Gitter */let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const a of[-1.5,1.5])for(const b of[-1.5,1.5])for(const c of[-1.5,1.5]){const p=CV3.proj(P,[a,b,c]);const[u,w]=P2(p[0],p[1]);x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,w);y1=Math.max(y1,w)}
+ const pad=8;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const Lc=Math.min(x1-x0,y1-y0)*.18;x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=2.5;x.lineCap='round';x.beginPath();for(const[ax,ay,sx,sy]of[[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){x.moveTo(ax+sx*Lc,ay);x.lineTo(ax,ay);x.lineTo(ax,ay+sy*Lc)}x.stroke();
+ const lab=T('KAMERA-TRACKING','CAMERA TRACKING');x.font='700 10px -apple-system,system-ui,sans-serif';const tw=x.measureText(lab).width;const lx=(x0+x1)/2-tw/2-7,ly=y0-22;x.fillStyle='rgba(10,14,26,.85)';x.beginPath();x.roundRect?x.roundRect(lx,ly,tw+14,17,5):x.rect(lx,ly,tw+14,17);x.fill();x.fillStyle='#fff';x.fillText(lab,lx+7,ly+12);
+ /* ein Punkt pro sichtbarem Feld, in der erkannten Farbe */const rad=Math.max(3,P.s*T0.k*.13);
+ for(const cl of cells){const nz=CV3.qr(P.q,CV3.NRM[cl.f])[2];if(nz<.22)continue;const p=CV3.proj(P,CV3.cell3(cl.f,cl.a,cl.b));const[a,b]=P2(p[0],p[1]);x.beginPath();x.arc(a,b,rad,0,7);
+  if(cl.c>=0){x.fillStyle=CN[cl.c];x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(0,0,0,.55)';x.stroke()}else{x.lineWidth=1.2;x.strokeStyle='rgba(255,255,255,.55)';x.stroke()}}}
 function frameData(v){const W=AW,H=Math.round(AW*v.videoHeight/v.videoWidth);if(!CVS)CVS=document.createElement('canvas');CVS.width=W;CVS.height=H;const cx=CVS.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,W,H);return CV3.prep(cx.getImageData(0,0,W,H).data,W,H)}
 function bestSym(I,P,S){let best=null;for(const sy of SYM){const Q={...P,q:CV3.qn(CV3.qm(P.q,sy))};const a=CV3.agree(I,Q,S);if(!best||a>best.a)best={P:Q,a}}return best}
 function loop(){const v=q('#cam video');const f=()=>{if(!C||q('#cam').hidden)return;C.raf=requestAnimationFrame(f);if(!v.videoWidth||v.readyState<2)return;C.frame++;
