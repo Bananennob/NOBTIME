@@ -2245,7 +2245,7 @@ function rcPar(t){const steps=[],all=[];t.split('\n').forEach(l=>{const i=l.inde
 const hm=a=>a.reduce((n,m)=>n+('xyz'.includes(m[0])?0:'MES'.includes(m[0])?2:1),0);
 let rci=-1,rcT=null;
 function rcOpen(i){rci=i;const s=solves[i];if(!s)return;$('#rch').textContent='#'+(i+1)+' · '+F(E(s));$('#rcs2').textContent=s.s||'';$('#rct').value=s.rc||'';$('#rcl').value=0;rcPrev=0;$('#rcv').hidden=false;$('#rcst').hidden=!s.rm;rcUp()}
-function rcUp(){const s=solves[rci],pr=rcPar($('#rct').value),L=$('#rcl');L.max=pr.all.length;if(+L.value>pr.all.length)L.value=pr.all.length;const k=+L.value,tot=hm(pr.all),t=E(s)/1000;rc3Show(s,pr.all,k);$('#rcm').innerHTML=pr.all.map((m,i)=>`<span data-rk="${i+1}"${i==k-1?' class="cur"':''}>${m}</span>`).join(' ');$('#rcs').innerHTML=(tot?`<div class="v">${tot} HTM · ${isFinite(t)?(tot/t).toFixed(2):'–'} TPS</div>`:'')+pr.steps.filter(x=>x.tk.length).map(x=>`<div class="sl"><span>${x.c||'–'}</span><b>${hm(x.tk)}</b></div>`).join('')}
+function rcUp(){const s=solves[rci];if(!s){try{$('#rcv').hidden=true}catch(e){}return}const pr=rcPar($('#rct').value),L=$('#rcl');L.max=pr.all.length;if(+L.value>pr.all.length)L.value=pr.all.length;const k=+L.value,tot=hm(pr.all),t=E(s)/1000;rc3Show(s,pr.all,k);$('#rcm').innerHTML=pr.all.map((m,i)=>`<span data-rk="${i+1}"${i==k-1?' class="cur"':''}>${m}</span>`).join(' ');$('#rcs').innerHTML=(tot?`<div class="v">${tot} HTM · ${isFinite(t)?(tot/t).toFixed(2):'–'} TPS</div>`:'')+pr.steps.filter(x=>x.tk.length).map(x=>`<div class="sl"><span>${x.c||'–'}</span><b>${hm(x.tk)}</b></div>`).join('')}
 $('#rct').oninput=rcUp;$('#rcl').oninput=rcUp;
 $('#rcb').onclick=()=>{const L=$('#rcl');L.value=Math.max(0,+L.value-1);rcUp()};
 $('#rcn').onclick=()=>{const L=$('#rcl');L.value=Math.min(+L.max,+L.value+1);rcUp()};
@@ -3473,6 +3473,9 @@ async function onlBoot(first){if(!LOG())return;try{const me=await api('GET','/ap
 const r=await syncPull(first);if(r=='changed'&&Date.now()-(+sessionStorage.getItem('nt.syr')||0)<30000){await syncPush();sessionStorage.setItem('nt.syr','0')}if(r=='changed'){sessionStorage.setItem('nt.syr',String(Date.now()));if(!$('#cm').hidden&&CM.tab=='me'||CM.rc)sessionStorage.setItem('nt.reopen','1');sessionStorage.setItem('nt.noi','1');if(CM.rc)sessionStorage.setItem('nt.rcs',CM.rc);ntSafeReload();return}if(r=='empty'||first){if(!PF.name)PF.name=me.u;pfSave();await profPush();await syncPush()}else if(localStorage.getItem('nt.sig')!=sigNow()){await syncPush();await profPush()}if(localStorage.getItem('nt.ssv')!='1'){await profPush();localStorage.setItem('nt.ssv','1')}}catch(e){if(e.status==401){TK=null;ME=null;S('nt.tk',null);S('nt.me',null)}}}
 setInterval(()=>{if(LOG()&&!document.hidden&&localStorage.getItem('nt.sig')!=sigNow()&&!window.__sy){window.__sy=1;syncPush().catch(()=>{}).finally(()=>{window.__sy=0})}},15000);
 addEventListener('visibilitychange',()=>{if(document.hidden&&LOG()&&localStorage.getItem('nt.sig')!=sigNow())syncPush().catch(()=>{})});
+/* v229: Vor dem Hochladen erst Zeiten von anderen Geräten holen, damit nichts überschrieben wird. Beim Zurückkommen in die App auch holen. */
+{const P0=syncPush;syncPush=async function(){if(!LOG())return;if(st!='idle'||inspecting)return;try{const r=await syncPull(false);if(r=='changed'){sessionStorage.setItem('nt.noi','1');ntSafeReload();return}}catch(e){}return P0.apply(this,arguments)}}
+addEventListener('visibilitychange',()=>{if(document.hidden||!LOG()||st!='idle'||inspecting)return;syncPull(false).then(r=>{if(r=='changed'){sessionStorage.setItem('nt.noi','1');ntSafeReload()}}).catch(()=>{})});
 async function onlAuth(mode,u,p,p2,rc){try{let j;if(mode=='up'){if(p!=p2)return T('Passwörter stimmen nicht überein.','Passwords do not match.');(CM.v=CM.v||{}).au=u;j=await api('POST','/api/register',{u,p,em:(($('#ae')||{}).value||'').trim(),k:(($('#ak')||{}).value||'')});CM.rc=j.rc;CM.needk=false}else if(mode=='fp'){j=await api('POST','/api/reset',{u,rc,np:p});CM.rc=j.rc}else j=await api('POST','/api/login',{u,p});TK=j.token;ME={id:j.id,u:j.u};S('nt.tk',TK);S('nt.me',ME);CM.au=null;await onlBoot(true);return''}catch(e){if(e.code=='need_key')CM.needk=true;return errTx(e)}}
 async function onlOut(){try{await api('POST','/api/logout',{})}catch(e){}TK=null;ME=null;S('nt.tk',null);S('nt.me',null);FRO=[];FRI=[];FRN=[]}
 
@@ -3684,7 +3687,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v228';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v229';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5608,7 +5611,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v228'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v229'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5636,6 +5639,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Sync zwischen Geräten repariert','Sync between devices fixed'),T('Zeiten von einem anderen Gerät mit demselben Konto wurden manchmal überschrieben. Jetzt holt die App vor jedem Hochladen und beim Öffnen erst die neuen Zeiten der anderen Geräte.','Times from another device on the same account were sometimes overwritten. Now the app first fetches new times from your other devices before every upload and when you open it.')],
  [T('Erkennen von 2 Seiten','Recognition from 2 sides'),T('PLL und ZBLL lernst du jetzt am 3D-Würfel: nur vorne und rechts, wie beim echten Lösen. Mit „Andere Seite ansehen“ übst du alle vier Winkel. Auch im Quiz kommt jeder Fall aus einem zufälligen Winkel.','PLL and ZBLL are now learned on a 3D cube: only front and right, like when really solving. "View another side" lets you practise all four angles. The quiz also shows every case from a random angle.')],
  [T('Smart-Cube-Knopf oben entfernt','Smart cube button removed from the top'),T('Smart Cube stellst du wieder unter Einstellungen > Eingabe ein.','Set up the smart cube again under Settings > Input.')],
  [T('PLL Recognition-Trainer','PLL recognition trainer'),T('Im PLL-Tab: Du siehst den Würfel von oben, vorne und rechts und erkennst die PLL nur aus zwei Seiten. Farbe oben wählbar (oder alle für CN), die App misst deine Erkennungszeit und erklärt jeden Fall.','In the PLL tab: you see the cube from top, front and right and recognize the PLL from two sides only. Pick the top color (or all for CN), the app measures your recognition time and explains every case.')],
