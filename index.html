@@ -3676,7 +3676,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v218';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v219';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5265,7 +5265,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v218'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v219'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5292,7 +5292,9 @@ const D1=Date.UTC(2026,11,8,23,0,0);
 try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day One',en:'Day One',dde:'In der ersten Woche nach dem Release dabei. Gibt es danach nie wieder.',den:'Joined in the first week after launch. Never available again.',f:()=>{const m=(typeof ME!='undefined'&&ME),c=m&&(m.created||Date.now());const ok=!!(c&&c<D1)||(()=>{try{return localStorage.getItem('nt.d1')=='1'}catch(e){return false}})();return{ok,p:ok?1:0,tx:ok?'Day One':Date.now()<D1?T('Konto erstellen','Create an account'):T('Vorbei','Over')}}})}catch(e){}
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
-const NEWS=[['#',T('Geändert','Changed')],
+const NEWS=[['#',T('Verbessert','Fixed')],
+ [T('Analyse: Cross und F2L richtig erkannt','Analysis: cross and F2L detected correctly'),T('Wenn der Scramble nicht ganz gestimmt hat, wurde das Cross zu spät erkannt und F2L-Paare fehlten. Jetzt rechnet die Analyse vom gelösten Würfel zurück. Gilt auch für alte Solves.','If the scramble was slightly off, the cross was detected too late and F2L pairs were missing. The analysis now works back from the solved cube. Also applies to older solves.')],
+ ['#',T('Geändert','Changed')],
  [T('Kamera-Tracking entfernt','Camera tracking removed'),T('Die Zugerkennung per Kamera war bei echten Solves zu ungenau. Für die Analyse mit Cross, F2L, OLL und PLL nimm deinen Smart Cube.','Move detection by camera was not accurate enough on real solves. For analysis with cross, F2L, OLL and PLL, use your smart cube.')]];
 function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu',"What's new")}</b></div><div class="wnl">${(()=>{let n=0;return NEWS.map(([h,d],i)=>h=='#'?`<div class="wnsec">${d}</div>`:`<div class="wni" style="animation-delay:${.08+i*.05}s"><i>${++n}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')})()}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es',"Let's go")}</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',WNV)}catch(er){}sheetClose()}});
@@ -6077,14 +6079,18 @@ function analyse(s){const{mv,gy}=decode(s);if(mv.length<4)return null;const EV=[
  let curF=gy.length?frameAt(gy,mv[0].ms-1):null;const rots=[];if(gy.length){let cand=null,ct=0;gy.forEach(g=>{if(g.t>mv.at(-1).ms)return;const f=frameAt(gy,g.t);if(!f||!curF)return;if(f.u!=curF.u||f.f!=curF.f){if(!cand||cand.u!=f.u||cand.f!=f.f){cand=f;ct=g.t}else if(g.t-ct>250){const tk=rotTok(curF,f);if(tk)rots.push({t:ct,tok:tk,from:curF,to:f});curF=f;cand=null}}else cand=null})}
  let ri=0;mv.forEach(m=>{while(ri<rots.length&&rots[ri].t<=m.ms){rots[ri].tok.split(' ').forEach(t=>EV.push({rot:true,disp:t,ms:rots[ri].t,a:1,L:[],deg:0}));ri++}const fr=gy.length?frameAt(gy,m.ms):null;const face=m.t[0];const disp=fr&&!s.wf?worldLetter(fr,face)+m.t.slice(1):m.t;EV.push({...m,disp})});
  const SLM={"L' R":"M'","L R'":'M',"L2 R2":'M2',"D' U":"E'","D U'":'E',"D2 U2":'E2',"B F'":'S',"B' F":"S'","B2 F2":'S2'};for(let i=0;i+1<EV.length;i++){const a=EV[i],b=EV[i+1];if(a.rot||b.rot||a.hid||b.hid||b.ms-a.ms>110)continue;const sl=SLM[[a.disp,b.disp].sort().join(' ')];if(sl){a.disp=sl;b.hid=1}}
- const S0=solved();run(S0,s.s);if(s.co)run(S0,s.co);const S=cp(S0);const PH=[];let stage='cross',cf=null,ns=0,start=0;const push=(name,end,x)=>{PH.push({name,from:start,to:end,...(x||{})});start=end+1};
+ let bk=0,S0=solved();run(S0,s.s);if(s.co)run(S0,s.co);
+ /* Stimmt der Scramble nicht genau (falsch gescrambelt, Zug verpasst), ist der Würfel am Ende nicht gelöst und Cross/F2L werden zu spät erkannt.
+    Da der Solve gelöst endet: Startlage rückwärts aus dem gelösten Würfel berechnen. */
+ {const E=cp(S0);EV.forEach(m=>{if(!m.rot||m.ap)apply(E,m)});if(!allOk(E)){const B=solved();for(let k=EV.length-1;k>=0;k--){const m=EV[k];if(!m.rot||m.ap)apply(B,{...m,deg:-m.deg})}S0=B;bk=1}}
+ const S=cp(S0);const PH=[];let stage='cross',cf=null,ns=0,start=0;const push=(name,end,x)=>{PH.push({name,from:start,to:end,...(x||{})});start=end+1};
  EV.forEach((m,i)=>{if(!m.rot||m.ap)apply(S,m);if(stage=='cross'){const f=crossFace(S);if(f){cf=f;ns=slots(S,cf);push('Cross',i);stage=ns>=4?'oll':'f2l';if(ns>=4)for(let j=0;j<4;j++)PH.push({name:'F2L '+(j+1),from:i+1,to:i,skip:1})}}
   else if(stage=='f2l'){const k=slots(S,cf);if(k>ns){for(let j=ns;j<k;j++){push('F2L '+(PH.filter(p=>/F2L/.test(p.name)).length+1),i)}ns=k;if(k>=4)stage='oll'}}
   else if(stage=='oll'){if(ollOk(S,cf)){const st=stAt(S0,EV,PH.length?PH.at(-1).to+1:0);push('OLL',i,{rec:recog(st,cf,'oll')});stage='pll';if(allOk(S)){push('PLL',i,{skip:1});stage='done'}}}
   else if(stage=='pll'){if(allOk(S)){const st=stAt(S0,EV,PH.at(-1).to+1);push('PLL',i,{rec:recog(st,cf,'pll')});stage='done'}}});
  if(stage!='done'&&start<EV.length)PH.push({name:T('Rest','Rest'),from:start,to:EV.length-1});
  const total=s.t||EV.at(-1).ms;PH.forEach((p,i)=>{const prevEnd=i?(EV[PH[i-1].to]||{ms:0}).ms:0;const seg=EV.slice(p.from,p.to+1);p.t0=prevEnd;p.t1=seg.length?seg.at(-1).ms:prevEnd;p.first=seg.length?seg[0].ms:prevEnd;p.pause=Math.max(0,p.first-prevEnd);p.turns=seg.filter(m=>!m.rot&&!m.hid).length;p.rots=seg.filter(m=>m.rot).length;p.moves=seg.filter(m=>!m.hid).map(m=>m.disp).join(' ');p.dur=p.t1-p.t0;p.tps=p.turns/Math.max(.05,(p.t1-p.first)/1000)});
- return{s,EV,PH,S0,gy,total,turns:EV.filter(m=>!m.rot&&!m.hid).length,rots:EV.filter(m=>m.rot).length,cf}}
+ return{s,EV,PH,S0,bk:!!bk,gy,total,turns:EV.filter(m=>!m.rot&&!m.hid).length,rots:EV.filter(m=>m.rot).length,cf}}
 function stAt(S0,EV,i){const S=cp(S0);for(let k=0;k<i&&k<EV.length;k++)if(!EV[k].rot||EV[k].ap)apply(S,EV[k]);return S}
 /* ---- Oberfläche ---- */
 const PCOL={'Cross':'#60a5fa','F2L 1':'#34d399','F2L 2':'#2dd4bf','F2L 3':'#a78bfa','F2L 4':'#f472b6','OLL':'#fbbf24','PLL':'#fb7185'};const pc=n=>PCOL[n]||'#94a3b8';
@@ -6158,7 +6164,7 @@ document.addEventListener('click',async e=>{const r=q('#sa');if(!r||r.hidden)ret
  const ph=e.target.closest('#sa .ph');if(ph){P.play=false;setPl();seekIdx(A.PH[+ph.dataset.p].from);return}
  const hi=e.target.closest('[data-hi]');if(hi){open(+hi.dataset.hi);q('#sa').scrollTop=0;return}
  if(e.target.closest('#saMc'))mplay()});
-window.saOpen=open;
+window.saOpen=open;window.__saA=i=>{const a=analyse(solves[i]);return a&&{bk:a.bk,PH:a.PH.map(p=>[p.name,p.from,p.to,p.skip?1:0])}};
 /* ---- Gyro beim Solve mitschreiben ---- */
 let lastG=0;window.__saRec=qq=>{try{if(!SX||SX.ph!='solve')return;const n=performance.now();if(n-lastG<45)return;lastG=n;(SX.gy=SX.gy||[]).push(Math.round(n-SX.t0)+','+qq.map(v=>v.toFixed(3)).join(','))}catch(e){}};
 {const o=sxFinish;sxFinish=function(){const g=(SX.gy||[]).join(';');SX.gy=[];const r=o.apply(this,arguments);try{const s=solves[SX.ri];if(s&&s.rm&&g)s.gy=g.length>12000?g.split(';').filter((x,i)=>i%2==0).join(';'):g;save()}catch(e){}addBtn();return r}}
