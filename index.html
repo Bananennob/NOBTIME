@@ -3684,7 +3684,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v224';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v225';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4270,6 +4270,78 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  if(t.closest('[data-lpz]')){station('zbll');return}
  if(t.closest('[data-lpt]')){if(!LS)return;const it=LS.it;sheetClose();const tb=q(`#ltabs [data-lt=${it.t}]`);tb&&tb.click();setTimeout(()=>{try{lopen(it.i,false)}catch(x){}},120);return}});
 try{lpCard()}catch(e){}
+})();
+
+</script>
+<style>/* v225 */
+#v-timer .hd #sxe{display:inline-flex!important}#ltabs.lt4 .chip span{font-size:11px!important;font-weight:600}#ltabs.lt4 .chip{height:auto!important;min-height:58px;line-height:1.2;overflow:visible}
+#ltabs.lt4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#ltabs.lt4 .chip{flex-direction:column;justify-content:center;gap:4px;padding:8px 2px 7px;font-size:11.5px;border-radius:14px;min-width:0;white-space:nowrap}#ltabs.lt4 .chip svg{width:22px;height:22px}#ltabs.lt4 .chip span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lpbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+#scr{position:relative}#pvm svg{width:84px;display:block}
+#scrn{all:unset;position:absolute;left:6px;bottom:5px;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;opacity:.4;cursor:pointer;-webkit-tap-highlight-color:transparent}#scrn svg{width:14px;height:14px}#scrn:active{opacity:1}#scrn.spin svg{animation:scrsp .45s ease}@keyframes scrsp{to{transform:rotate(360deg)}}
+#mte.on,#sxe.on{background:var(--ac);color:#fff;border-color:transparent}
+.rtcol{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rtcol button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:10px;background:var(--c);border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.rtcol button.on{border-color:var(--fg);transform:scale(1.08)}.rtcol button.cn{width:auto;padding:0 12px;background:none;border:1px solid var(--line);font-size:13px;font-weight:700;display:grid;place-items:center}.rtcol button.cn.on{border-color:var(--ac);color:var(--ac)}
+.rtcube{display:grid;place-items:center;margin:4px 0 10px}.rtcube svg{width:min(58vw,230px);height:auto}
+.rtgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.rtgrid button{all:unset;cursor:pointer;text-align:center;padding:11px 0;border-radius:12px;border:1px solid var(--line);font-weight:800;font-size:14px}.rtgrid button.ok{border-color:#34d399;background:rgba(52,211,153,.18)}.rtgrid button.ng{border-color:#fb7185;background:rgba(251,113,133,.18)}
+#rtclk{font-variant-numeric:tabular-nums;font-weight:800}.rtex{margin-top:6px}
+</style>
+<script>
+/* ===== v225: Trainer aufgeräumt, PLL-Recognition-Trainer (2 Seiten, Farbe oben wählbar), Smart-Cube- und Metronom-Knopf oben ===== */
+(function(){
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- Tabs ordnen: 4 pro Reihe ---------- */
+function tabsFix(){const t=q('#ltabs');if(!t)return;const ord=['pll','oll','f2l','zbll','guide','cross','plan','metro'];let ch=false;ord.forEach(k=>{const b=t.querySelector(`[data-lt="${k}"]`);if(b){t.appendChild(b);ch=true}});t.classList.add('lt4')}
+/* ---------- Leiste unter den Tabs: nur passend zum Tab ---------- */
+window.lpCard=()=>{const d=q('#ntr');if(!d)return;const L={pll:[['2lp',T('2-Look PLL','2-Look PLL')],['rt',T('Recognition-Trainer','Recognition trainer')],['pll',T('Erkennen lernen','Learn recognition')]],oll:[['2lo',T('2-Look OLL','2-Look OLL')],['oll',T('Erkennen lernen','Learn recognition')]],f2l:[['f2l',T('Erkennen lernen','Learn recognition')]]}[lt];
+ d.innerHTML=L?`<div class="lpbar">${L.map(([k,n],j)=>`<button class="chip${j==0?' on':''}" ${k=='rt'?'data-rtgo':`data-lps="${k}"`}>${n}</button>`).join('')}</div>`:''};
+/* ---------- PLL Recognition-Trainer ---------- */
+const NRM=[[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]];const fi=v=>NRM.findIndex(n=>n[0]==v[0]&&n[1]==v[1]&&n[2]==v[2]);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function recol(top,front){const u=NRM[top],f=NRM[front],r=cross(u,f);return NRM.map(n=>fi([n[0]*r[0]+n[1]*u[0]+n[2]*f[0],n[0]*r[1]+n[1]*u[1]+n[2]*f[1],n[0]*r[2]+n[1]*u[2]+n[2]*f[2]]))}
+const ivU=k=>['',"U'",'U2','U'][k];
+function iso(st,map){const C=FC(),o=[],pr=(X,Y,Z)=>((50+(X-Z)*.866*11).toFixed(1))+','+((40+((X+Z)*.5-Y)*11).toFixed(1));st.forEach(t=>{const[x,y,z]=t.p,n=t.n,c=(x+2)/2,w=(z+2)/2,r=(2-y)/2;let p;if(n[1]==1)p=[pr(c,3,w),pr(c+1,3,w),pr(c+1,3,w+1),pr(c,3,w+1)];else if(n[2]==1)p=[pr(c,3-r,3),pr(c+1,3-r,3),pr(c+1,2-r,3),pr(c,2-r,3)];else if(n[0]==1)p=[pr(3,3-r,w),pr(3,3-r,w+1),pr(3,2-r,w+1),pr(3,2-r,w)];else return;o.push(`<polygon points="${p.join(' ')}" fill="${C[map[t.f]]}" stroke="#0b0d14" stroke-width=".8" stroke-linejoin="round"/>`)});return`<svg viewBox="2 2 96 78">${o.join('')}</svg>`}
+function two(alg){/* Merkmale nur vorne + rechts */const m={};lcs(alg).forEach(t=>{const[x,y,z]=t.p,n=t.n;if(y!=2)return;if(n[2]==1)m['f'+x]=t.f;else if(n[0]==1)m['r'+z]=t.f});
+ const S={f:['f-2','f0','f2'],r:['r2','r0','r-2']},o=[];for(const s in S){const[a,b,c]=S[s].map(k=>m[k]);let t;if(a==b&&b==c)t=T('ganze Seite fertig (Balken)','whole side solved (bar)');else if(a==c)t=b==(a+3)%6?T('Scheinwerfer, Gegenfarbe dazwischen','headlights, opposite color between'):T('Scheinwerfer, Nachbarfarbe dazwischen','headlights, adjacent color between');else if(a==b)t=T('2er-Block links','2-block on the left');else if(b==c)t=T('2er-Block rechts','2-block on the right');else{const opp=(x,y)=>x==(y+3)%6;t=opp(a,c)?T('Ecken in Gegenfarben, kein Block','corners in opposite colors, no block'):T('drei verschiedene Farben','three different colors')}o.push(`<li><b>${s=='f'?T('Vorne','Front'):T('Rechts','Right')}</b>: ${t}</li>`)}
+ const ce=m['f2']==m['r2']?'':'';return o.join('')}
+const TIPS={Aa:['Nur Ecken tauschen. Ein Scheinwerfer-Paar, die Kanten passen überall.','Only corners move. One pair of headlights, all edges match.'],Ab:['Wie Aa, nur gespiegelt. Schau, auf welcher Seite der 2er-Block mit dem Scheinwerfer steht.','Like Aa, mirrored. Check which side the 2-block next to the headlights is on.'],H:['Überall Scheinwerfer mit Gegenfarbe dazwischen.','Headlights everywhere with the opposite color between.'],Z:['Überall Scheinwerfer, dazwischen Nachbarfarben.','Headlights everywhere, adjacent colors between.'],Ua:['Ein fertiger Balken, sonst überall Scheinwerfer.','One solved bar, headlights everywhere else.'],Ub:['Ein fertiger Balken, sonst überall Scheinwerfer.','One solved bar, headlights everywhere else.'],T:['Scheinwerfer auf einer Seite (mit Gegenfarbe), vorne und hinten je ein 2er-Block.','Headlights on one side (with opposite color), a 2-block front and back.'],Ja:['Ein 3er-Balken und daneben ein 2er-Block, die Ecken bilden Scheinwerfer.','A 3-bar and next to it a 2-block, corners form headlights.'],Jb:['Ein 3er-Balken und daneben ein 2er-Block.','A 3-bar and next to it a 2-block.']};
+let RTC;try{RTC=JSON.parse(localStorage.getItem('nt.rtc')||'null')}catch(e){}RTC=Object.assign({top:0,cn:false,set:'all',s:{}},RTC||{});const svRT=()=>{try{localStorage.setItem('nt.rtc',JSON.stringify(RTC))}catch(e){}};
+let RT=null;
+function rtHome(){const C=FC(),sl=RTC.s;const N=Object.values(sl).reduce((a,x)=>a+x.n,0),OK=Object.values(sl).reduce((a,x)=>a+x.ok,0),TT=Object.values(sl).reduce((a,x)=>a+x.t,0);
+ const worst=LD.pll.map(c=>({n:c.n,v:sl[c.n]&&sl[c.n].ok?sl[c.n].t/sl[c.n].ok:null})).filter(x=>x.v).sort((a,b)=>b.v-a.v).slice(0,3);
+ sheetOpen(`<div class="nxh"><b>${T('PLL Recognition','PLL recognition')}</b><span>${T('von 2 Seiten','from 2 sides')}</span></div>
+ <p class="zpp">${T('Du siehst den Würfel wie beim Lösen: oben, vorne, rechts. Erkenne die PLL nur aus den zwei Seiten, so schnell du kannst. Die App misst deine Erkennungszeit.','You see the cube like when solving: top, front, right. Recognize the PLL from just the two sides, as fast as you can. The app measures your recognition time.')}</p>
+ <div class="zpl">${T('Welche Farbe ist oben?','Which color is on top?')}</div><div class="rtcol">${[0,1,2,3,4,5].map(f=>`<button data-rttop="${f}" class="${!RTC.cn&&RTC.top==f?'on':''}" style="--c:${C[f]}" aria-label="${f}"></button>`).join('')}<button data-rttop="cn" class="cn${RTC.cn?' on':''}">${T('Alle (CN)','All (CN)')}</button></div>
+ <div class="zpl">${T('Welche Fälle?','Which cases?')}</div><div class="chips">${[['all',T('Alle 21','All 21')],['2l',T('2-Look (6)','2-look (6)')],['weak',T('Schwächste','Weakest')]].map(([k,n])=>`<button class="chip${RTC.set==k?' on':''}" data-rtset="${k}">${n}</button>`).join('')}</div>
+ ${N?`<div class="zpst" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${N}</b><small>${T('Versuche','tries')}</small></div><div><b>${Math.round(OK/N*100)}%</b><small>${T('richtig','correct')}</small></div><div><b>${OK?(TT/OK/1000).toFixed(2)+'s':'–'}</b><small>${T('Ø Erkennung','avg recog.')}</small></div></div>${worst.length?`<p class="zpp">${T('Am langsamsten: ','Slowest: ')}${worst.map(x=>x.n+' '+(x.v/1000).toFixed(1)+'s').join(' · ')}</p>`:''}`:''}
+ <div class="chips" style="margin-top:10px"><button class="chip on" data-rtstart>${T('Start','Start')}</button><button class="chip" data-nbx>${T('Schließen','Close')}</button></div>`)}
+function rtPool(){if(RTC.set=='2l')return LD.pll.filter(c=>['T','Y','Ua','Ub','H','Z'].includes(c.n));if(RTC.set=='weak'){const s=RTC.s;return LD.pll.slice().sort((a,b)=>{const v=c=>{const x=s[c.n];return!x||!x.ok?9e9:x.t/x.ok+(x.n-x.ok)*2000};return v(b)-v(a)}).slice(0,8)}return LD.pll}
+function rtNext(){const P=rtPool(),c=P[Math.random()*P.length|0],k=Math.random()*4|0,top=RTC.cn?Math.random()*6|0:RTC.top,adj=[0,1,2,3,4,5].filter(f=>f!=top&&f!=(top+3)%6),front=adj[Math.random()*4|0],map=recol(top,front);
+ const alg=(ivU(k)+' '+c.a).trim(),st=lcs(alg);RT={c,alg,k,map,n:(RT?RT.n:0)+1,ok:RT?RT.ok:0,t:RT?RT.t:0,ans:false};
+ const names=LD.pll.filter(x=>RTC.set!='2l'||['T','Y','Ua','Ub','H','Z'].includes(x.n)).map(x=>x.n);
+ sheetOpen(`<div class="nxh"><b>${T('Welche PLL?','Which PLL?')}</b><span id="rtclk">0.00</span></div><div class="rtcube">${iso(st,map)}</div><div class="rtgrid">${names.map(n=>`<button data-rta="${esc(n)}">${esc(n)}</button>`).join('')}</div><div id="rtfb"></div><div class="chips" style="margin-top:10px"><button class="chip" data-rtstop>${T('Beenden','Stop')}</button></div>`,'rtsh');
+ RT.t0=performance.now();clearInterval(RT.iv);RT.iv=setInterval(()=>{const e=q('#rtclk');if(!e||!RT||RT.ans){return}e.textContent=((performance.now()-RT.t0)/1000).toFixed(2)},50)}
+function rtAns(n){if(!RT||RT.ans)return;RT.ans=true;clearInterval(RT.iv);const dt=performance.now()-RT.t0,c=RT.c,ok=n==c.n,s=RTC.s[c.n]||(RTC.s[c.n]={n:0,ok:0,t:0});s.n++;if(ok){s.ok++;s.t+=Math.min(dt,30000)}svRT();
+ qa('[data-rta]').forEach(b=>{if(b.dataset.rta==c.n)b.classList.add('ok');else if(b.dataset.rta==n)b.classList.add('ng');b.disabled=true});const ck=q('#rtclk');if(ck)ck.textContent=(dt/1000).toFixed(2)+'s';
+ const tip=TIPS[c.n],avg=s.ok?(s.t/s.ok/1000).toFixed(2):'–';
+ q('#rtfb').innerHTML=`<div class="lpfb ${ok?'ok':'ng'}">${ok?T('Richtig','Correct'):T('Das war','That was')+' '+esc(c.n)} · ${(dt/1000).toFixed(2)}s</div><div class="rtex"><b>${T('So erkennst du es von vorne und rechts:','How to see it from front and right:')}</b><ul class="lpli">${two(RT.alg)}</ul>${tip?`<p class="lptip">${esc(T(tip[0],tip[1]))}</p>`:''}<p class="lptip">${T('Dein Schnitt für ','Your average for ')}${esc(c.n)}: ${avg}s</p></div><div class="chips"><button class="chip on" data-rtnx>${T('Weiter','Next')}</button></div>`;
+ if(ok&&dt<2500)RT.auto=setTimeout(()=>{if(RT&&RT.ans)rtNext()},1400)}
+/* ---------- Kopfzeile: Smart Cube schaltet den Timer um, Metronom-Knopf ---------- */
+function hdFix(){const hd=q('#v-timer .hd');if(!hd)return;if(!q('#mte')){const b=document.createElement('button');b.className='pill';b.id='mte';b.setAttribute('aria-label',T('Metronom','Metronome'));b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 21L10.4 4h3.2l2.1 17zM6.5 21h11M12 16.5L16.5 7"/></svg>';const l=q('#lsb');l?l.after(b):hd.appendChild(b)}
+ const m=q('#mte');if(m)m.classList.toggle('on',!!(typeof MTS!='undefined'&&MTS.on));const s=q('#sxe');if(s)s.classList.toggle('on',cfg.inp=='smart')}
+setInterval(hdFix,500);
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#mte')){e.stopPropagation();try{MTS.on?mtStop():mtStart()}catch(x){}hdFix();return}
+ if(t.closest('#sxe')){e.stopImmediatePropagation();e.preventDefault();const v=cfg.inp=='smart'?'timer':'smart';cfg.inp=v;S('nt.c',cfg);try{inpPaint()}catch(x){}if(v!='smart'){try{if(SX.open&&document.body.classList.contains('sxe')){sxClose();document.body.classList.remove('sxe')}smLay(0)}catch(x){}}try{smSync()}catch(x){}hdFix();try{toast&&toast(v=='smart'?T('Timer ist jetzt Smart Cube','Timer is now smart cube'):T('Normaler Timer','Normal timer'))}catch(x){}return}
+ let b;if(b=t.closest('[data-rta]')){rtAns(b.dataset.rta);return}
+ if(t.closest('[data-rtgo]')){rtHome();return}
+ if(t.closest('[data-rtstart]')){RT=null;rtNext();return}
+ if(t.closest('[data-rtnx]')){clearTimeout(RT&&RT.auto);rtNext();return}
+ if(t.closest('[data-rtstop]')){if(RT){clearInterval(RT.iv);clearTimeout(RT.auto)}RT=null;rtHome();return}
+ if(b=t.closest('[data-rttop]')){const v=b.dataset.rttop;if(v=='cn')RTC.cn=true;else{RTC.cn=false;RTC.top=+v}svRT();rtHome();return}
+ if(b=t.closest('[data-rtset]')){RTC.set=b.dataset.rtset;svRT();rtHome();return}},true);
+/* ---------- Neuer Scramble: kleiner Knopf unten links in der Scramble-Karte ---------- */
+function scrBtn(){const sc=q('#scr');if(!sc||q('#scrn'))return;const b=document.createElement('button');b.id='scrn';b.type='button';b.setAttribute('aria-label',T('Neuer Scramble','New scramble'));b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].forEach(ev=>b.addEventListener(ev,x=>x.stopPropagation()));b.addEventListener('click',x=>{x.stopPropagation();x.preventDefault();if(st!='idle'||(typeof inspecting!='undefined'&&inspecting))return;cur=scr();render();b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')});sc.appendChild(b)}
+const init=()=>{tabsFix();hdFix();scrBtn();try{lpCard()}catch(e){}};if(document.readyState=='complete')setTimeout(init,50);else addEventListener('load',()=>setTimeout(init,50));
 })();
 
 </script>
@@ -5531,7 +5603,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v224'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v225'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5559,6 +5631,9 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('PLL Recognition-Trainer','PLL recognition trainer'),T('Im PLL-Tab: Du siehst den Würfel von oben, vorne und rechts und erkennst die PLL nur aus zwei Seiten. Farbe oben wählbar (oder alle für CN), die App misst deine Erkennungszeit und erklärt jeden Fall.','In the PLL tab: you see the cube from top, front and right and recognize the PLL from two sides only. Pick the top color (or all for CN), the app measures your recognition time and explains every case.')],
+ [T('Trainer aufgeräumt','Trainer cleaned up'),T('Die Tabs sind jetzt ordentlich in zwei Reihen. Unter PLL gibt es 2-Look PLL, bei OLL 2-Look OLL. Die Lernpfad-Karte ist weg.','Tabs are now neat in two rows. PLL has 2-look PLL, OLL has 2-look OLL. The learning path card is gone.')],
+ [T('Smart Cube und Metronom oben','Smart cube and metronome at the top'),T('Der Würfel-Knopf oben macht aus dem Timer direkt den Smart-Cube-Timer (nochmal tippen = normaler Timer). Daneben ein Metronom-Knopf. Der Neu-Knopf für den Scramble ist jetzt klein unten links in der Scramble-Karte.','The cube button at the top turns the timer into the smart cube timer (tap again = normal timer). Next to it a metronome button. The new-scramble button is now small in the bottom left of the scramble card.')],
  [T('Zurück in deine Session','Back to your session'),T('Wenn du das Üben beendest, bist du wieder in deiner normalen Session statt in „Practice“. Der Neu-Knopf neben dem Scramble ist wieder weg (neuer Scramble geht im Scramble-Fenster).','When you stop practising you are back in your normal session instead of "Practice". The new-scramble button next to the scramble is gone again (new scramble is in the scramble window).')],
  [T('Metronom läuft weiter','Metronome keeps running'),T('Das Metronom läuft jetzt weiter, wenn du zum Timer gehst, auch mit Smart Cube. Oben siehst du eine kleine Leiste mit Tempo +/- und Stopp.','The metronome now keeps running when you go to the timer, also with a smart cube. A small bar at the top shows tempo +/- and stop.')],
  [T('Dein Lernweg','Your learning path'),T('Oben im Trainer: ein Knopf, und du lernst Schritt für Schritt. 2-Look OLL, 2-Look PLL, F2L, PLL, OLL, dann ZBLL. Jeder Fall in 3 Schritten: Erkennen, Alg in Häppchen, Üben.','At the top of the trainer: one button and you learn step by step. 2-look OLL, 2-look PLL, F2L, PLL, OLL, then ZBLL. Every case in 3 steps: recognize, alg in chunks, practise.')],
