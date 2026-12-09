@@ -63,7 +63,8 @@ h2{margin:4px 0 0;font-size:22px}
 .brand{font-weight:700;letter-spacing:.06em;color:var(--fg);display:flex;gap:9px;align-items:center}
 .logo{display:grid;grid-template-columns:repeat(3,5px);gap:1.5px}
 .logo i{width:5px;height:5px;border-radius:1px;background:var(--ac)}.logo i:nth-child(even){background:var(--ac2)}
-#scr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;max-height:132px;overflow:auto}#st{flex:1;text-align:center;line-height:1.5;letter-spacing:.03em;white-space:pre-line}#pvm svg{width:84px;display:block}
+#scr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;max-height:132px;overflow:auto}#st{flex:1;text-align:center;line-height:1.5;letter-spacing:.03em;white-space:pre-line}
+#scrf{all:unset;flex:none;align-self:center;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;color:var(--fg);opacity:.55;cursor:pointer;-webkit-tap-highlight-color:transparent;margin-left:4px}#scrf:active{opacity:1}#scrf svg{width:18px;height:18px}#scrf.spin svg{animation:scrsp .45s cubic-bezier(.3,1.3,.5,1)}@keyframes scrsp{from{transform:rotate(-200deg)}}#pvm svg{width:84px;display:block}
 .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 #time{font-size:calc(clamp(64px,24vw,132px)*var(--ts,1));font-weight:700;font-variant-numeric:tabular-nums;transition:color .15s}
 #time.hold{color:var(--bad)}#time.ready{color:var(--ok)}
@@ -3609,7 +3610,10 @@ const STKC={};
 function stkUrl(id){if(STKC[id])return STKC[id];const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -50 260 280" width="260" height="280"><defs><filter id="st" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".45"/></filter></defs><g filter="url(#st)"><image href="${LOGO}" x="0" y="0" width="200" height="200"/>${STKP[id]||''}</g></svg>`;return STKC[id]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 /* XP / Level */
 const XPB={b:15,s:40,g:100,d:250};
-function xpOf(st){let x=(st.n||0)/5+10*(st.days||0);BDG.forEach(b=>{if(b.f(st).ok)x+=XPB[b.t]||15});x+=25*(st.bw||0);return Math.round(x)}
+/* v220: Level fällt nie mehr. Einmal verdiente Badges bleiben verdient (z.B. Streak vorbei), und das höchste XP wird gemerkt
+   (sonst sinkt das Level, wenn man Zeiten oder Sessions löscht). */
+let XPSV=0;function xpOf(st){let x=(st.n||0)/5+10*(st.days||0);const got=new Set(Array.isArray(PF.be)?PF.be:[]);let nw=0;BDG.forEach(b=>{if(b.f(st).ok&&!got.has(b.id)){got.add(b.id);nw++}});got.forEach(id=>{const b=BDG.find(z=>z.id==id);if(b)x+=XPB[b.t]||15});x+=25*(st.bw||0);x=Math.round(x);
+ let ch=false;if(nw){PF.be=[...got];ch=true}if(!(PF.xm>=x)){PF.xm=x;ch=true}if(ch&&!XPSV){XPSV=1;setTimeout(()=>{XPSV=0;try{pfSave()}catch(e){}},400)}return Math.max(x,PF.xm||0)}
 const lvThr=L=>30*(L-1)*(L-1);
 function lvInfo(xp){let L=1;while(xp>=lvThr(L+1))L++;const a=lvThr(L),b=lvThr(L+1);return{lv:L,xp,a,b,p:(xp-a)/(b-a)}}
 const LV=()=>lvInfo(xpOf(pfStats()));
@@ -3676,7 +3680,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v219';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v220';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4346,8 +4350,9 @@ function cleanSes(){const rep={dup:0,mer:0,srt:0,und:0};const cu=D.ses[D.cur];
  // v174: kaputte Einträge (null/undefined) aus den Sessions entfernen – sonst Absturz beim Lesen von .p
  D.ses.forEach(q0=>{const sv=q0&&q0.sv;if(!Array.isArray(sv))return;for(let i=sv.length-1;i>=0;i--)if(!sv[i]||typeof sv[i]!='object')sv.splice(i,1)});
  // Zeiten ohne Datum in Sessions mit Datum: man weiß nicht, wann sie waren -> eigene Session, sonst landen sie vorne und verfälschen die Schnitte
- {const add=[];D.ses.forEach(q0=>{const sv=q0.sv||[];if(ND_RE.test(q0.n||''))return;let nu=0;for(const s of sv)if(!s.d)nu++;if(!nu||nu==sv.length)return;const und=sv.filter(s=>!s.d);q0.sv=sv.filter(s=>s.d);rep.und+=nu;
-  const nm=(q0.n||'Session')+' · '+T('ohne Datum','no date');if(!D.ses.some(x=>ND_RE.test(x.n||'')&&x.n.replace(ND_RE,'')==q0.n&&x.pz==q0.pz)&&!add.some(x=>x.n==nm))add.push({n:nm,pz:q0.pz,sv:und})});D.ses.push(...add)}
+ /* v220: Zeiten ohne Datum NICHT mehr in eigene Session verschieben (das hat beim Import Zeiten gelöscht, wenn es die Session schon gab).
+    Alte "· ohne Datum"-Sessions werden zurück in ihre Session gelegt, vorne (sie sind älter). */
+ {for(let i=D.ses.length-1;i>=0;i--){const x=D.ses[i];if(!x||!ND_RE.test(x.n||''))continue;const base=D.ses.find(y=>y!==x&&y.n==x.n.replace(ND_RE,'')&&y.pz==x.pz);if(!base)continue;base.sv=(x.sv||[]).concat(base.sv||[]);if(x===cu)D.cur=-1;D.ses.splice(i,1);rep.und++}}
  // gleich benannte csTimer-Importe zusammenlegen
  const seen=new Map();D.ses=D.ses.filter(q0=>{if(!/^cs /.test(q0.n||''))return true;const k=q0.n+'|'+q0.pz,e=seen.get(k);if(!e){seen.set(k,q0);return true}e.sv=e.sv.concat(q0.sv||[]);rep.mer++;if(q0===cu)D.cur=-1;return false});
  D.ses.forEach(q0=>{const sv=q0.sv||[];if(quickOk(sv))return;const m=new Map(),out=[];sv.forEach(s=>{if(!s.d){out.push(s);return}const k=Math.round(s.d/1000)+'|'+s.t+'|'+s.p,o=m.get(k);if(o){rep.dup++;['s','rc','rm','nt','tg'].forEach(f=>{if(!o[f]&&s[f])o[f]=s[f]});return}m.set(k,s);out.push(s)});
@@ -4359,7 +4364,7 @@ function cleanSes(){const rep={dup:0,mer:0,srt:0,und:0};const cu=D.ses[D.cur];
 window.ntCleanSes=cleanSes;
 function cleanV(d){if(!d||!Array.isArray(d.ses))return d;const seen=new Map(),ses=[];
  d.ses.forEach(q0=>{if(/^cs /.test(q0.n||'')){const k=q0.n+'|'+q0.pz,e=seen.get(k);if(e){e.v=(e.v||[]).concat(q0.v||[]);return}seen.set(k,q0)}ses.push(q0)});
- const add=[];ses.forEach(q0=>{const v=q0.v||[];if(ND_RE.test(q0.n||''))return;let nu=0;for(const x of v)if(!x[2])nu++;if(!nu||nu==v.length)return;const und=v.filter(x=>!x[2]);q0.v=v.filter(x=>x[2]);const nm=(q0.n||'Session')+' · '+T('ohne Datum','no date');if(!ses.some(x=>ND_RE.test(x.n||'')&&x.n.replace(ND_RE,'')==q0.n&&x.pz==q0.pz)&&!add.some(x=>x.n==nm))add.push({n:nm,pz:q0.pz,v:und})});ses.push(...add);
+ for(let i=ses.length-1;i>=0;i--){const x=ses[i];if(!x||!ND_RE.test(x.n||''))continue;const base=ses.find(y=>y!==x&&y.n==x.n.replace(ND_RE,'')&&y.pz==x.pz);if(!base)continue;base.v=(x.v||[]).concat(base.v||[]);ses.splice(i,1)}
  ses.forEach(q0=>{const m=new Set(),out=[];(q0.v||[]).forEach(x=>{if(!x[2]){out.push(x);return}const k=x[2]+'|'+x[0]+'|'+(x[1]||0);if(m.has(k))return;m.add(k);out.push(x)});if(out.length&&out.every(x=>x[2]))out.sort((a,b)=>a[2]-b[2]);q0.v=out});
  d.ses=ses;if(!(d.cur>=0&&d.cur<ses.length))d.cur=0;return d}
 window.ntCleanV=cleanV;
@@ -4529,9 +4534,14 @@ try{lDeco()}catch(e){}
   <div class="scs">${esc(cur)}</div><div class="scp">${(()=>{try{return pv(cur)}catch(e){return''}})()}</div><div class="chips" style="margin-top:10px">${window.scvzOk&&scvzOk(cur)?`<button class="chip on" data-scvz>${T('Scramble Schritt für Schritt zeigen','Show scramble step by step')}</button>`:''}<button class="chip" data-scown>${T('Eigenen Scramble eingeben','Enter own scramble')}</button></div><div id="scvz"></div>
   ${pc?`<div class="scl">${T('Aktueller Fall','Current case')}</div><div class="scs sm" id="scpc">${T('Versteckt, damit du ihn erkennst','Hidden so you can recognise it')}</div><div class="chips" style="margin-top:8px"><button class="chip" data-scpc>${T('Fall zeigen','Show case')}</button></div>`:''}
   ${last&&last.s?`<div class="scl">${T('Vorheriger Scramble','Previous scramble')} · ${F(E(last))}</div><div class="scs sm">${esc(last.s)}</div>`:''}
-  <div class="chips" style="margin-top:12px"><button class="chip on" data-nbx>${T('Schließen','Close')}</button></div>`;sheetOpen(h)}
+  <div class="chips" style="margin-top:12px"><button class="chip" data-scnew>${T('Neuer Scramble','New scramble')}</button><button class="chip on" data-nbx>${T('Schließen','Close')}</button></div>`;sheetOpen(h)}
  document.addEventListener('click',e=>{if(!e.target.closest('[data-scpc]'))return;const pc=PR&&PR.cur,x=q('#scpc');if(pc&&x)x.textContent=pc.n+' · '+pc.a;e.target.closest('[data-scpc]').remove()});
- window.scSheet=scSheet}
+ window.scSheet=scSheet;
+ /* v220: Neuer Scramble mit einem Tipp (z.B. wenn man ohne Timer gelöst hat) */
+ const newS=()=>{if(st!='idle'||inspecting)return;cur=scr();render();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+ if(sc&&!q('#scrf')){const b=document.createElement('button');b.id='scrf';b.type='button';b.setAttribute('aria-label',T('Neuer Scramble','New scramble'));b.title=T('Neuer Scramble','New scramble');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
+  b.addEventListener('pointerdown',e=>e.stopPropagation(),true);b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();newS();b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')});const stEl=q('#st');stEl?stEl.after(b):sc.appendChild(b)}
+ document.addEventListener('click',e=>{if(!e.target.closest('[data-scnew]'))return;newS();try{sheetClose()}catch(x){}});}
 })();
 
 </script>
@@ -5265,7 +5275,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v219'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v220'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5292,7 +5302,11 @@ const D1=Date.UTC(2026,11,8,23,0,0);
 try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day One',en:'Day One',dde:'In der ersten Woche nach dem Release dabei. Gibt es danach nie wieder.',den:'Joined in the first week after launch. Never available again.',f:()=>{const m=(typeof ME!='undefined'&&ME),c=m&&(m.created||Date.now());const ok=!!(c&&c<D1)||(()=>{try{return localStorage.getItem('nt.d1')=='1'}catch(e){return false}})();return{ok,p:ok?1:0,tx:ok?'Day One':Date.now()<D1?T('Konto erstellen','Create an account'):T('Vorbei','Over')}}})}catch(e){}
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
-const NEWS=[['#',T('Verbessert','Fixed')],
+const NEWS=[['#',T('Neu','New')],
+ [T('Neuer Scramble mit einem Tipp','New scramble with one tap'),T('Neben dem Scramble gibt es jetzt einen Knopf für einen neuen Scramble, z.B. wenn du ohne Timer gelöst hast. Auch im Scramble-Fenster.','Next to the scramble there is now a button for a new scramble, e.g. if you solved without the timer. Also in the scramble window.')],
+ ['#',T('Verbessert','Fixed')],
+ [T('Import löscht keine Zeiten mehr','Import no longer deletes solves'),T('Zeiten ohne Datum (z.B. aus Cubic Timer) wurden in eine eigene Session verschoben und gingen dabei manchmal verloren. Das passiert nicht mehr, und alte "ohne Datum"-Sessions kommen zurück in ihre Session.','Solves without a date (e.g. from Cubic Timer) were moved to a separate session and were sometimes lost. That no longer happens, and old "no date" sessions are merged back.')],
+ [T('Level fällt nicht mehr','Level no longer drops'),T('Verdiente Badges bleiben verdient und dein höchstes XP wird gemerkt, auch wenn ein Streak endet oder du Zeiten löschst.','Earned badges stay earned and your highest XP is kept, even if a streak ends or you delete solves.')],
  [T('Analyse: Cross und F2L richtig erkannt','Analysis: cross and F2L detected correctly'),T('Wenn der Scramble nicht ganz gestimmt hat, wurde das Cross zu spät erkannt und F2L-Paare fehlten. Jetzt rechnet die Analyse vom gelösten Würfel zurück. Gilt auch für alte Solves.','If the scramble was slightly off, the cross was detected too late and F2L pairs were missing. The analysis now works back from the solved cube. Also applies to older solves.')],
  ['#',T('Geändert','Changed')],
  [T('Kamera-Tracking entfernt','Camera tracking removed'),T('Die Zugerkennung per Kamera war bei echten Solves zu ungenau. Für die Analyse mit Cross, F2L, OLL und PLL nimm deinen Smart Cube.','Move detection by camera was not accurate enough on real solves. For analysis with cross, F2L, OLL and PLL, use your smart cube.')]];
