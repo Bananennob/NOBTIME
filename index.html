@@ -3680,7 +3680,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v222';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v223';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4116,6 +4116,158 @@ document.addEventListener('click',e=>{if(lt!='zbll')return;const t=e.target;
 new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:['class']});f()})();
 
 </script>
+<style>/* v223: Lernpfad */
+#ntr .lpc{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;border:1.5px solid color-mix(in srgb,var(--ac) 55%,transparent);background:color-mix(in srgb,var(--ac) 9%,var(--card,transparent))}
+.lpp{flex:none;width:58px;height:58px}.lpp svg{width:100%;height:100%}.lpx{flex:1;min-width:0;display:grid;gap:3px}.lpk{font-size:11.5px;opacity:.65}.lpx b{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lpm{font-weight:500;opacity:.55;font-size:12.5px}
+.lpb{position:relative;height:6px;border-radius:4px;background:color-mix(in srgb,var(--fg) 12%,transparent);overflow:hidden}.lpb i{position:absolute;inset:0 auto 0 0;background:var(--ac);border-radius:4px}
+.lpch{margin:8px 0 4px}
+.lpw{display:grid;gap:8px;margin:6px 0 10px}.lpr{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--fg) 5%,transparent)}.lpr.cur{outline:1.5px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}.lpr span{display:grid;gap:3px}.lpr small{opacity:.6;font-size:12px}.lpr em{font-style:normal;font-size:12.5px;opacity:.7}
+.lpi{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lpi.ok{color:#34d399}.lpi.go{color:var(--ac)}.lpi.no{opacity:.35}
+.lphow{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ac) 9%,transparent);margin:4px 0 10px}.lphow p{margin:6px 0 0;font-size:13.5px;line-height:1.55;opacity:.88}
+.lpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px;max-height:46vh;overflow:auto}.lpg{all:unset;cursor:pointer;position:relative;display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:14px;background:color-mix(in srgb,var(--fg) 5%,transparent);font-size:11.5px;text-align:center}.lpg svg{width:58px;height:58px}.lpg i{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%}.lpg i.ok{background:#34d399}.lpg i.lr{background:var(--ac)}.lpg i.du{background:#fbbf24}
+.lpst{display:flex;gap:6px;margin:2px 0 12px}.lpst i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--fg) 14%,transparent)}.lpst i.on{background:var(--ac)}
+.lph1{font-size:16px;display:block}.lpbig{display:grid;place-items:center;margin:8px 0}.lpbig svg{width:min(60vw,220px);height:auto}.lpbig.sm svg{width:140px}
+.lph{animation:lpblink 1.4s ease-in-out infinite}@keyframes lpblink{50%{stroke-opacity:.15}}
+.lpsum{font-weight:700;font-size:13.5px;margin:4px 0}.lpli{margin:4px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.6}.lpli b{text-transform:capitalize}.lptip{font-size:13px;line-height:1.5;opacity:.8;margin:6px 0}
+.lpan{display:grid;place-items:center;height:210px;margin:6px 0}.lpan svg{width:200px;height:200px}
+.lpalg{display:flex;flex-wrap:wrap;gap:6px;font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace}.lpchk{padding:5px 9px;border-radius:10px;background:color-mix(in srgb,var(--fg) 7%,transparent)}.lpchk span{transition:color .15s}.lpchk span.on{color:var(--ac)}
+.lpnav{margin-top:14px}
+.lpopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lpopt button{all:unset;cursor:pointer;text-align:center;padding:14px 8px;border-radius:14px;border:1px solid var(--line);font-weight:700;font-size:14px}.lpopt button.ok,.zpa button.ok{border-color:#34d399;background:rgba(52,211,153,.15)}.lpopt button.ng{border-color:#fb7185;background:rgba(251,113,133,.15)}
+.lpfb{display:inline-block;margin:10px 0 4px;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700}.lpfb.ok{background:#34d399;color:#05261a}.lpfb.ng{background:#fb7185;color:#3b0712}
+.lpbt{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<script>
+/* ===== v223: Lernpfad. Stationen (2-Look OLL/PLL, F2L, PLL, OLL, ZBLL), Lektion in 3 Schritten (Erkennen, Alg, Üben), Erkennungs-Quiz ===== */
+(function(){
+const q=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>dayNo(Date.now()),IV=[1,2,4,7,14,30];
+let RC;try{RC=JSON.parse(localStorage.getItem('nt.rc')||'{}')}catch(e){RC={}}if(!RC||typeof RC!='object')RC={};
+const svRC=()=>{try{localStorage.setItem('nt.rc',JSON.stringify(RC))}catch(e){}};
+const key=it=>it.t+':'+it.i,cs=it=>(LD[it.t]||[])[it.i];
+/* ---------- Sticker lesen ---------- */
+const SIDES={f:['f-2','f0','f2'],r:['r2','r0','r-2'],b:['b2','b0','b-2'],l:['l-2','l0','l2']};
+const SN={f:()=>T('vorne','front'),r:()=>T('rechts','right'),b:()=>T('hinten','back'),l:()=>T('links','left')};
+function geo(alg){const o=[];lcs(alg).forEach(t=>{const[x,y,z]=t.p,n=t.n;if(y!=2)return;let k,X,Y,w=9,h=9;
+ if(n[1]==1){k='u'+x+z;X=8+(x+2)/2*9.6;Y=8+(z+2)/2*9.6}else if(n[2]==1){k='f'+x;X=8+(x+2)/2*9.6;Y=37.2;h=4}else if(n[2]==-1){k='b'+x;X=8+(x+2)/2*9.6;Y=3.6;h=4}else if(n[0]==-1){k='l'+z;X=3.6;Y=8+(z+2)/2*9.6;w=4}else if(n[0]==1){k='r'+z;X=37.2;Y=8+(z+2)/2*9.6;w=4}else return;o.push({k,X,Y,w,h,f:t.f})});return o}
+const smap=g=>{const m={};g.forEach(s=>m[s.k]=s.f);return m};
+const isCorner=k=>/^u-?2-?2$/.test(k)||/^[fb]-?2$/.test(k)||/^[lr]-?2$/.test(k),isEdge=k=>!isCorner(k)&&k!='u00';
+/* Bild mit Hervorhebung. mask: 'c' nur Ecken farbig, 'e' nur Kanten */
+function pic(alg,o){o=o||{};const C=FC(),hl=o.hl||new Set(),g=geo(alg),dim=hl.size&&o.focus!==false;
+ return`<svg viewBox="0 0 45 45" class="lpsv">${g.map(s=>{let col=o.oll?(s.f==0?C[0]:'#5b6270'):C[s.f];if(o.mask=='c'&&isEdge(s.k)&&s.k[0]!='u')col='#5b6270';if(o.mask=='e'&&isCorner(s.k))col=o.oll?'#5b6270':col;if(o.mask=='e'&&isCorner(s.k)&&!o.oll)col='#5b6270';const h=hl.has(s.k);
+  return`<rect x="${s.X}" y="${s.Y}" width="${s.w}" height="${s.h}" rx="1.2" fill="${col}"${dim&&!h?' opacity=".28"':''}${h?' stroke="#fff" stroke-width=".9" class="lph"':''}/>`}).join('')}</svg>`}
+/* ---------- Merkmale PLL / ZBLL ---------- */
+function sideFeat(m,ign){const r=[];for(const s in SIDES){const K=SIDES[s],[a,b,c]=K.map(k=>m[k]),Y=0;let t=null,hk=[];
+ if(a!=Y&&a==b&&b==c){t='bar';hk=K}else if(a!=Y&&a==c){t=b==(a+3)%6?'hlo':'hla';hk=[K[0],K[2]]}else if(a!=Y&&a==b){t='bll';hk=[K[0],K[1]]}else if(b!=Y&&b==c){t='blr';hk=[K[1],K[2]]}
+ if(t)r.push({s,t,hk})}return r}
+const FTX={bar:()=>T('fertiger Balken','solved bar'),hlo:()=>T('Scheinwerfer, Gegenfarbe in der Mitte','headlights, opposite color in between'),hla:()=>T('Scheinwerfer, Nachbarfarbe in der Mitte','headlights, adjacent color in between'),bll:()=>T('2er-Block links','2-block on the left'),blr:()=>T('2er-Block rechts','2-block on the right')};
+const sig=F=>F.map(x=>x.t).sort().join(',')||'-';
+function featPLL(c){const m=smap(geo(c.a)),F=sideFeat(m),hl=new Set();F.forEach(x=>x.hk.forEach(k=>hl.add(k)));
+ const L=F.map(x=>`<li><b>${SN[x.s]()}</b>: ${FTX[x.t]()}</li>`);if(!F.length)L.push(`<li>${T('Keine Scheinwerfer, keine Blöcke: auf jeder Seite drei verschiedene Farben.','No headlights, no blocks: three different colors on every side.')}</li>`);
+ const nh=F.filter(x=>x.t[0]=='h').length,nb=F.filter(x=>x.t[0]=='b'&&x.t!='bar').length;
+ return{hl,F,m,sum:T(`${nh} Seite${nh==1?'':'n'} mit Scheinwerfern, ${nb} Block${nb==1?'':'s'}${F.some(x=>x.t=='bar')?', ein Balken':''}`,`${nh} side${nh==1?'':'s'} with headlights, ${nb} block${nb==1?'':'s'}${F.some(x=>x.t=='bar')?', one bar':''}`),li:L.join('')}}
+/* ---------- Merkmale OLL ---------- */
+const OGR={Punkt:[1,2,3,4,17,18,19,20],Quadrat:[5,6],'Kleiner Blitz':[7,8,11,12],Fisch:[9,10,35,37],Springer:[13,14,15,16],Awkward:[29,30,41,42],P:[31,32,43,44],T:[33,45],C:[34,46],W:[36,38],'Großer Blitz':[39,40],'Kleines L':[47,48,49,50,53,54],Linie:[51,52,55,56],'Ecken fertig':[28,57],OCLL:[21,22,23,24,25,26,27]};
+const OGE={Punkt:'Dot',Quadrat:'Square','Kleiner Blitz':'Small lightning',Fisch:'Fish',Springer:'Knight move',Awkward:'Awkward',P:'P shape',T:'T shape',C:'C shape',W:'W shape','Großer Blitz':'Big lightning','Kleines L':'Small L',Linie:'Line','Ecken fertig':'Corners oriented',OCLL:'Cross (OCLL)'};
+const OGT={Punkt:['Oben nur die Mitte gelb, keine Kante. Unterscheide an den Ecken: wie viele oben gelb und wo gelbe Balken an den Seiten sind.','Only the center yellow on top, no edge. Tell them apart by the corners: how many are yellow on top and where yellow bars are on the sides.'],Quadrat:['Ein 2x2-Quadrat oben gelb in einer Ecke.','A 2x2 yellow square in one corner on top.'],'Kleiner Blitz':['Ein kleiner Blitz aus 4 gelben Stickern oben.','A small lightning bolt of 4 yellow stickers on top.'],Fisch:['Ein Fisch: diagonale Linie mit einer gelben Ecke als Kopf.','A fish: diagonal line with one yellow corner as the head.'],Springer:['Ein T-ähnliches Muster wie der Springer beim Schach.','A pattern like a chess knight move.'],Awkward:['Zwei gelbe Ecken nebeneinander, Form wie ein schiefes L, gelber Balken an einer Seite.','Two yellow corners next to each other, odd L shape, yellow bar on one side.'],P:['Ein P aus 5 gelben Stickern.','A P made of 5 yellow stickers.'],T:['Ein T oben gelb.','A T in yellow on top.'],C:['Ein C oder U oben gelb.','A C or U in yellow on top.'],W:['Eine Treppe (W) oben gelb.','A staircase (W) on top.'],'Großer Blitz':['Ein großer Blitz quer über die Oberseite.','A big lightning bolt across the top.'],'Kleines L':['Ein kleines L aus zwei Kanten und der Mitte, keine Ecke gelb.','A small L of two edges and the center, no yellow corner.'],Linie:['Eine gelbe Linie durch die Mitte, keine Ecke gelb.','A yellow line through the center, no yellow corner.'],'Ecken fertig':['Alle Ecken oben gelb, nur Kanten falsch.','All corners yellow on top, only edges wrong.'],OCLL:['Das Kreuz ist fertig, nur Ecken fehlen. Zähle die gelben Ecken oben: 0 = H oder Pi, 1 = Sune oder Antisune, 2 = T, U oder L.','The cross is done, only corners left. Count yellow corners on top: 0 = H or Pi, 1 = Sune or Antisune, 2 = T, U or L.']};
+const ogrOf=n=>Object.keys(OGR).find(g=>OGR[g].includes(n));
+function featOLL(c){const m=smap(geo(c.a)),hl=new Set(),Y=0;const top=Object.keys(m).filter(k=>k[0]=='u'&&m[k]==Y);top.forEach(k=>hl.add(k));
+ const ue=['u0-2','u-20','u20','u02'].filter(k=>m[k]==Y),uc=['u-2-2','u2-2','u-22','u22'].filter(k=>m[k]==Y).length;
+ let sh;if(ue.length==4)sh=T('Kreuz','cross');else if(ue.length==0)sh=T('Punkt (keine Kante)','dot (no edge)');else if(ue.length==2)sh=(ue.includes('u0-2')&&ue.includes('u02'))||(ue.includes('u-20')&&ue.includes('u20'))?T('Linie','line'):T('L-Form','L shape');else sh=ue.length+' '+T('Kanten','edges');
+ const L=[`<li><b>${T('Oben','Top')}</b>: ${sh}, ${uc} ${T('Ecke'+(uc==1?'':'n')+' gelb','corner'+(uc==1?'':'s')+' yellow')}</li>`];
+ for(const s in SIDES){const K=SIDES[s],y=K.map(k=>m[k]==Y);if(!y.some(Boolean))continue;K.forEach((k,j)=>y[j]&&hl.add(k));const t=y[0]&&y[1]&&y[2]?T('gelber Balken','yellow bar'):y[0]&&y[2]?T('gelbe Scheinwerfer','yellow headlights'):y.filter(Boolean).length==1?(y[1]?T('gelbe Kante','yellow edge'):T('eine gelbe Ecke','one yellow corner')):T('2 gelbe Sticker','2 yellow stickers');L.push(`<li><b>${SN[s]()}</b>: ${t}</li>`)}
+ const n=parseInt(String(c.n).replace(/\D/g,'')),g=ogrOf(n);return{hl,m,g,sum:g?T('Gruppe: ','Group: ')+T(g,OGE[g]):'',tip:g?T(OGT[g][0],OGT[g][1]):'',li:L.join('')}}
+/* ---------- Stationen ---------- */
+const PI=n=>LD.pll.findIndex(c=>c.n==n),OI=n=>n-1;
+const OCN={21:'H',22:'Pi',23:'U (Headlights)',24:'T',25:'L (Bowtie)',26:'Antisune',27:'Sune'};
+const STN=[
+ {k:'2lo',n:()=>'2-Look OLL',sub:()=>T('10 Fälle · Einstieg','10 cases · start here'),items:()=>[[2,'e',T('Punkt','Dot')],[44,'e',T('L-Form','L shape')],[45,'e',T('Linie','Line')],...[27,26,21,22,23,24,25].map(o=>[o,null,OCN[o]])].map(([o,mk,nm])=>({t:'oll',i:OI(o),mk,nm})),
+  how:()=>T('2-Look OLL macht Gelb oben in zwei Schritten. Schritt 1, die Kanten: Schau nur auf die Kanten oben. Punkt (keine Kante gelb), L-Form oder Linie. Halte den Würfel so wie im Bild. Schritt 2, die Ecken: Das Kreuz ist fertig. Zähle die gelben Ecken oben. 0 Ecken: H (gelbe Scheinwerfer links und rechts) oder Pi (Scheinwerfer auf einer Seite, die anderen zeigen nach außen). 1 Ecke: Sune oder Antisune. 2 Ecken: T, U oder L.','2-look OLL makes the top yellow in two steps. Step 1, the edges: look only at the top edges. Dot (no yellow edge), L shape or line. Hold the cube like in the picture. Step 2, the corners: the cross is done. Count yellow corners on top. 0 corners: H (yellow headlights left and right) or Pi (headlights on one side, the others point outward). 1 corner: Sune or Antisune. 2 corners: T, U or L.')},
+ {k:'2lp',n:()=>'2-Look PLL',sub:()=>T('6 Fälle · Einstieg','6 cases · start here'),items:()=>[['T','c',T('Ecken: Scheinwerfer','Corners: headlights')],['Y','c',T('Ecken: keine Scheinwerfer','Corners: no headlights')],['Ua','',null],['Ub','',null],['H','',null],['Z','',null]].map(([n,mk,nm])=>({t:'pll',i:PI(n),mk,nm:nm||n+'-Perm'})),
+  how:()=>T('Schritt 1, die Ecken: Schau nur auf die Ecken an den Seiten. Suche Scheinwerfer, also zwei gleiche Ecken-Farben auf einer Seite. Eine Seite mit Scheinwerfern: halte sie links und mach die T-Perm. Gar keine Scheinwerfer: Y-Perm. Überall Scheinwerfer: Ecken sind fertig. Schritt 2, die Kanten: Ist eine Seite ganz fertig (Balken), halte sie hinten. Dann U-Perm, je nachdem, ob die vordere Kante nach links oder rechts muss. Keine Seite fertig: Gegenfarben auf den Seiten = H-Perm, Nachbarfarben = Z-Perm.','Step 1, the corners: look only at the corners on the sides. Look for headlights, two matching corner colors on one side. One side with headlights: hold it on the left and do the T perm. No headlights at all: Y perm. Headlights everywhere: corners are done. Step 2, the edges: if one side is fully solved (bar), hold it at the back. Then a U perm, depending on whether the front edge has to go left or right. No side solved: opposite colors = H perm, adjacent colors = Z perm.')},
+ {k:'f2l',n:()=>'F2L',sub:()=>T('41 Fälle','41 cases'),items:()=>LD.f2l.map((c,i)=>({t:'f2l',i})),how:()=>T('Finde zuerst das Paar: weiße Ecke und passende Kante. Dann: Wo ist es? Beide oben, Ecke im Slot, Kante im Slot oder beide im Slot. Danach schau, ob Ecke und Kante schon zusammenpassen oder getrennt sind. Lerne erst die Gruppe „Paar oben“, das sind die häufigsten.','First find the pair: white corner and matching edge. Then: where is it? Both on top, corner in slot, edge in slot or both in slot. Then check whether corner and edge already match or are apart. Learn the "pair on top" group first, those are the most common.')},
+ {k:'pll',n:()=>'PLL',sub:()=>T('21 Fälle','21 cases'),items:()=>LD.pll.map((c,i)=>({t:'pll',i})),how:()=>T('PLL erkennst du an den Seiten der obersten Schicht, meist reichen zwei Seiten (vorne und rechts). Suche: Scheinwerfer (zwei gleiche Ecken), Blöcke (Ecke und Kante gleich), Balken (ganze Seite fertig). Zähle, wie viele davon es gibt, und wo. Schau, ob zwischen Scheinwerfern die Gegenfarbe oder eine Nachbarfarbe ist. Die App zeigt dir bei jedem Fall, welche Sticker wichtig sind.','You recognize PLL by the sides of the top layer, usually two sides are enough (front and right). Look for: headlights (two matching corners), blocks (corner and edge match), bars (whole side solved). Count how many there are and where. Check whether the color between headlights is the opposite or an adjacent color. The app shows you which stickers matter for each case.')},
+ {k:'oll',n:()=>'OLL',sub:()=>T('57 Fälle','57 cases'),items:()=>LD.oll.map((c,i)=>({t:'oll',i})),how:()=>T('Bei OLL zählt nur Gelb. Schau zuerst auf die Form oben (Punkt, L, Linie, Kreuz oder ein Bild wie Fisch, Blitz, P). Daraus kommt die Gruppe. In der Gruppe entscheiden die gelben Sticker an den Seiten: gelbe Scheinwerfer, gelber Balken oder einzelne gelbe Ecken.','For OLL only yellow matters. First look at the shape on top (dot, L, line, cross or a picture like fish, lightning, P). That gives the group. Inside the group the yellow stickers on the sides decide: yellow headlights, yellow bar or single yellow corners.')},
+ {k:'zbll',n:()=>'ZBLL',sub:()=>T('472 Fälle · in einem Monat','472 cases · in one month'),items:()=>[],how:()=>''}];
+const ST=k=>STN.find(s=>s.k==k);
+const nmOf=it=>it.nm||cs(it).n;
+function stStat(s){if(s.k=='zbll'){let z;try{z=JSON.parse(localStorage.getItem('nt.zp')||'{}')}catch(e){z={}}const c=z.c||{},ids=Object.keys(c);return{n:472,l:ids.length,ok:ids.filter(i=>c[i].b>=2).length,due:ids.filter(i=>c[i].due<=today()).length}}
+ const I=s.items(),d=today();let l=0,ok=0,due=0;I.forEach(it=>{const r=RC[key(it)];if(r){l++;if(r.b>=2)ok++;if(r.due<=d)due++}});return{n:I.length,l,ok,due}}
+function nextUp(){for(const s of STN){const x=stStat(s);if(s.k=='zbll')return{s,x};const I=s.items(),nw=I.find(it=>!RC[key(it)]);if(x.due)return{s,x,rev:true};if(nw)return{s,x,it:nw};if(x.ok<x.n)return{s,x,rev:true}}return{s:STN[STN.length-1],x:stStat(STN[STN.length-1])}}
+/* ---------- Icons ---------- */
+const IC={ok:'<svg viewBox="0 0 24 24" class="lpi ok"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9.5"/></svg>',go:'<svg viewBox="0 0 24 24" class="lpi go"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"/></svg>',no:'<svg viewBox="0 0 24 24" class="lpi no"><circle cx="12" cy="12" r="9"/></svg>'};
+/* ---------- Karte oben ---------- */
+function card(){const N=nextUp(),s=N.s,x=N.x,p=x.n?Math.round(x.ok/x.n*100):0;let what,btn;
+ if(s.k=='zbll'){what=T('ZBLL-Programm','ZBLL program');btn=`data-lpz`}else if(N.rev){what=T(`Wiederholen · ${x.due||x.n-x.ok} Fälle`,`Review · ${x.due||x.n-x.ok} cases`);btn=`data-lpq="${s.k}"`}else{what=esc(nmOf(N.it))+` <span class="lpm">${x.l+1}/${x.n}</span>`;btn=`data-lpl="${s.k}|${key(N.it)}"`}
+ const pic0=N.it?(N.it.t=='f2l'?lpic(cs(N.it)):pic(cs(N.it).a,{oll:N.it.t=='oll',mask:N.it.mk})):'';
+ return`<div class="lpc"><div class="lpp">${pic0}</div><div class="lpx"><span class="lpk">${T('Weiter mit','Continue with')} · ${s.n()}</span><b>${what}</b><div class="lpb"><i style="width:${p}%"></i></div></div><button class="chip on" ${btn}>${T('Los','Go')}</button></div><div class="chips lpch"><button class="chip" data-lpw>${T('Dein Weg','Your path')}</button><button class="chip" data-lps="${s.k}">${T('So erkennst du ','How to recognize ')}${s.n()}</button></div>`}
+/* ---------- Weg ---------- */
+function path(){const N=nextUp();sheetOpen(`<div class="nxh"><b>${T('Dein Weg','Your path')}</b><span>${T('Schritt für Schritt','step by step')}</span></div>
+ <div class="lpw">${STN.map(s=>{const x=stStat(s),done=x.n&&x.ok>=x.n,cur=s==N.s;return`<button class="lpr${cur?' cur':''}" data-lps="${s.k}">${done?IC.ok:cur?IC.go:IC.no}<span><b>${s.n()}</b><small>${s.sub()}</small><div class="lpb"><i style="width:${x.n?x.ok/x.n*100:0}%"></i></div></span><em>${x.ok}/${x.n}</em></button>`}).join('')}</div>
+ <p class="zpp">${T('Ein Fall gilt als sicher, wenn du ihn zweimal hintereinander schnell richtig erkannt hast.','A case counts as solid once you recognized it correctly and fast twice in a row.')}</p><div class="chips"><button class="chip" data-nbx>${T('Schließen','Close')}</button></div>`)}
+/* ---------- Station ---------- */
+function station(k){const s=ST(k);if(k=='zbll'){sheetClose();const b=q('#ltabs [data-lt=zbll]');b&&b.click();setTimeout(()=>{const z=q('[data-zp=recog]');z&&z.scrollIntoView({block:'center'})},200);return}
+ const x=stStat(s),I=s.items(),nw=I.find(it=>!RC[key(it)]),d=today();
+ sheetOpen(`<div class="nxh"><b>${s.n()}</b><span>${x.ok}/${x.n} ${T('sicher','solid')}</span></div>
+ <div class="lphow"><b>${T('So erkennst du ','How to recognize ')}${s.n()}</b><p>${s.how()}</p></div>
+ <div class="chips">${nw?`<button class="chip on" data-lpl="${k}|${key(nw)}">${T('Nächster neuer Fall','Next new case')}</button>`:''}${x.l?`<button class="chip${nw?'':' on'}" data-lpq="${k}">${T('Erkennungs-Quiz','Recognition quiz')}${x.due?' · '+x.due:''}</button>`:''}</div>
+ <div class="lpgrid">${I.map(it=>{const r=RC[key(it)],c=cs(it);return`<button class="lpg" data-lpl="${k}|${key(it)}">${it.t=='f2l'?lpic(c):pic(c.a,{oll:it.t=='oll',mask:it.mk})}<span>${esc(nmOf(it))}</span><i class="${!r?'':r.b>=2?'ok':r.due<=d?'du':'lr'}"></i></button>`}).join('')}</div>
+ <div class="chips" style="margin-top:12px"><button class="chip" data-lpw>${T('Zurück zum Weg','Back to path')}</button><button class="chip" data-nbx>${T('Schließen','Close')}</button></div>`)}
+/* ---------- Lektion ---------- */
+let LS=null;
+const TRG=["F R U R' U' F'","f R U R' U' f'","R U R' U'","R' F R F'","r U R' U'","R U R'","R U' R'","R' U' R","R' U R","R U2 R'","R' U2 R","L' U' L","L U L'","R' F' R","F R' F' R"];
+function chunks(a){const t=a.split(' ').filter(Boolean),o=[];let i=0;while(i<t.length){let hit=null;for(const g of TRG){const gt=g.split(' ');if(t.slice(i,i+gt.length).join(' ')==g&&(!hit||gt.length>hit.length))hit=gt}if(hit){o.push(hit.join(' '));i+=hit.length}else{const n=Math.min(3,t.length-i);let j=i+1;while(j<i+n&&!TRG.some(g=>t.slice(j).join(' ').startsWith(g)))j++;o.push(t.slice(i,j).join(' '));i=j}}return o}
+function featOf(it){const c=cs(it);
+ if(it.mk=='c'){const m=smap(geo(c.a)),hl=new Set(),hs=[];for(const s in SIDES){const K=SIDES[s];if(m[K[0]]==m[K[2]]){hs.push(s);hl.add(K[0]);hl.add(K[2])}}
+  return{hl,sum:hs.length==1?T('Scheinwerfer auf einer Seite','Headlights on one side'):hs.length==4?T('Überall Scheinwerfer','Headlights everywhere'):T('Keine Scheinwerfer','No headlights'),li:hs.length&&hs.length<4?hs.map(s=>`<li><b>${SN[s]()}</b>: ${T('Scheinwerfer','headlights')}</li>`).join(''):'',tip:hs.length==1?T('Halte die Scheinwerfer links (wie im Bild), dann T-Perm.','Hold the headlights on the left (like in the picture), then T perm.'):hs.length==0?T('Keine Scheinwerfer: Y-Perm, egal wie du den Würfel hältst.','No headlights: Y perm, no matter how you hold the cube.'):''}}
+ if(it.t=='oll'&&it.mk=='e'){const f=featOLL(c),m=f.m,hl=new Set(['u00',...['u0-2','u-20','u20','u02'].filter(k=>m[k]==0)]);return{hl,sum:T('Nur die Kanten oben zählen','Only the top edges count'),li:f.li.split('</li>')[0].replace(/, \d+ .*$/,'')+'</li>',tip:T('Halte den Würfel genau so wie im Bild, dann den Alg.','Hold the cube exactly like in the picture, then the alg.')}}
+ if(it.t=='oll')return featOLL(c);if(it.t=='f2l')return{hl:new Set(),sum:FG[c.g]||'',tip:T('Suche die weiße Ecke und die passende Kante. Wo sind sie, und passen ihre Farben schon zusammen?','Find the white corner and its edge. Where are they, and do their colors already match?'),li:''};
+ const f=featPLL(c);if(it.t=='zbll'){f.sum=T('Ecken-Form ','Corner shape ')+(c.sh=='aS'?'AS':c.sh)+' · '+T('Gruppe ','group ')+(FG[c.g]||'')+' · '+f.sum}
+ if(it.t=='pll'){const same=LD.pll.filter((o,j)=>j!=it.i&&sig(featPLL(o).F)==sig(f.F)).map(o=>o.n);if(same.length)f.tip=T('Ähnlich wie ','Looks like ')+same.join(', ')+T('. Achte darauf, auf welcher Seite die Merkmale liegen.','. Watch which side the features are on.');
+  const twoLk=ST('2lp').items().find(x=>x.i==it.i);if(twoLk&&/^U/.test(c.n)){const F=f.F,bar=F.find(x=>x.t=='bar');if(bar){const C=['f','l','b','r'],o=C[(C.indexOf(bar.s)+2)%4],k=C.indexOf(o),ec=f.m[SIDES[o][1]],lf=C[(k+1)%4],rt=C[(k+3)%4],to=f.m[SIDES[lf][0]]==ec?'l':f.m[SIDES[rt][0]]==ec?'r':'';if(to)f.tip=T(`Balken hinten halten: Die vordere Kante muss nach ${to=='l'?'links':'rechts'}.`,`Hold the bar at the back: the front edge has to go ${to=='l'?'left':'right'}.`)}}}
+ return f}
+function lesson(sk,k,step){const[t,i]=k.split(':');const s=ST(sk),it=(s&&s.k!='zbll'?s.items().find(x=>key(x)==k):null)||{t,i:+i};const c=cs(it);if(!c)return;LS={sk,k,it,step:step||0};
+ if(t!='zbll'&&!RC[k]){RC[k]={b:0,due:today(),ok:0,ng:0,rt:0,rn:0,d0:today()};svRC();window.lpCard&&lpCard()}
+ const f=featOf(it),st=LS.step,nm=esc(nmOf(it));
+ const bar=`<div class="lpst">${[0,1,2].map(j=>`<i class="${j<=st?'on':''}"></i>`).join('')}</div>`;
+ let body='';
+ if(st==0)body=`<b class="lph1">1 · ${T('Erkennen','Recognize')}: ${nm}</b><div class="lpbig">${it.t=='f2l'?lpic(c):pic(c.a,{oll:it.t=='oll',mask:it.mk,hl:f.hl})}</div>${f.sum?`<div class="lpsum">${esc(f.sum)}</div>`:''}<ul class="lpli">${f.li}</ul>${f.tip?`<p class="lptip">${esc(f.tip)}</p>`:''}${it.mk=='c'?`<p class="lptip">${T('Bei 2-Look schaust du hier nur auf die Ecken (Kanten sind grau).','For 2-look you only look at the corners here (edges are gray).')}</p>`:''}${it.mk=='e'?`<p class="lptip">${T('Bei 2-Look schaust du hier nur auf die Kanten (Ecken sind grau).','For 2-look you only look at the edges here (corners are gray).')}</p>`:''}`;
+ else if(st==1)body=`<b class="lph1">2 · ${T('Alg in Häppchen','Alg in chunks')}</b><div class="lpan" id="lpan"></div><div class="lpalg" id="lpalg">${chunks(c.a).map(g=>`<span class="lpchk">${g.split(' ').map(m=>`<span>${esc(m)}</span>`).join(' ')}</span>`).join('')}</div><p class="lptip">${T('Tippe auf den Würfel, um neu zu starten. Lerne Häppchen für Häppchen: erst das erste 5-mal, dann die ersten zwei zusammen, und so weiter.','Tap the cube to restart. Learn chunk by chunk: first the first one 5 times, then the first two together, and so on.')}</p>`;
+ else body=`<b class="lph1">3 · ${T('Üben','Practise')}</b><div class="lpbig sm">${it.t=='f2l'?lpic(c):pic(c.a,{oll:it.t=='oll',mask:it.mk})}</div><p class="lptip">${T('Mach den Fall 5-mal mit Timer. Dann ab ins Quiz: Erst wenn du ihn schnell erkennst, sitzt er.','Do the case 5 times with the timer. Then the quiz: it only sticks once you recognize it fast.')}</p><div class="chips"><button class="chip" data-lpt>${T('Mit Timer üben','Practise with timer')}</button>${it.t!='zbll'?`<button class="chip" data-lpq="${sk}">${T('Erkennungs-Quiz','Recognition quiz')}</button>`:''}</div>`;
+ sheetOpen(`<div class="nxh"><b>${nm}</b><span>${s?s.n():''}</span></div>${bar}${body}<div class="chips lpnav">${st>0?`<button class="chip" data-lpn="-1">${T('Zurück','Back')}</button>`:''}${st<2?`<button class="chip on" data-lpn="1">${T('Weiter','Next')}</button>`:nextNew(sk,k)?`<button class="chip on" data-lpl="${sk}|${nextNew(sk,k)}">${T('Nächster Fall','Next case')}</button>`:''}<button class="chip" data-nbx>${T('Schließen','Close')}</button></div>`);
+ if(st==1){const el=q('#lpan');try{if(window.ntAnim)ntAnim(el,c.a,q('#lpalg'));else el.innerHTML=lpic(c)}catch(e){el.innerHTML=lpic(c)}}}
+function nextNew(sk,k){const s=ST(sk);if(!s||sk=='zbll')return null;const n=s.items().find(x=>!RC[key(x)]&&key(x)!=k);return n?key(n):null}
+/* ---------- Quiz ---------- */
+let QZ=null;
+function quiz(sk){const s=ST(sk),d=today();let pool=s.items().filter(it=>RC[key(it)]);if(!pool.length){station(sk);return}
+ pool.sort((a,b)=>(RC[key(a)].due-RC[key(b)].due)||Math.random()-.5);const due=pool.filter(it=>RC[key(it)].due<=d);QZ={sk,q:(due.length>=4?due:pool).slice(0,12).sort(()=>Math.random()-.5),k:0,ok:0,wr:[],combo:0};ask()}
+function ask(){if(!QZ)return;if(QZ.k>=QZ.q.length){qdone();return}const s=ST(QZ.sk),it=QZ.q[QZ.k],c=cs(it),byAlg=it.t=='f2l';const all=s.items().filter(x=>key(x)!=key(it));
+ const fam=all.filter(x=>nmOf(x)[0]==nmOf(it)[0]).sort(()=>Math.random()-.5),rest=all.filter(x=>!fam.includes(x)).sort(()=>Math.random()-.5);const opts=[it,...fam.slice(0,2),...rest].slice(0,4).sort(()=>Math.random()-.5);
+ sheetOpen(`<div class="nxh"><b>${byAlg?T('Welcher Alg?','Which alg?'):T('Welcher Fall?','Which case?')}</b><span>${QZ.k+1} / ${QZ.q.length}${QZ.combo>=2?' · '+T('Combo','Combo')+' x'+QZ.combo:''}</span></div><div class="zpq">${it.t=='f2l'?lpic(c):pic(c.a,{oll:it.t=='oll',mask:it.mk})}</div><div class="${byAlg?'zpa':'lpopt'}">${opts.map(x=>`<button data-lpa="${key(x)}">${esc(byAlg?cs(x).a:nmOf(x))}</button>`).join('')}</div><div id="lpfb"></div><div class="chips" style="margin-top:10px"><button class="chip" data-lpx>${T('Beenden','Stop')}</button></div>`);QZ.t0=performance.now();QZ.cur=it;QZ.ans=false}
+function answer(k){if(!QZ||QZ.ans)return;QZ.ans=true;const it=QZ.cur,ck=key(it),ok=k==ck,rt=performance.now()-QZ.t0,x=RC[ck]||(RC[ck]={b:0,due:today(),ok:0,ng:0,rt:0,rn:0}),d=today();
+ if(ok){x.ok++;x.rt+=Math.min(rt,20000);x.rn++;x.b=Math.min(5,x.b+(rt>5000?0:1));x.due=d+IV[x.b];QZ.ok++;QZ.combo++}else{x.ng++;x.b=0;x.due=d+1;QZ.wr.push(it);QZ.combo=0}svRC();
+ document.querySelectorAll('[data-lpa]').forEach(b=>{if(b.dataset.lpa==ck)b.classList.add('ok');else if(b.dataset.lpa==k)b.classList.add('ng');b.disabled=true});
+ const fb=q('#lpfb');if(fb){if(ok)fb.innerHTML=`<div class="lpfb ok">${T('Richtig','Correct')} · ${(rt/1000).toFixed(1)}s</div>`;else{const f=featOf(it);fb.innerHTML=`<div class="lpfb ng">${T('Das ist','That is')} ${esc(nmOf(it))}</div>${f.sum?`<div class="lpsum">${esc(f.sum)}</div>`:''}<ul class="lpli">${f.li}</ul><div class="chips"><button class="chip on" data-lpnx>${T('Weiter','Next')}</button></div>`;const p=q('.zpq');if(p&&it.t!='f2l')p.innerHTML=pic(cs(it).a,{oll:it.t=='oll',mask:it.mk,hl:f.hl})}}
+ if(ok)setTimeout(()=>{if(!QZ)return;QZ.k++;ask()},650)}
+function qdone(){const n=QZ.q.length,ok=QZ.ok,w=QZ.wr,sk=QZ.sk;QZ=null;const s=ST(sk),x=stStat(s);sheetOpen(`<div class="nxh"><b>${ok==n?T('Perfekt','Perfect'):T('Geschafft','Done')}</b><span>${ok} / ${n}</span></div><div class="zpst" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${x.ok}/${x.n}</b><small>${T('sicher','solid')}</small></div><div><b>${Math.round(ok/n*100)}%</b><small>${T('richtig','correct')}</small></div></div>${w.length?`<p class="zpp">${T('Diese kommen morgen wieder:','These come back tomorrow:')}</p><div class="lpgrid">${w.map(it=>`<button class="lpg" data-lpl="${sk}|${key(it)}">${it.t=='f2l'?lpic(cs(it)):pic(cs(it).a,{oll:it.t=='oll',mask:it.mk})}<span>${esc(nmOf(it))}</span></button>`).join('')}</div>`:''}<div class="chips" style="margin-top:12px">${nextNew(sk,'')?`<button class="chip on" data-lpl="${sk}|${nextNew(sk,'')}">${T('Nächster neuer Fall','Next new case')}</button>`:''}<button class="chip" data-lps="${sk}">${s.n()}</button><button class="chip" data-nbx>${T('Fertig','Done')}</button></div>`);window.lpCard&&lpCard()}
+/* ---------- Einbau ---------- */
+window.lpCard=()=>{const d=q('#ntr');if(!d)return;if(lt=='cross'||lt=='metro'||lt=='plan'){d.innerHTML='';return}d.innerHTML=card()};
+window.ntLesson=(t,i)=>lesson(t=='zbll'?'zbll':t,t+':'+i,0);window.ntFeat=it=>featOf(it);window.ntPic=pic;
+const lpHook=()=>{if(window.__lpH)return;window.__lpH=1;const o=lrender;lrender=function(){const r=o.apply(this,arguments);try{lpCard()}catch(e){}return r};try{lpCard()}catch(e){}};if(document.readyState=='complete')setTimeout(lpHook,0);else addEventListener('load',()=>setTimeout(lpHook,0));
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(b=t.closest('[data-lpa]')){answer(b.dataset.lpa);return}
+ if(b=t.closest('[data-lpnx]')){if(QZ){QZ.k++;ask()}return}
+ if(t.closest('[data-lpx]')){QZ=null;sheetClose();lpCard();return}
+ if(b=t.closest('[data-lpl]')){const[s,k]=b.dataset.lpl.split('|');lesson(s,k,0);return}
+ if(b=t.closest('[data-lpn]')){if(LS)lesson(LS.sk,LS.k,LS.step+ +b.dataset.lpn);return}
+ if(b=t.closest('[data-lpq]')){quiz(b.dataset.lpq);return}
+ if(b=t.closest('[data-lps]')){station(b.dataset.lps);return}
+ if(t.closest('[data-lpw]')){path();return}
+ if(t.closest('[data-lpz]')){station('zbll');return}
+ if(t.closest('[data-lpt]')){if(!LS)return;const it=LS.it;sheetClose();const tb=q(`#ltabs [data-lt=${it.t}]`);tb&&tb.click();setTimeout(()=>{try{lopen(it.i,false)}catch(x){}},120);return}});
+try{lpCard()}catch(e){}
+})();
+
+</script>
 <style>/* v221: ZBLL-Programm */
 #zpc{margin-top:12px}#zpcg .zpc{margin:4px 0 14px}
 .zpc{padding:14px 16px;margin-bottom:12px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--line))}
@@ -4182,7 +4334,7 @@ function goToday(){const d=today();let nw=todayNew();if(!(ZP.td&&ZP.td.d==d)){ZP
  const due=Object.keys(ZP.c).filter(i=>ZP.c[i].due<=d&&ZP.c[i].d0!=d).length;
  sheetOpen(`<div class="nxh"><b>${T('Heute','Today')}</b><span>${nw.length} ${T('neu','new')} · ${due} ${T('Wiederholung','review')}</span></div>
  <p class="zpp">${T('1. Jeden neuen Fall ansehen: Bild merken, Alg 5-mal langsam drehen. 2. Dann der Erkennungs-Test.','1. Look at each new case: remember the picture, do the alg 5 times slowly. 2. Then the recognition test.')}</p>
- <div class="zpn">${nw.map(c=>`<div class="zpi">${lpic(c)}<div><b>${esc(c.n)}</b><small>${esc(FG[c.g]||'')}</small><code>${esc(c.a)}</code><button class="chip" data-zpo="${c.i}">${T('Üben mit Timer','Practise with timer')}</button></div></div>`).join('')||`<p class="zpp">${T('Heute keine neuen Fälle, nur Wiederholung.','No new cases today, only review.')}</p>`}</div>
+ <div class="zpn">${nw.map(c=>`<div class="zpi">${lpic(c)}<div><b>${esc(c.n)}</b><small>${esc(FG[c.g]||'')}</small><code>${esc(c.a)}</code><span class="lpbt"><button class="chip on" data-lpl="zbll|zbll:${c.i}">${T('Erkennen lernen','Learn recognition')}</button><button class="chip" data-zpo="${c.i}">${T('Üben mit Timer','Practise with timer')}</button></span></div></div>`).join('')||`<p class="zpp">${T('Heute keine neuen Fälle, nur Wiederholung.','No new cases today, only review.')}</p>`}</div>
  <div class="chips" style="margin-top:12px"><button class="chip on" data-zp="drill">${T('Erkennungs-Test starten','Start recognition test')}</button><button class="chip" data-nbx>${T('Später','Later')}</button></div>`)}
 /* ---------- Erkennungs-Test: Bild -> richtigen Alg wählen ---------- */
 let DR=null;
@@ -4193,8 +4345,8 @@ function ask(){if(!DR)return;if(DR.k>=DR.q.length){done();return}const c=Z()[DR.
 function answer(i){if(!DR||DR.ans)return;DR.ans=true;const c=Z()[DR.cur],ok=i==DR.cur,rt=performance.now()-DR.t0,x=ZP.c[DR.cur]||(ZP.c[DR.cur]={b:0,due:today(),d0:today(),ok:0,ng:0,rt:0,rn:0}),d=today();
  if(ok){x.ok++;x.rt+=Math.min(rt,20000);x.rn++;const slow=rt>6000;x.b=Math.min(5,x.b+(slow?0:1));x.due=d+IV[x.b];DR.ok++}else{x.ng++;x.b=0;x.due=d+1;DR.wrong.push(DR.cur)}sv();
  document.querySelectorAll('[data-zpa]').forEach(b=>{const k=+b.dataset.zpa;if(k==DR.cur)b.classList.add('ok');else if(k==i)b.classList.add('ng');b.disabled=true});
- const h=q('.zpq');if(h)h.insertAdjacentHTML('beforeend',`<div class="zpfb ${ok?'ok':'ng'}">${ok?T('Richtig','Correct')+' · '+(rt/1000).toFixed(1)+'s':T('Falsch','Wrong')+' · '+esc(c.n)}</div>`);
- setTimeout(()=>{if(!DR)return;DR.k++;ask()},ok?650:1700)}
+ const h=q('.zpq');if(!ok&&window.ntFeat){try{const f=ntFeat({t:'zbll',i:c.i});if(h)h.innerHTML=ntPic(c.a,{hl:f.hl});const a=q('.zpa');a&&a.insertAdjacentHTML('afterend',`<div class="lpsum">${esc(f.sum)}</div><ul class="lpli">${f.li}</ul>`)}catch(x){}}if(h)h.insertAdjacentHTML('beforeend',`<div class="zpfb ${ok?'ok':'ng'}">${ok?T('Richtig','Correct')+' · '+(rt/1000).toFixed(1)+'s':T('Falsch','Wrong')+' · '+esc(c.n)}</div>`);
+ setTimeout(()=>{if(!DR)return;DR.k++;ask()},ok?650:3600)}
 function done(){const n=DR.q.length,ok=DR.ok,w=DR.wrong.map(i=>Z()[i]);DR=null;sheetOpen(`<div class="nxh"><b>${T('Geschafft','Done')}</b><span>${ok} / ${n}</span></div><p class="zpp">${ok==n?T('Alles richtig. Die Fälle kommen jetzt seltener wieder.','All correct. These cases now come back less often.'):T('Die falschen Fälle kommen morgen wieder. Dreh sie jetzt noch ein paar Mal:','The wrong ones come back tomorrow. Do them a few more times now:')}</p>${w.length?`<div class="zpn">${w.map(c=>`<div class="zpi">${lpic(c)}<div><b>${esc(c.n)}</b><code>${esc(c.a)}</code></div></div>`).join('')}</div>`:''}<div class="chips" style="margin-top:12px"><button class="chip on" data-nbx>${T('Fertig','Done')}</button></div>`);window.zpCard()}
 /* ---------- Fortschritt ---------- */
 function prog(){const s=stats();sheetOpen(`<div class="nxh"><b>${T('Fortschritt','Progress')}</b><span>${s.learned} / ${Z().length}</span></div>
@@ -5374,7 +5526,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v222'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v223'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5402,6 +5554,8 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Dein Lernweg','Your learning path'),T('Oben im Trainer: ein Knopf, und du lernst Schritt für Schritt. 2-Look OLL, 2-Look PLL, F2L, PLL, OLL, dann ZBLL. Jeder Fall in 3 Schritten: Erkennen, Alg in Häppchen, Üben.','At the top of the trainer: one button and you learn step by step. 2-look OLL, 2-look PLL, F2L, PLL, OLL, then ZBLL. Every case in 3 steps: recognize, alg in chunks, practise.')],
+ [T('Erkennen lernen','Learn recognition'),T('Bei PLL, OLL, 2-Look und ZBLL leuchten die wichtigen Sticker auf (Scheinwerfer, Blöcke, Balken, gelbe Sticker), mit Erklärung. Dazu ein Erkennungs-Quiz mit Combo, und bei Fehlern siehst du sofort, woran du den Fall erkennst.','For PLL, OLL, 2-look and ZBLL the important stickers light up (headlights, blocks, bars, yellow stickers), with an explanation. Plus a recognition quiz with combos, and when you miss one you see right away how to recognize it.')],
  [T('ZBLL-Programm auch in den Guides','ZBLL program in the guides too'),T('Die Karte „ZBLL in einem Monat“ steht jetzt ganz oben im ZBLL-Tab und auch im ZB-Guide und im CFOP-Profi-Guide.','The "ZBLL in one month" card is now at the top of the ZBLL tab and also in the ZB guide and the CFOP Pro guide.')],
  [T('ZBLL in einem Monat','ZBLL in one month'),T('Neues ZBLL-Programm im Trainer: Du wählst, wie viel Zeit du pro Tag hast und wie viele neue Fälle, und siehst, wann du fertig bist (16 pro Tag = 30 Tage). Jeden Tag neue Fälle, ein Erkennungs-Test und Wiederholung, bis alles sitzt.','New ZBLL program in the trainer: pick how much time you have per day and how many new cases, and see when you will be done (16 per day = 30 days). New cases every day, a recognition test and reviews until everything sticks.')],
  [T('So erkennst du ZBLL','How to recognize ZBLL'),T('Erklärung in 3 Schritten: Ecken-Form, Ecken-Muster, Kanten. Dazu Fortschritt pro Form und deine Erkennungszeit.','Explained in 3 steps: corner shape, corner pattern, edges. Plus progress per shape and your recognition time.')],
@@ -5846,7 +6000,7 @@ document.addEventListener('click',e=>{const t=e.target;const k=t.closest('[data-
  const b=t.closest('[data-gdj]');if(b){setAlg(+b.dataset.gdj,b.dataset.gdal);return}
  const go=t.closest('[data-gdgo]');if(go){const x=tabs.querySelector(`[data-lt="${go.dataset.gdgo}"]`);if(x)x.click();return}});
 {const o=lrender;lrender=function(){const on=lt=='guide';lv.classList.toggle('gdv',on);if(on){lv.classList.remove('pl','mt','cx','zb','rxg');gdRender();return}AN.length=0;return o.apply(this,arguments)}}
-window.NTCube={solved,parse,apply,inv,draw:(S,mv,ang,vw)=>draw(S,null,mv,ang,vw,false)};window.ntCubeSvg=(alg,mask)=>{const S=solved();parse(alg).forEach(m=>apply(S,m));return draw(S,mask?MK[mask]:null,0,0)};
+window.ntAnim=(el,alg,algEl)=>{for(let k=AN.length-1;k>=0;k--)if(!document.body.contains(AN[k].el))AN.splice(k,1);const o=mkAnim(el,alg,null,algEl);loop();return o};window.NTCube={solved,parse,apply,inv,draw:(S,mv,ang,vw)=>draw(S,null,mv,ang,vw,false)};window.ntCubeSvg=(alg,mask)=>{const S=solved();parse(alg).forEach(m=>apply(S,m));return draw(S,mask?MK[mask]:null,0,0)};
 })();
 </script>
 <script>
