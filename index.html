@@ -3680,7 +3680,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v221';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v222';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4117,7 +4117,7 @@ new MutationObserver(f).observe(document.body,{attributes:true,attributeFilter:[
 
 </script>
 <style>/* v221: ZBLL-Programm */
-#zpc{grid-column:1/-1}
+#zpc{margin-top:12px}#zpcg .zpc{margin:4px 0 14px}
 .zpc{padding:14px 16px;margin-bottom:12px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--line))}
 .zpk{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
 .zpt{font-size:20px;font-weight:800;display:block}.zpc p,.zpp{font-size:13.5px;line-height:1.5;opacity:.85;margin:6px 0 10px}
@@ -4157,7 +4157,9 @@ function card(){const s=stats();
  return`<div class="card zpc"><div class="zpk">${T('ZBLL-Programm','ZBLL program')} · ${ZP.per} ${T('pro Tag','per day')}</div><div class="zprow"><b class="zpt">${s.learned} / ${Z().length}</b><span>${s.left?T(`noch ${daysLeft()} Tage · fertig ca. ${fmtD(daysLeft())}`,`${daysLeft()} days left · done around ${fmtD(daysLeft())}`):T('Alle Fälle gelernt','All cases learned')}</span></div><div class="zpbar"><i style="width:${pct}%"></i></div>
  <div class="zpst"><div><b>${nw}</b><small>${T('neu heute','new today')}</small></div><div><b>${s.due}</b><small>${T('zu wiederholen','to review')}</small></div><div><b>${s.sure}</b><small>${T('sicher','solid')}</small></div><div><b>${s.rt?(s.rt/1000).toFixed(1)+'s':'–'}</b><small>${T('Erkennung','recognition')}</small></div></div>
  <div class="chips"><button class="chip on" data-zp="go">${T('Heute trainieren','Train today')}</button><button class="chip" data-zp="recog">${T('Erkennen','Recognition')}</button><button class="chip" data-zp="stats">${T('Fortschritt','Progress')}</button><button class="chip" data-zp="setup">${T('Plan','Plan')}</button></div></div>`}
-window.zpCard=()=>{const g=q('#lg');if(!g||lt!='zbll')return;let el=q('#zpc');if(!el){el=document.createElement('div');el.id='zpc';g.prepend(el)}el.innerHTML=card()};
+window.zpHtml=card;
+window.zpCard=()=>{let el=q('#zpc');if(lt!='zbll'){if(el)el.remove();}else{const a=q('#ntr')||q('#ltabs');if(!a)return;if(!el){el=document.createElement('div');el.id='zpc'}if(el.previousElementSibling!==a)a.after(el);el.innerHTML=card()}
+ const gd=q('#zpcg');if(gd)gd.innerHTML=card()};
 /* ---------- Plan einstellen ---------- */
 function setup(){const P=[5,8,10,12,16,20,30],M=[10,15,20,30,45,60];const per=ZP.per,min=ZP.min,est=EST(per),d=Math.ceil(Math.max(1,stats().left)/per);
  sheetOpen(`<div class="nxh"><b>${T('Dein ZBLL-Plan','Your ZBLL plan')}</b><span>472</span></div>
@@ -4311,7 +4313,7 @@ function trRender(){const d=q('#ntr');if(!d)return;const k=lt,nm=(SETS.find(x=>x
  d.innerHTML=`<div class="ntoday"><div><span class="nmu">${T('Heute für dich','Today for you')} · ${nm}</span><b>${T('8 schwache und neue Fälle','8 weak and new cases')}</b><div class="ntp"><div class="nxb"><i style="width:${p}%"></i></div><span class="nmu">${s.seen}/${s.n} ${T('geübt','practised')}${s.avg?' · Ø '+F(s.avg):''}</span></div></div><button class="chip on" data-ntr="${k}">${T('Start','Start')}</button></div>`}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-nset]');if(s){const b=q('#ltabs [data-lt='+s.dataset.nset+']');b&&b.click();return}
  const t=e.target.closest('[data-ntr]');if(t){const k=t.dataset.ntr,L=LD[k]||[];const sc=L.map((c,i)=>{const r=PS[k+':'+i];return{i,v:r?(r.n<3?1e9-r.n:r.sum/r.n):2e9+Math.random()}}).sort((a,b)=>b.v-a.v).slice(0,8);cfg.lsel=cfg.lsel.filter(x=>!x.startsWith(k+':')).concat(sc.map(x=>k+':'+x.i));S('nt.c',cfg);const b=q('#ltabs [data-lt='+k+']');b&&b.click();setTimeout(()=>{try{prStart()}catch(er){}},50)}});
-{const o=lrender;lrender=function(){const r=o.apply(this,arguments);try{trRender()}catch(e){}return r}}
+{const o=lrender;lrender=function(){const r=o.apply(this,arguments);try{trRender()}catch(e){}try{window.zpCard&&zpCard()}catch(e){}return r}}
 
 /* ---------- Settings: Suche ---------- */
 {const v=q('#v-set'),t=q('#stabs');if(v&&t&&!q('#ssq')){const w=document.createElement('div');w.className='nse';w.innerHTML=`<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="ssq" type="search" autocomplete="off" placeholder="${T('Einstellung suchen','Search settings')}">`;v.insertBefore(w,t)}}
@@ -5372,7 +5374,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v221'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v222'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5400,6 +5402,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('ZBLL-Programm auch in den Guides','ZBLL program in the guides too'),T('Die Karte „ZBLL in einem Monat“ steht jetzt ganz oben im ZBLL-Tab und auch im ZB-Guide und im CFOP-Profi-Guide.','The "ZBLL in one month" card is now at the top of the ZBLL tab and also in the ZB guide and the CFOP Pro guide.')],
  [T('ZBLL in einem Monat','ZBLL in one month'),T('Neues ZBLL-Programm im Trainer: Du wählst, wie viel Zeit du pro Tag hast und wie viele neue Fälle, und siehst, wann du fertig bist (16 pro Tag = 30 Tage). Jeden Tag neue Fälle, ein Erkennungs-Test und Wiederholung, bis alles sitzt.','New ZBLL program in the trainer: pick how much time you have per day and how many new cases, and see when you will be done (16 per day = 30 days). New cases every day, a recognition test and reviews until everything sticks.')],
  [T('So erkennst du ZBLL','How to recognize ZBLL'),T('Erklärung in 3 Schritten: Ecken-Form, Ecken-Muster, Kanten. Dazu Fortschritt pro Form und deine Erkennungszeit.','Explained in 3 steps: corner shape, corner pattern, edges. Plus progress per shape and your recognition time.')],
  [T('Guides komplett neu','Guides completely new'),T('CFOP, Roux und ZB jetzt in Anfänger, Fortgeschritten und Profi, mit geprüften Algs.','CFOP, Roux and ZB now in Beginner, Intermediate and Pro, with verified algs.')],
@@ -5836,7 +5839,7 @@ const tt=x=>Array.isArray(x)?T(x[0],x[1]):x;const LVN={b:()=>T('Anfänger','Begi
 const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function gdRender(){const el=document.getElementById('lgd');if(!el)return;AN.length=0;const g=G[GC],ST=STP();
  el.innerHTML=`<div class="gdm">${Object.keys(G).map(k=>`<button class="chip${k==GC?' on':''}" data-gdk="${k}">${G[k].n}</button>`).join('')}</div><div class="gdm gdlv">${['b','m','p'].map(l=>`<button class="chip${l==GL?' on':''}" data-gdl="${l}">${LVN[l]()}</button>`).join('')}</div><div class="gdi">${tt(g.i)} ${T('Tippe auf einen Würfel, um die Animation neu zu starten.','Tap a cube to restart its animation.')}</div>`+ST.map((s,j)=>`<div class="card gds"><div class="gdh"><div class="gdc" data-gdc="${j}"></div><div class="gdt"><h3><i>${j+1}</i>${tt(s.h)}</h3><p>${tt(s.p)}</p><div class="gdalg" data-gda="${j}">${s.a.split(' ').map(t=>`<span>${esc2(t)}</span>`).join(' ')}</div></div></div>${s.u?`<ul>${s.u.map(x=>`<li>${tt(x)}</li>`).join('')}</ul>`:''}${s.alg?`<div class="gdk">${T('Algorithmen, antippen zum Ansehen','Algorithms, tap to watch')} · ${s.alg.length}</div><div class="gda">${s.alg.map(([n,a])=>`<b>${esc2(tt(n))}</b><button data-gdj="${j}" data-gdal="${esc2(a)}">${esc2(a)}</button>`).join('')}</div>`:''}${s.go?`<div class="gdgo"><button class="chip" data-gdgo="${s.go}">${s.go=='zbll'?T('Zum ZBLL-Programm','Open the ZBLL program'):s.go=='metro'?T('Zum Metronom','Open metronome'):T('Zum Trainer','Open trainer')}</button></div>`:''}</div>`).join('');
- ST.forEach((s,j)=>{const c=el.querySelector(`[data-gdc="${j}"]`),a=el.querySelector(`[data-gda="${j}"]`);s._o=mkAnim(c,s.a,MK[s.m],a,s.v)});loop()}
+ ST.forEach((s,j)=>{const c=el.querySelector(`[data-gdc="${j}"]`),a=el.querySelector(`[data-gda="${j}"]`);s._o=mkAnim(c,s.a,MK[s.m],a,s.v)});loop();if(GC=='zb'||(GC=='cfop'&&GL=='p')){const w=document.createElement('div');w.id='zpcg';el.insertBefore(w,el.querySelector('.gds'));try{w.innerHTML=window.zpHtml?zpHtml():''}catch(x){}}}
 function setAlg(j,alg){const s=STP()[j];if(!s)return;const el=document.getElementById('lgd'),c=el.querySelector(`[data-gdc="${j}"]`),a=el.querySelector(`[data-gda="${j}"]`);if(!c||!a)return;const i=AN.indexOf(s._o);if(i>=0)AN.splice(i,1);a.innerHTML=alg.split(' ').map(t=>`<span>${esc2(t)}</span>`).join(' ');s._o=mkAnim(c,alg,MK[s.m],a,s.v);el.querySelectorAll(`[data-gdj="${j}"]`).forEach(b=>b.classList.toggle('on',b.dataset.gdal==alg));c.scrollIntoView({block:'nearest',behavior:'smooth'});loop()}
 document.addEventListener('click',e=>{const t=e.target;const k=t.closest('[data-gdk]');if(k){GC=k.dataset.gdk;try{localStorage.setItem('nt.gd',GC)}catch(x){}if(!G[GC].L[GL])GL='b';gdRender();return}
  const l=t.closest('[data-gdl]');if(l){GL=l.dataset.gdl;try{localStorage.setItem('nt.gdl',GL)}catch(x){}gdRender();return}
