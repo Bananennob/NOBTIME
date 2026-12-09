@@ -3684,7 +3684,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v225';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v226';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4274,7 +4274,7 @@ try{lpCard()}catch(e){}
 
 </script>
 <style>/* v225 */
-#v-timer .hd #sxe{display:inline-flex!important}#ltabs.lt4 .chip span{font-size:11px!important;font-weight:600}#ltabs.lt4 .chip{height:auto!important;min-height:58px;line-height:1.2;overflow:visible}
+#ltabs.lt4 .chip span{font-size:11px!important;font-weight:600}#ltabs.lt4 .chip{height:auto!important;min-height:58px;line-height:1.2;overflow:visible}
 #ltabs.lt4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#ltabs.lt4 .chip{flex-direction:column;justify-content:center;gap:4px;padding:8px 2px 7px;font-size:11.5px;border-radius:14px;min-width:0;white-space:nowrap}#ltabs.lt4 .chip svg{width:22px;height:22px}#ltabs.lt4 .chip span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .lpbar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
 #scr{position:relative}#pvm svg{width:84px;display:block}
@@ -4331,7 +4331,7 @@ function hdFix(){const hd=q('#v-timer .hd');if(!hd)return;if(!q('#mte')){const b
 setInterval(hdFix,500);
 document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#mte')){e.stopPropagation();try{MTS.on?mtStop():mtStart()}catch(x){}hdFix();return}
- if(t.closest('#sxe')){e.stopImmediatePropagation();e.preventDefault();const v=cfg.inp=='smart'?'timer':'smart';cfg.inp=v;S('nt.c',cfg);try{inpPaint()}catch(x){}if(v!='smart'){try{if(SX.open&&document.body.classList.contains('sxe')){sxClose();document.body.classList.remove('sxe')}smLay(0)}catch(x){}}try{smSync()}catch(x){}hdFix();try{toast&&toast(v=='smart'?T('Timer ist jetzt Smart Cube','Timer is now smart cube'):T('Normaler Timer','Normal timer'))}catch(x){}return}
+ if(false&&t.closest('#sxe')){e.stopImmediatePropagation();e.preventDefault();const v=cfg.inp=='smart'?'timer':'smart';cfg.inp=v;S('nt.c',cfg);try{inpPaint()}catch(x){}if(v!='smart'){try{if(SX.open&&document.body.classList.contains('sxe')){sxClose();document.body.classList.remove('sxe')}smLay(0)}catch(x){}}try{smSync()}catch(x){}hdFix();try{toast&&toast(v=='smart'?T('Timer ist jetzt Smart Cube','Timer is now smart cube'):T('Normaler Timer','Normal timer'))}catch(x){}return}
  let b;if(b=t.closest('[data-rta]')){rtAns(b.dataset.rta);return}
  if(t.closest('[data-rtgo]')){rtHome();return}
  if(t.closest('[data-rtstart]')){RT=null;rtNext();return}
@@ -4341,7 +4341,7 @@ document.addEventListener('click',e=>{const t=e.target;
  if(b=t.closest('[data-rtset]')){RTC.set=b.dataset.rtset;svRT();rtHome();return}},true);
 /* ---------- Neuer Scramble: kleiner Knopf unten links in der Scramble-Karte ---------- */
 function scrBtn(){const sc=q('#scr');if(!sc||q('#scrn'))return;const b=document.createElement('button');b.id='scrn';b.type='button';b.setAttribute('aria-label',T('Neuer Scramble','New scramble'));b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].forEach(ev=>b.addEventListener(ev,x=>x.stopPropagation()));b.addEventListener('click',x=>{x.stopPropagation();x.preventDefault();if(st!='idle'||(typeof inspecting!='undefined'&&inspecting))return;cur=scr();render();b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')});sc.appendChild(b)}
-const init=()=>{tabsFix();hdFix();scrBtn();try{lpCard()}catch(e){}};if(document.readyState=='complete')setTimeout(init,50);else addEventListener('load',()=>setTimeout(init,50));
+const init=()=>{try{if(!localStorage.getItem('nt.m226')){localStorage.setItem('nt.m226','1');if(cfg.inp=='smart'){cfg.inp='timer';S('nt.c',cfg);try{if(SX.open&&document.body.classList.contains('sxe')){sxClose();document.body.classList.remove('sxe')}smLay(0)}catch(x){}}}}catch(x){}tabsFix();hdFix();scrBtn();try{lpCard()}catch(e){}};if(document.readyState=='complete')setTimeout(init,50);else addEventListener('load',()=>setTimeout(init,50));
 })();
 
 </script>
@@ -5603,7 +5603,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v225'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v226'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5631,6 +5631,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Smart-Cube-Knopf oben entfernt','Smart cube button removed from the top'),T('Smart Cube stellst du wieder unter Einstellungen > Eingabe ein.','Set up the smart cube again under Settings > Input.')],
  [T('PLL Recognition-Trainer','PLL recognition trainer'),T('Im PLL-Tab: Du siehst den Würfel von oben, vorne und rechts und erkennst die PLL nur aus zwei Seiten. Farbe oben wählbar (oder alle für CN), die App misst deine Erkennungszeit und erklärt jeden Fall.','In the PLL tab: you see the cube from top, front and right and recognize the PLL from two sides only. Pick the top color (or all for CN), the app measures your recognition time and explains every case.')],
  [T('Trainer aufgeräumt','Trainer cleaned up'),T('Die Tabs sind jetzt ordentlich in zwei Reihen. Unter PLL gibt es 2-Look PLL, bei OLL 2-Look OLL. Die Lernpfad-Karte ist weg.','Tabs are now neat in two rows. PLL has 2-look PLL, OLL has 2-look OLL. The learning path card is gone.')],
  [T('Smart Cube und Metronom oben','Smart cube and metronome at the top'),T('Der Würfel-Knopf oben macht aus dem Timer direkt den Smart-Cube-Timer (nochmal tippen = normaler Timer). Daneben ein Metronom-Knopf. Der Neu-Knopf für den Scramble ist jetzt klein unten links in der Scramble-Karte.','The cube button at the top turns the timer into the smart cube timer (tap again = normal timer). Next to it a metronome button. The new-scramble button is now small in the bottom left of the scramble card.')],
