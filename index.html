@@ -3456,7 +3456,8 @@ async function ucFetch(ids,img){if(img===undefined)img=1;ids=[...new Set(ids)].f
 function uObj(id){const u=UC[id];if(!u)return{name:'...',id};const o=toObj(Object.assign({},u.prof||{},{st:(u.pub||{}).st,bd:(u.pub||{}).bd,ts:(u.pub||{}).ts,i:id,u:u.u}));o.img=u.img||'';o.bimg=u.bimg||'';o.id=id;o.u=u.u;if(!o.name)o.name=u.u;return o}
 /* Sync */
 async function gz(s){if(!window.CompressionStream)return'r'+s;const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(s));w.close();const b=new Uint8Array(await new Response(cs.readable).arrayBuffer());let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode(...b.subarray(i,i+8192));return'z'+btoa(bin)}
-async function ugz(s){if(s[0]=='r')return s.slice(1);const bin=atob(s.slice(1)),b=Uint8Array.from(bin,c=>c.charCodeAt(0)),ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(b);w.close();return await new Response(ds.readable).text()}
+let __pk=null;const pakoLoad=()=>__pk||(__pk=new Promise((ok,no)=>{if(window.pako)return ok(window.pako);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js';s.onload=()=>window.pako?ok(window.pako):no(new Error('pako'));s.onerror=()=>{__pk=null;no(new Error('pako'))};document.head.appendChild(s)}));
+async function ugz(s){if(s[0]=='r')return s.slice(1);const bin=atob(s.slice(1)),b=Uint8Array.from(bin,c=>c.charCodeAt(0));if(!window.DecompressionStream){const pk=await pakoLoad();return pk.ungzip(b,{to:'string'})}const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(b);w.close();return await new Response(ds.readable).text()}
 function snapObj(){const c=Object.assign({},cfg);delete c.api;delete c.intro;let dv=localStorage.getItem('nt.dev');if(!dv){dv=Math.random().toString(36).slice(2,12);localStorage.setItem('nt.dev',dv)}return{d:localStorage.getItem('nt.d'),c,cr:CR,pf:PF,t:Date.now(),dv}}
 const sigNow=()=>(localStorage.getItem('nt.d')||'').length+':'+(localStorage.getItem('nt.c')||'').length+':'+(localStorage.getItem('nt.pf')||'').length+':'+(localStorage.getItem('nt.comp')||'').length;
 async function syncPush(){if(!LOG())return;try{saveNow()}catch(e){}const z=await gz(JSON.stringify(snapObj())),parts=[];for(let i=0;i<z.length;i+=400000)parts.push(z.slice(i,i+400000));await api('PUT','/api/sync',{parts});localStorage.setItem('nt.sig',sigNow())}
@@ -3474,7 +3475,7 @@ const r=await syncPull(first);if(r=='changed'&&Date.now()-(+sessionStorage.getIt
 setInterval(()=>{if(LOG()&&!document.hidden&&localStorage.getItem('nt.sig')!=sigNow()&&!window.__sy){window.__sy=1;syncPush().catch(()=>{}).finally(()=>{window.__sy=0})}},15000);
 addEventListener('visibilitychange',()=>{if(document.hidden&&LOG()&&localStorage.getItem('nt.sig')!=sigNow())syncPush().catch(()=>{})});
 /* v229: Vor dem Hochladen erst Zeiten von anderen Geräten holen, damit nichts überschrieben wird. Beim Zurückkommen in die App auch holen. */
-{const P0=syncPush;syncPush=async function(){if(!LOG())return;if(st!='idle'||inspecting)return;try{const r=await syncPull(false);if(r=='changed'){sessionStorage.setItem('nt.noi','1');ntSafeReload();return}}catch(e){}return P0.apply(this,arguments)}}
+{const P0=syncPush;syncPush=async function(){if(!LOG())return;if(st!='idle'||inspecting)return;let r;try{r=await syncPull(false)}catch(e){console.warn('sync pull',e);return}if(r=='changed'){sessionStorage.setItem('nt.noi','1');ntSafeReload();return}return P0.apply(this,arguments)}}
 addEventListener('visibilitychange',()=>{if(document.hidden||!LOG()||st!='idle'||inspecting)return;syncPull(false).then(r=>{if(r=='changed'){sessionStorage.setItem('nt.noi','1');ntSafeReload()}}).catch(()=>{})});
 async function onlAuth(mode,u,p,p2,rc){try{let j;if(mode=='up'){if(p!=p2)return T('Passwörter stimmen nicht überein.','Passwords do not match.');(CM.v=CM.v||{}).au=u;j=await api('POST','/api/register',{u,p,em:(($('#ae')||{}).value||'').trim(),k:(($('#ak')||{}).value||'')});CM.rc=j.rc;CM.needk=false}else if(mode=='fp'){j=await api('POST','/api/reset',{u,rc,np:p});CM.rc=j.rc}else j=await api('POST','/api/login',{u,p});TK=j.token;ME={id:j.id,u:j.u};S('nt.tk',TK);S('nt.me',ME);CM.au=null;await onlBoot(true);return''}catch(e){if(e.code=='need_key')CM.needk=true;return errTx(e)}}
 async function onlOut(){try{await api('POST','/api/logout',{})}catch(e){}TK=null;ME=null;S('nt.tk',null);S('nt.me',null);FRO=[];FRI=[];FRN=[]}
@@ -3687,7 +3688,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v229';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v230';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4280,6 +4281,7 @@ try{lpCard()}catch(e){}
 
 </script>
 <style>/* v225 */
+#scr #st{zoom:var(--scz,1)}
 .rt3 svg{width:min(56vw,210px)!important;height:auto}.rtcube svg{width:min(50vw,190px)!important}.rtgrid button{padding:9px 0!important}
 #ltabs.lt4 .chip span{font-size:11px!important;font-weight:600}#ltabs.lt4 .chip{height:auto!important;min-height:58px;line-height:1.2;overflow:visible}
 #ltabs.lt4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#ltabs.lt4 .chip{flex-direction:column;justify-content:center;gap:4px;padding:8px 2px 7px;font-size:11.5px;border-radius:14px;min-width:0;white-space:nowrap}#ltabs.lt4 .chip svg{width:22px;height:22px}#ltabs.lt4 .chip span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -5611,7 +5613,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v229'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v230'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5639,6 +5641,8 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Scramble-Größe','Scramble size'),T('In den Einstellungen unter der Zielzeit kannst du die Scramble-Schrift größer oder kleiner machen.','In settings below the goal time you can make the scramble text bigger or smaller.')],
+ [T('Sync auf älteren iPhones','Sync on older iPhones'),T('Auf iOS 16 kam der Sync nicht an. Das ist repariert.','Sync did not work on iOS 16. That is fixed.')],
  [T('Sync zwischen Geräten repariert','Sync between devices fixed'),T('Zeiten von einem anderen Gerät mit demselben Konto wurden manchmal überschrieben. Jetzt holt die App vor jedem Hochladen und beim Öffnen erst die neuen Zeiten der anderen Geräte.','Times from another device on the same account were sometimes overwritten. Now the app first fetches new times from your other devices before every upload and when you open it.')],
  [T('Erkennen von 2 Seiten','Recognition from 2 sides'),T('PLL und ZBLL lernst du jetzt am 3D-Würfel: nur vorne und rechts, wie beim echten Lösen. Mit „Andere Seite ansehen“ übst du alle vier Winkel. Auch im Quiz kommt jeder Fall aus einem zufälligen Winkel.','PLL and ZBLL are now learned on a 3D cube: only front and right, like when really solving. "View another side" lets you practise all four angles. The quiz also shows every case from a random angle.')],
  [T('Smart-Cube-Knopf oben entfernt','Smart cube button removed from the top'),T('Smart Cube stellst du wieder unter Einstellungen > Eingabe ein.','Set up the smart cube again under Settings > Input.')],
@@ -6175,7 +6179,10 @@ function penBadge(){try{const tEl=q('#time');if(!tEl)return;let b=q('#penb');con
 /* ---------- Zielzeit-Einstellung ---------- */
 function goalInj(){const c=q('[data-k="lsec"]');if(!c||q('#goalin'))return;const ch=c.closest('.chips')||c.parentNode;const d=document.createElement('div');d.className='goalrow';d.innerHTML=`<span>${T('Zielzeit','Goal time')}</span><input id="goalin" type="number" inputmode="decimal" min="0" step="0.5" placeholder="${T('z. B. 15','e.g. 15')}" value="${cfg.goal>0?cfg.goal:''}"><span style="opacity:.7">${T('Sek. Die Zeit wird rot, sobald du drüber bist.','sec. The time turns red once you go over.')}</span>`;ch.insertAdjacentElement('afterend',d);
  q('#goalin').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));cfg.goal=v>0?Math.round(v*100)/100:0;try{S('nt.c',cfg)}catch(x){}})}
-goalInj();new MutationObserver(()=>{if(!q('#goalin'))goalInj()}).observe(document.getElementById('v-set')||document.body,{childList:true,subtree:true});
+function sczInj(){const g=q('.goalrow');if(!g||q('#sczin'))return;const d=document.createElement('div');d.className='goalrow';d.innerHTML=`<span>${T('Scramble-Größe','Scramble size')}</span><input id="sczin" type="range" min="80" max="170" step="5" value="${Math.round((+cfg.scz||1)*100)}" style="flex:1"><b id="sczv">${Math.round((+cfg.scz||1)*100)}%</b>`;g.insertAdjacentElement('afterend',d);
+ q('#sczin').addEventListener('input',e=>{cfg.scz=+e.target.value/100;q('#sczv').textContent=e.target.value+'%';sczApply();try{S('nt.c',cfg)}catch(x){}})}
+function sczApply(){document.documentElement.style.setProperty('--scz',String(+cfg.scz||1))}sczApply();
+goalInj();sczInj();new MutationObserver(()=>{if(!q('#goalin'))goalInj();if(!q('#sczin'))sczInj()}).observe(document.getElementById('v-set')||document.body,{childList:true,subtree:true});
 penBadge();
 })();
 </script>
