@@ -3122,7 +3122,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-wl]');if(b
 {const o=celebrate;celebrate=(...a)=>{const n=document.querySelectorAll('.pbm').length;o(...a);if($('#pb')&&document.body.classList.contains('pbnow')||true){const e=solves.at(-1),pm=pbPrev();if(e&&isFinite(pm)&&E(e)<pm){const r=$('#time').getBoundingClientRect(),d=document.createElement('div');d.id='pbring';d.style.cssText=`left:${r.left-12}px;top:${r.top-6}px;width:${r.width+24}px;height:${r.height+12}px`;document.body.append(d);setTimeout(()=>d.remove(),1200)}}}}
 {const o=apply;apply=()=>{o();$$('[data-wl]').forEach(b=>b.classList.toggle('on',b.dataset.wl==(cfg.wlay||'std')))}}
 wlRender();
-const PREIMG={"ocean": "assets/pre/ocean.jpg", "saturn": "assets/pre/saturn.jpg", "cyber": "assets/pre/cyber.jpg", "banana": "assets/pre/banana.jpg", "matrix": "assets/pre/matrix.jpg", "sunset": "assets/pre/sunset.jpg", "mono": "assets/pre/mono.jpg", "arcade": "assets/pre/arcade.jpg", "pixel": "assets/pre/pixel.jpg", "lava": "assets/pre/lava.jpg", "galaxy": "assets/pre/galaxy.jpg", "borealis": "assets/pre/borealis.jpg", "candy": "assets/pre/candy.jpg", "forest": "assets/pre/forest.jpg", "ice": "assets/pre/ice.jpg", "rose": "assets/pre/rose.jpg", "gold": "assets/pre/gold.jpg", "night": "assets/pre/night.jpg", "neo": "assets/pre/neo.jpg", "blueprint": "assets/pre/blueprint.jpg", "terminal": "assets/pre/terminal.jpg", "sketch": "assets/pre/sketch.jpg"};
+const PREIMG={"ink": "assets/pre/ink.jpg", "cuber": "assets/pre/cuber.jpg", "flow": "assets/pre/flow.jpg", "field": "assets/pre/field.jpg", "planet": "assets/pre/planet.jpg", "ocean": "assets/pre/ocean.jpg", "saturn": "assets/pre/saturn.jpg", "cyber": "assets/pre/cyber.jpg", "banana": "assets/pre/banana.jpg", "matrix": "assets/pre/matrix.jpg", "sunset": "assets/pre/sunset.jpg", "mono": "assets/pre/mono.jpg", "arcade": "assets/pre/arcade.jpg", "pixel": "assets/pre/pixel.jpg", "lava": "assets/pre/lava.jpg", "galaxy": "assets/pre/galaxy.jpg", "borealis": "assets/pre/borealis.jpg", "candy": "assets/pre/candy.jpg", "forest": "assets/pre/forest.jpg", "ice": "assets/pre/ice.jpg", "rose": "assets/pre/rose.jpg", "gold": "assets/pre/gold.jpg", "night": "assets/pre/night.jpg", "neo": "assets/pre/neo.jpg", "blueprint": "assets/pre/blueprint.jpg", "terminal": "assets/pre/terminal.jpg", "sketch": "assets/pre/sketch.jpg"};
 function preTiles(){const html=$$('[data-pre]').map(b=>{const k=b.dataset.pre;return `<button class="pvt" data-pre="${k}"><img alt="" src="${PREIMG[k]||''}"><span>${b.textContent.trim()}</span></button>`}).join('');const c=$('[data-pre]').parentNode;c.className='pvs';c.innerHTML=html}
 preTiles();
 /* ===== Pop-up-Auswahl ===== */
@@ -3693,7 +3693,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v232';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v233';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4445,6 +4445,31 @@ document.addEventListener('click',e=>{const t=e.target;let b;
 const o=window.lpCard;window.lpCard=function(){o&&o();const d=q('#ntr');if(!d)return;if(!['pll','oll','f2l','zbll','plan'].includes(lt))return;let bar=d.querySelector('.lpbar');if(!bar){bar=document.createElement('div');bar.className='lpbar';d.appendChild(bar)}if(!bar.querySelector('[data-drhub]')){const b=document.createElement('button');b.className='chip drc';b.dataset.drhub='1';b.textContent='Drills';bar.appendChild(b)}};
 })();
 
+</script>
+<style>/* v233: Lesbarkeit auf hellen Hintergründen */
+#rscrim{position:fixed;inset:0;z-index:0;pointer-events:none;background:rgba(4,6,12,var(--scrim,0));transition:background .5s}
+body:not([data-bgk=off]):not([data-bgk=""]){--mut:#b9c2d8}
+body:not([data-bgk=off]):not([data-bgk=""]) .card{background-image:linear-gradient(var(--card),var(--card));background-color:rgba(8,10,18,.4)}
+body:not([data-bgk=off]):not([data-bgk=""]) .chip:not(.on){background-color:rgba(8,10,18,.36)}
+body:not([data-bgk=off]):not([data-bgk=""]) :is(#nthint,#lhint,.k,#v-learn>h1,.view>h1,.view>h2,.hd .brand){text-shadow:0 1px 10px rgba(0,0,0,.75),0 0 2px rgba(0,0,0,.5)}
+body:not([data-bgk=off]):not([data-bgk=""]) :is(#nthint,#lhint){color:#d5dbea}
+body.ac-light :is(.chip.on,#nav button.on,#ltabs .chip.on,.lpopt button.on){color:#10131c!important;text-shadow:none!important}
+body.ac-light #nav button.on *{color:inherit!important}
+#nav button.on *{color:inherit}
+body.cmo #nvc .nvl{color:inherit!important;opacity:1}
+body.cmo #nav button.on:not(#nvc){background:none!important;box-shadow:none!important;color:var(--fg)!important}
+body.cmo #nav button.on:not(#nvc) .nvl{color:var(--fg)!important}
+body:not([data-bgk=off]):not([data-bgk=""]) #nthint{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.6)}
+body.paper{--mut:#4a4f5c}
+body.paper .psub,body.paper small.psub{color:#4a4f5c!important}
+.hd #ses,.hd .ses{text-shadow:0 1px 8px rgba(0,0,0,.6)}
+</style>
+<script>
+/* v233: abdunkeln je nach Helligkeit des Hintergrunds */
+(function(){const B={sea:.48,lava:.44,caustic:.46,nebula:.48,silk:.38,aurora:.3,borealis:.34,tunnel:.24,grid:.22,blobs:.3,saturn:.18,galaxy:.18,fly:.2,rain:.12,cabin:.2,inkbloom:.14,stickerflow:.16,explode:.08,cubefield:.12,voxel:.08};let last=null;
+function up(){let s=document.getElementById('rscrim');if(!s){s=document.createElement('div');s.id='rscrim';const g=document.getElementById('bg')||document.getElementById('gl');g&&g.parentNode?g.parentNode.insertBefore(s,g.nextSibling):document.body.prepend(s)}const k=document.body.dataset.bgk||'off';if(k==last)return;last=k;s.style.setProperty('--scrim',k=='off'||!k?0:(B[k]??.2))}
+function acl(){try{const c=(cfg.ac||'#4d8dff').replace('#','');const v=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));const L=.2126*v[0]+.7152*v[1]+.0722*v[2];document.body.classList.toggle('ac-light',L>.45)}catch(e){}}
+up();acl();setInterval(()=>{up();acl()},700)})();
 </script>
 <style>/* v221: ZBLL-Programm */
 #zpc{margin-top:12px}#zpcg .zpc{margin:4px 0 14px}
@@ -5704,7 +5729,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v232'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v233'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5732,6 +5757,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Besser lesbar auf jedem Hintergrund','Easier to read on every background'),T('Alle Themes geprüft: Auf hellen Hintergründen wird jetzt passend abgedunkelt, Karten und Knöpfe sind kräftiger, und auf hellen Akzentfarben steht dunkle Schrift. Die neuen Themes haben jetzt auch Vorschaubilder.','Checked every theme: bright backgrounds are now dimmed to fit, cards and buttons are stronger, and light accent colors get dark text. The new themes now have preview images too.')],
  [T('Drills','Drills'),T('Neu im Trainer: Schwächen-Training (die App findet deine langsamsten Fälle und baut dir eine 10-Minuten-Session), Blitz-Erkennen (PLL nur 0,5 Sekunden sehen), Lookahead-Blitz für F2L und ein TPS-Trainer, der Algs im Takt immer schneller macht.','New in the trainer: weakness training (the app finds your slowest cases and builds a 10-minute session), flash recognition (see a PLL for only 0.5 seconds), lookahead flash for F2L and a TPS trainer that speeds up algs on the beat.')],
  [T('5 neue Hintergründe','5 new backgrounds'),T('Ink Bloom, Sticker Flow, Exploded Cube, Cube Field und Voxel Planet, echtes 3D in Würfelfarben. Dazu passende Themes: Ink, Cuber, Flow, Cube Field und Planet.','Ink Bloom, Sticker Flow, Exploded Cube, Cube Field and Voxel Planet, real 3D in cube colors. Plus matching themes: Ink, Cuber, Flow, Cube Field and Planet.')],
  [T('Scramble-Größe','Scramble size'),T('In den Einstellungen unter der Zielzeit kannst du die Scramble-Schrift größer oder kleiner machen.','In settings below the goal time you can make the scramble text bigger or smaller.')],
