@@ -3693,7 +3693,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v231';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v232';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4357,6 +4357,92 @@ document.addEventListener('click',e=>{const t=e.target;
 function scrBtn(){const sc=q('#scr');if(!sc||q('#scrn'))return;const b=document.createElement('button');b.id='scrn';b.type='button';b.setAttribute('aria-label',T('Neuer Scramble','New scramble'));b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].forEach(ev=>b.addEventListener(ev,x=>x.stopPropagation()));b.addEventListener('click',x=>{x.stopPropagation();x.preventDefault();if(st!='idle'||(typeof inspecting!='undefined'&&inspecting))return;cur=scr();render();b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')});sc.appendChild(b)}
 window.ntIso=(alg,k)=>iso(lcs((ivU(k||0)+' '+alg).trim()),recol(0,2));window.ntTwo=(alg,k)=>two((ivU(k||0)+' '+alg).trim());window.ntTip=n=>{const t=TIPS[n];return t?T(t[0],t[1]):''};
 const init=()=>{try{if(!localStorage.getItem('nt.m226')){localStorage.setItem('nt.m226','1');if(cfg.inp=='smart'){cfg.inp='timer';S('nt.c',cfg);try{if(SX.open&&document.body.classList.contains('sxe')){sxClose();document.body.classList.remove('sxe')}smLay(0)}catch(x){}}}}catch(x){}tabsFix();hdFix();scrBtn();try{lpCard()}catch(e){}};if(document.readyState=='complete')setTimeout(init,50);else addEventListener('load',()=>setTimeout(init,50));
+})();
+
+</script>
+<style>/* v232: Drills */
+.drh{display:grid;gap:8px}.drh button{all:unset;cursor:pointer;display:grid;gap:3px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--fg) 6%,transparent);border:1px solid var(--line)}.drh b{font-size:15.5px}.drh small{opacity:.65;font-size:12.5px}
+.drw{display:grid;gap:6px}.drwi{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,transparent)}.drwi>div:last-child{display:grid;gap:2px}.drwi small{opacity:.65;font-size:12px}.drp{width:52px;height:52px;flex:none}.drp svg{width:100%;height:100%}
+.drfl{display:grid;place-items:center;height:210px;margin:4px 0 10px;transition:opacity .08s}.drfl svg{height:200px;width:auto;max-width:70vw}.drfl.gone{opacity:0}
+.drpo button{padding:6px!important}.drpo svg{width:72px;height:72px;display:block;margin:auto}
+.drpk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.drpk button{all:unset;cursor:pointer;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);font-weight:800;font-size:13px}
+.drtp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 12px;font:800 22px ui-monospace,SFMono-Regular,Menlo,monospace}.drtp span{padding:6px 9px;border-radius:10px;transition:background .06s,color .06s}.drtp span.on{background:var(--ac);color:#fff;transform:scale(1.12)}
+.drbt{display:grid;place-items:center;height:26px}.drbt i{width:14px;height:14px;border-radius:50%;background:var(--ac);animation:drb .25s ease-out}@keyframes drb{from{transform:scale(1.8);opacity:1}to{transform:scale(1);opacity:.5}}
+</style>
+<script>
+/* ===== v232: Drills. Schwächen-Session, Blitz-Erkennen, Lookahead-Blitz, TPS-Trainer ===== */
+(function(){
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,r)=>p[0]-r[0]).map(x=>x[1]);
+const picOf=(c,k)=>c.t=='f2l'?lpic(c):c.t=='pll'&&window.ntIso?ntIso(c.a,k||0):window.ntPic?ntPic(c.a,{oll:c.t=='oll'}):lpic(c);
+let DS=J('nt.drs',{lh:1400,tps:2,hist:[]});const svDS=()=>{try{localStorage.setItem('nt.drs',JSON.stringify(DS))}catch(e){}};
+/* ---------- Schwächen finden ---------- */
+function weak(){const rc=J('nt.rc',{}),rt=(J('nt.rtc',{}).s)||{},out=[];
+ ['pll','oll'].forEach(t=>(LD[t]||[]).forEach(c=>{const k=t+':'+c.i,r=rc[k],p=PS[k],s=t=='pll'?rt[c.n]:null;let sc=0,why=[];
+  if(s&&s.n){const acc=s.ok/s.n,avg=s.ok?s.t/s.ok:6000;sc+=(1-acc)*3+avg/1500;if(acc<.8)why.push(T('oft falsch erkannt','often misrecognized'));if(avg>2000)why.push(T('Erkennung ','recognition ')+(avg/1000).toFixed(1)+'s')}
+  if(r){sc+=(r.ng||0)*.8-(r.b||0)*.3;if((r.ng||0)>(r.ok||0))why.push(T('im Quiz oft falsch','often wrong in quiz'))}
+  if(p&&p.n){const av=p.sum/p.n;sc+=av/2500;if(av>2500)why.push(T('Ausführung ','execution ')+(av/1000).toFixed(1)+'s')}
+  if(why.length)out.push({c,k,sc,why})}));
+ out.sort((a,b)=>b.sc-a.sc);return out}
+function weakHome(){const W=weak().slice(0,6);
+ sheetOpen(`<div class="nxh"><b>${T('Schwächen-Training','Weakness training')}</b><span>10 min</span></div>
+ ${W.length?`<p class="zpp">${T('Aus deinen Zeiten, Quiz- und Recognition-Ergebnissen. Erst ein Blitz-Erkennen mit genau diesen Fällen, dann übst du sie mit dem Timer.','From your times, quiz and recognition results. First a flash recognition with exactly these cases, then you practise them with the timer.')}</p>
+ <div class="drw">${W.map(w=>`<div class="drwi"><div class="drp">${picOf(w.c)}</div><div><b>${esc(w.c.n)}</b><small>${esc(w.why.join(' · '))}</small></div></div>`).join('')}</div>
+ <div class="chips" style="margin-top:12px"><button class="chip on" data-drwgo>${T('Start','Start')}</button><button class="chip" data-drhub>${T('Zurück','Back')}</button></div>`
+ :`<p class="zpp">${T('Noch zu wenig Daten. Mach ein paar Runden im PLL Recognition-Trainer, ein Quiz oder übe Fälle mit dem Timer, dann findet die App deine Schwächen.','Not enough data yet. Do a few rounds in the PLL recognition trainer, a quiz, or practise cases with the timer, then the app finds your weak spots.')}</p><div class="chips"><button class="chip on" data-rtgo>${T('Recognition-Trainer','Recognition trainer')}</button><button class="chip" data-drhub>${T('Zurück','Back')}</button></div>`}`);
+ window.__drW=W}
+/* ---------- Blitz-Quiz (für Schwächen und Blitz-Erkennen) ---------- */
+let FQ=null;
+function flash(pool,opts){FQ=Object.assign({pool,k:0,n:Math.min(12,Math.max(pool.length,8)),ok:0,ms:500,after:null,wrong:[]},opts||{});fNext()}
+function fNext(){if(!FQ)return;if(FQ.k>=FQ.n){fDone();return}const c=FQ.pool[Math.random()*FQ.pool.length|0],same=(LD[c.t]||[]).filter(x=>x!==c),fam=shuf(same.filter(x=>x.n[0]==c.n[0])).slice(0,2),opts=shuf([c,...fam,...shuf(same.filter(x=>!fam.includes(x)))].slice(0,4));FQ.c=c;FQ.ans=false;const v=Math.random()*4|0;
+ sheetOpen(`<div class="nxh"><b>${T('Blitz','Flash')} · ${FQ.ms} ms</b><span>${FQ.k+1} / ${FQ.n}</span></div><div class="drfl" id="drfl">${picOf(c,v)}</div><div class="lpopt${c.t=='f2l'?' drpo':''}">${opts.map(x=>`<button data-dra="${x.t}:${x.i}">${c.t=='f2l'?lpic(x):esc(x.n.replace('OLL ',''))}</button>`).join('')}</div><div id="drfb"></div><div class="chips" style="margin-top:10px"><button class="chip" data-drx>${T('Beenden','Stop')}</button></div>`);
+ FQ.t0=performance.now();clearTimeout(FQ.h);FQ.h=setTimeout(()=>{const f=q('#drfl');if(f&&!FQ.ans)f.classList.add('gone')},FQ.ms)}
+function fAns(k){if(!FQ||FQ.ans)return;FQ.ans=true;clearTimeout(FQ.h);const c=FQ.c,ok=k==c.t+':'+c.i,dt=performance.now()-FQ.t0;if(ok)FQ.ok++;else FQ.wrong.push(c);
+ if(c.t=='pll'){const R=J('nt.rtc',{top:0,cn:false,set:'all',s:{}});R.s=R.s||{};const s=R.s[c.n]||(R.s[c.n]={n:0,ok:0,t:0});s.n++;if(ok){s.ok++;s.t+=Math.min(dt,30000)}try{localStorage.setItem('nt.rtc',JSON.stringify(R))}catch(e){}}
+ qa('[data-dra]').forEach(b=>{if(b.dataset.dra==c.t+':'+c.i)b.classList.add('ok');else if(b.dataset.dra==k)b.classList.add('ng');b.disabled=true});const f=q('#drfl');if(f)f.classList.remove('gone');
+ q('#drfb').innerHTML=`<div class="lpfb ${ok?'ok':'ng'}">${ok?T('Richtig','Correct'):T('Das war ','That was ')+esc(c.n)} · ${(dt/1000).toFixed(2)}s</div>${ok?'':`<div class="chips"><button class="chip on" data-drnx>${T('Weiter','Next')}</button></div>`}`;
+ if(ok){if(FQ.adapt){FQ.ms=Math.max(150,Math.round(FQ.ms*.9/10)*10)}setTimeout(()=>{if(FQ&&FQ.ans){FQ.k++;fNext()}},700)}else if(FQ.adapt)FQ.ms=Math.min(1500,FQ.ms+100)}
+function fDone(){const n=FQ.n,ok=FQ.ok,af=FQ.after,ms=FQ.ms,mode=FQ.mode;if(mode=='lh'){DS.lh=ms;svDS()}FQ=null;
+ sheetOpen(`<div class="nxh"><b>${ok==n?T('Perfekt','Perfect'):T('Geschafft','Done')}</b><span>${ok} / ${n}</span></div>${mode?`<p class="zpp">${T('Deine Blitz-Zeit jetzt: ','Your flash time now: ')}<b>${ms} ms</b>. ${T('Je kürzer, desto besser dein Lookahead.','The shorter, the better your lookahead.')}</p>`:''}
+ <div class="chips">${af=='timer'?`<button class="chip on" data-drtm>${T('Jetzt mit Timer üben','Practise with timer now')}</button>`:''}<button class="chip${af=='timer'?'':' on'}" data-drhub>${T('Drills','Drills')}</button><button class="chip" data-nbx>${T('Fertig','Done')}</button></div>`)}
+/* ---------- TPS-Trainer ---------- */
+let TP=null;
+function tpsHome(){const P=LD.pll||[];sheetOpen(`<div class="nxh"><b>${T('TPS-Trainer','TPS trainer')}</b><span>${T('Start','start')} ${DS.tps.toFixed(1)} TPS</span></div>
+ <p class="zpp">${T('Dreh den Alg im Takt: bei jedem Klick ein Zug. Nach 3 sauberen Runden wird es schneller. Tipp auf „Zu schnell“, wenn du nicht mehr mitkommst, dann geht es einen Schritt zurück.','Do the alg on the beat: one move per click. After 3 clean rounds it gets faster. Tap "Too fast" when you can\'t keep up and it steps back.')}</p>
+ <div class="zpl">${T('Welcher Alg?','Which alg?')}</div><div class="drpk">${P.map(c=>`<button data-drtp="${c.i}">${esc(c.n)}</button>`).join('')}</div>
+ <div class="chips" style="margin-top:12px"><button class="chip" data-drhub>${T('Zurück','Back')}</button></div>`)}
+function tpsStart(i){const c=LD.pll[i];const mv=c.a.replace(/[()]/g,'').split(/\s+/).filter(Boolean);TP={c,mv,tps:DS.tps,round:0,clean:0,j:-1,on:true};tpsPaint();tpsTick()}
+function tpsPaint(){if(!TP)return;sheetOpen(`<div class="nxh"><b>${esc(TP.c.n)}</b><span id="drtps">${TP.tps.toFixed(1)} TPS</span></div><div class="drtp">${TP.mv.map((m,j)=>`<span data-j="${j}">${esc(m)}</span>`).join('')}</div><div class="drbt"><i id="drbt"></i></div><p class="zpp" id="drtr">${T('Runde','Round')} ${TP.round+1} · ${TP.clean}/3 ${T('bis schneller','until faster')}</p><div class="chips"><button class="chip" data-drslow>${T('Zu schnell','Too fast')}</button><button class="chip" data-drtx>${T('Stopp','Stop')}</button></div>`)}
+function tpsTick(){if(!TP||!TP.on)return;if(!q('.drtp')){TP.on=false;return}TP.j++;if(TP.j>=TP.mv.length+2){TP.j=-1;TP.round++;TP.clean++;if(TP.clean>=3){TP.tps=Math.round((TP.tps+.5)*10)/10;TP.clean=0;if(TP.tps>DS.tps){DS.tps=Math.min(TP.tps,DS.tps+.5);svDS()}const e=q('#drtps');e&&(e.textContent=TP.tps.toFixed(1)+' TPS')}const r=q('#drtr');r&&(r.textContent=`${T('Runde','Round')} ${TP.round+1} · ${TP.clean}/3 ${T('bis schneller','until faster')}`)}
+ qa('.drtp span').forEach(s=>s.classList.toggle('on',+s.dataset.j==TP.j));const last=TP.j==TP.mv.length-1;if(TP.j>=0&&TP.j<TP.mv.length)beep(TP.j==0?1320:last?660:990,.03);const b=q('#drbt');if(b){b.style.animation='none';void b.offsetWidth;b.style.animation=''}
+ TP.h=setTimeout(tpsTick,1000/TP.tps)}
+/* ---------- Lookahead-Blitz (F2L) ---------- */
+function lhHome(){sheetOpen(`<div class="nxh"><b>${T('Lookahead-Blitz','Lookahead flash')}</b><span>F2L</span></div><p class="zpp">${T('Ein F2L-Fall blitzt kurz auf und verschwindet, wie beim Lösen, wenn du schon zum nächsten Paar schaust. Wähle, welcher es war. Richtig: das Bild wird kürzer gezeigt. Falsch: länger. Dein Ziel: unter 300 ms.','An F2L case flashes up and disappears, like when you glance at the next pair while solving. Pick which one it was. Correct: shown shorter next time. Wrong: longer. Your goal: under 300 ms.')}</p><div class="zpst" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${DS.lh} ms</b><small>${T('deine Blitz-Zeit','your flash time')}</small></div><div><b>300 ms</b><small>${T('Ziel','goal')}</small></div></div><div class="chips"><button class="chip on" data-drlh>${T('Start','Start')}</button><button class="chip" data-drhub>${T('Zurück','Back')}</button></div>`)}
+/* ---------- Übersicht ---------- */
+function hub(){const W=weak().length;sheetOpen(`<div class="nxh"><b>Drills</b><span>${T('kurz und hart','short and hard')}</span></div><div class="drh">
+ <button data-drwk><b>${T('Schwächen-Training','Weakness training')}</b><small>${W?T(`${Math.min(W,6)} schwache Fälle gefunden`,`${Math.min(W,6)} weak cases found`):T('findet deine langsamsten Fälle','finds your slowest cases')}</small></button>
+ <button data-drfl><b>${T('Blitz-Erkennen','Flash recognition')}</b><small>${T('PLL nur 0,5 Sekunden sehen','see a PLL for only 0.5 seconds')}</small></button>
+ <button data-drlhh><b>${T('Lookahead-Blitz','Lookahead flash')}</b><small>F2L · ${DS.lh} ms</small></button>
+ <button data-drtph><b>${T('TPS-Trainer','TPS trainer')}</b><small>${T('Algs im Takt, immer schneller','algs on the beat, faster and faster')} · ${DS.tps.toFixed(1)} TPS</small></button></div><div class="chips" style="margin-top:12px"><button class="chip" data-nbx>${T('Schließen','Close')}</button></div>`)}
+window.ntDrills=hub;
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(t.closest('[data-drhub]')){TP&&(TP.on=false);FQ=null;hub();return}
+ if(t.closest('[data-drwk]')){weakHome();return}
+ if(t.closest('[data-drwgo]')){const W=window.__drW||[];flash(W.map(w=>w.c),{after:'timer',ms:600,keys:W.map(w=>w.k)});window.__drK=W.map(w=>w.k);return}
+ if(t.closest('[data-drfl]')){flash(LD.pll,{ms:500});return}
+ if(t.closest('[data-drlhh]')){lhHome();return}
+ if(t.closest('[data-drlh]')){flash(LD.f2l,{ms:DS.lh,adapt:true,mode:'lh',n:15});return}
+ if(t.closest('[data-drtph]')){tpsHome();return}
+ if(b=t.closest('[data-drtp]')){tpsStart(+b.dataset.drtp);return}
+ if(t.closest('[data-drslow]')){if(TP){TP.tps=Math.max(1,Math.round((TP.tps-.5)*10)/10);TP.clean=0;const x=q('#drtps');x&&(x.textContent=TP.tps.toFixed(1)+' TPS')}return}
+ if(t.closest('[data-drtx]')){if(TP){TP.on=false;clearTimeout(TP.h)}TP=null;tpsHome();return}
+ if(b=t.closest('[data-dra]')){fAns(b.dataset.dra);return}
+ if(t.closest('[data-drnx]')){if(FQ){FQ.k++;fNext()}return}
+ if(t.closest('[data-drx]')){FQ=null;hub();return}
+ if(t.closest('[data-drtm]')){const K=window.__drK||[];if(!K.length)return;sheetClose();const tb=q('#ltabs [data-lt="plan"]');tb&&tb.click();setTimeout(()=>{const keep=cfg.lsel;try{cfg.lsel=K;prStart()}catch(x){}cfg.lsel=keep;S('nt.c',cfg)},150);return}},true);
+/* Knopf in der Leiste unter den Tabs */
+const o=window.lpCard;window.lpCard=function(){o&&o();const d=q('#ntr');if(!d)return;if(!['pll','oll','f2l','zbll','plan'].includes(lt))return;let bar=d.querySelector('.lpbar');if(!bar){bar=document.createElement('div');bar.className='lpbar';d.appendChild(bar)}if(!bar.querySelector('[data-drhub]')){const b=document.createElement('button');b.className='chip drc';b.dataset.drhub='1';b.textContent='Drills';bar.appendChild(b)}};
 })();
 
 </script>
@@ -5618,7 +5704,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v231'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v232'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5646,6 +5732,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Drills','Drills'),T('Neu im Trainer: Schwächen-Training (die App findet deine langsamsten Fälle und baut dir eine 10-Minuten-Session), Blitz-Erkennen (PLL nur 0,5 Sekunden sehen), Lookahead-Blitz für F2L und ein TPS-Trainer, der Algs im Takt immer schneller macht.','New in the trainer: weakness training (the app finds your slowest cases and builds a 10-minute session), flash recognition (see a PLL for only 0.5 seconds), lookahead flash for F2L and a TPS trainer that speeds up algs on the beat.')],
  [T('5 neue Hintergründe','5 new backgrounds'),T('Ink Bloom, Sticker Flow, Exploded Cube, Cube Field und Voxel Planet, echtes 3D in Würfelfarben. Dazu passende Themes: Ink, Cuber, Flow, Cube Field und Planet.','Ink Bloom, Sticker Flow, Exploded Cube, Cube Field and Voxel Planet, real 3D in cube colors. Plus matching themes: Ink, Cuber, Flow, Cube Field and Planet.')],
  [T('Scramble-Größe','Scramble size'),T('In den Einstellungen unter der Zielzeit kannst du die Scramble-Schrift größer oder kleiner machen.','In settings below the goal time you can make the scramble text bigger or smaller.')],
  [T('Sync auf älteren iPhones','Sync on older iPhones'),T('Auf iOS 16 kam der Sync nicht an. Das ist repariert.','Sync did not work on iOS 16. That is fixed.')],
