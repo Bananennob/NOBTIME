@@ -3699,7 +3699,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v239';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v240';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4522,6 +4522,82 @@ if(document.readyState=='complete')setTimeout(init,120);else addEventListener('l
 setInterval(()=>{if(q('#ltabs')&&!q('#lpz'))init()},1500);
 })();
 
+</script>
+<style>/* v240: Trainer-Übersicht neu */
+#v-learn.lv-ov>:not(h2):not(#lpz):not(#lov){display:none!important}
+#v-learn.lv-set #ltabs,#v-learn.lv-set #lov,#v-learn.lv-set #lpz{display:none!important}
+#v-learn:not(.lv-ov) #lov,#v-learn:not(.lv-set) #lhd{display:none}
+#v-learn.lv-set #ntr [data-drhub],#v-learn.lv-set #ntr [data-rtgo],#v-learn.lv-set #ntr [data-lps=pll],#v-learn.lv-set #ntr [data-lps=oll],#v-learn.lv-set #ntr [data-lps=f2l]{display:none!important}
+#lpz .lpzr{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+#lpz .lpzr .chip{flex:1;justify-content:center;border:0;margin:0}
+#lpz .lpzm{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.lvl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 2px 8px}
+.lvr{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;margin:0 0 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer}
+.lvr:active{transform:scale(.985)}
+.lvi{width:42px;height:42px;flex:none;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.lvi svg{width:28px;height:28px}
+.lvt{flex:1;min-width:0}.lvt b{display:block;font-size:16px}.lvt small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.lvb{height:5px;border-radius:4px;background:color-mix(in srgb,var(--fg,#fff) 10%,transparent);margin-top:7px;overflow:hidden}.lvb i{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.lvc{opacity:.45;font-size:20px}
+#v-learn #lov .lvr{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-transform:none!important;letter-spacing:0!important;min-height:0!important;height:auto!important;text-align:left!important}
+#v-learn #lov .lvr .lvt b,#v-learn #lov .lvr .lvt small{text-transform:none!important;letter-spacing:0!important}
+#v-learn .lvg button{text-transform:none!important;letter-spacing:0!important;flex-direction:row!important;justify-content:flex-start!important;min-height:0!important;height:auto!important}
+#v-learn.lv-set #ntr:not(:has(button:not([data-drhub]):not([data-rtgo]):not([data-lps=pll]):not([data-lps=oll]):not([data-lps=f2l]))){display:none!important}
+.lvg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lvg button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.lvg button svg{width:22px;height:22px;flex:none}
+.lvg button.p{background:var(--ac);color:var(--acfg,#fff);border-color:transparent;font-weight:700}
+#lhd{margin:0 0 12px}
+.lhb{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--mut);font:inherit;font-size:14px;padding:4px 0;cursor:pointer}
+.lht{font-size:24px;font-weight:800;margin:6px 0 2px}
+#lhd .lvg{margin-top:12px}
+</style>
+<script>/* v240: Trainer-Übersicht neu */
+(function(){
+const q=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PZ={'3x3':{CFOP:['f2l','oll','pll','coll','zbll'],ZB:['zbll'],Roux:['cmll']},'2x2':{Ortega:['ort','pbl'],CLL:['cll'],EG:['cll','eg1','eg2']}};
+const TL={'3x3':['guide','cross','plan','metro'],'2x2':['guide','plan','metro']};
+const TOOLS=['guide','cross','plan','metro'];
+let MODE='ov';
+function cur(){const pz=PZ[cfg.lpz]?cfg.lpz:'3x3';const ms=Object.keys(PZ[pz]);const mt=ms.includes(cfg.lmt)?cfg.lmt:ms[0];return{pz,mt,sets:PZ[pz][mt]}}
+function tab(k){return q(`#ltabs [data-lt="${k}"]`)}
+function nm(k){const b=tab(k);const s=b&&b.querySelector('span');return s?s.textContent.trim():(b?b.textContent.trim():k)}
+function ic(k){const b=tab(k);const s=b&&b.querySelector('svg');return s?s.outerHTML:''}
+function prog(k){const L=LD[k]||[];let d=0;L.forEach((c,i)=>{const r=PS[k+':'+i];if(r&&r.n>=3)d++});return[d,L.length]}
+const IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
+ learn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 9l9-4.5L21 9l-9 4.5z"/><path d="M7 11v4.5c2.8 2.2 7.2 2.2 10 0V11"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ tgt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+ back:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'};
+function recog(k){return k=='pll'?'[data-rtgo]':(k=='oll'||k=='f2l')?`[data-lps="${k}"]`:k=='zbll'?'zbll':null}
+function render(){const v=q('#v-learn'),t=q('#ltabs');if(!v||!t||!q('#lpz'))return;
+ let o=q('#lov');if(!o){o=document.createElement('div');o.id='lov';q('#lpz').after(o)}
+ let h=q('#lhd');if(!h){h=document.createElement('div');h.id='lhd';t.after(h)}
+ const c=cur();
+ o.innerHTML=`<div class="lvl">${T('Sets','Sets')}</div>${c.sets.map(k=>{const[d,n]=prog(k);return`<button class="lvr" data-lvs="${k}"><span class="lvi">${ic(k)}</span><span class="lvt"><b>${esc(nm(k))}</b><small>${T(`${d} von ${n} geübt`,`${d} of ${n} practised`)}</small><span class="lvb"><i style="width:${n?Math.round(d/n*100):0}%"></i></span></span><span class="lvc">&rsaquo;</span></button>`}).join('')}
+ <div class="lvl">${T('Werkzeuge','Tools')}</div><div class="lvg">${TL[c.pz].filter(k=>tab(k)).map(k=>`<button data-lvs="${k}">${ic(k)}<span>${esc(nm(k))}</span></button>`).join('')}</div>`;
+ const k=lt,isT=TOOLS.includes(k);let hh=`<button class="lhb" data-lvb>${IC.back}${esc(c.pz)} · ${esc(c.mt)}</button><div class="lht">${esc(nm(k))}</div>`;
+ if(!isT&&LD[k]){const[d,n]=prog(k);hh+=`<small style="color:var(--mut)">${T(`${d} von ${n} geübt`,`${d} of ${n} practised`)}</small><div class="lvb"><i style="width:${n?Math.round(d/n*100):0}%"></i></div>
+  <div class="lvg"><button class="p" data-lva="go">${IC.play}<span>${T('Üben','Practise')}</span></button><button data-lva="learn">${IC.learn}<span>${T('Lernen','Learn')}</span></button>${recog(k)?`<button data-lva="rec">${IC.eye}<span>${T('Erkennen','Recognise')}</span></button>`:''}<button data-lva="drill">${IC.tgt}<span>Drills</span></button></div>`}
+ h.innerHTML=hh;
+ v.classList.toggle('lv-ov',MODE=='ov');v.classList.toggle('lv-set',MODE=='set')}
+function set(m){MODE=m;render();const v=q('#v-learn');v&&v.scrollTo&&v.scrollTo(0,0)}
+document.addEventListener('click',e=>{const t=e.target;let b;
+ if(t.closest('#ltabs [data-lt]')){MODE='set';setTimeout(render,0);return}
+ if(t.closest('[data-pzk],[data-lmt]')){setTimeout(()=>set('ov'),0);return}
+ if(b=t.closest('[data-lvs]')){const x=tab(b.dataset.lvs);x&&x.click();setTimeout(()=>set('set'),30);return}
+ if(t.closest('[data-lvb]')){set('ov');return}
+ if(b=t.closest('[data-lva]')){const a=b.dataset.lva,k=lt,L=LD[k]||[];
+  if(a=='go'){if(!cfg.lsel.some(x=>x.split(':')[0]==k)){cfg.lsel=cfg.lsel.concat(L.map((c,i)=>k+':'+i));S('nt.c',cfg);try{lrender()}catch(x){}}prStart();return}
+  if(a=='learn'){let bi=0,bn=1e9;L.forEach((c,i)=>{const r=PS[k+':'+i],n=r?r.n:0;if(n<bn){bn=n;bi=i}});try{lopen(bi,false)}catch(x){}return}
+  if(a=='rec'){const s=recog(k);if(s=='zbll'){const z=q('[data-zp=recog]');z&&z.click();return}const x=q('#ntr '+s)||q(s);x&&x.click();return}
+  if(a=='drill'){window.ntDrills&&ntDrills();return}}},true);
+addEventListener('nt-back-ov',()=>set('ov'));
+document.addEventListener('click',e=>{const n=e.target.closest('#nav button');if(n&&/learn|Lernen|Learn/.test(n.textContent+n.dataset.v)&&q('#v-learn.lv-set')&&q('#v-learn').classList.contains('on')){set('ov')}},true);
+const init=()=>{if(!q('#lpz'))return setTimeout(init,300);render()};
+if(document.readyState=='complete')setTimeout(init,400);else addEventListener('load',()=>setTimeout(init,400));
+setInterval(()=>{if(q('#ltabs')&&q('#lpz')&&!q('#lov'))render()},1500);
+})();
 </script>
 <style>/* v221: ZBLL-Programm */
 #zpc{margin-top:12px}#zpcg .zpc{margin:4px 0 14px}
@@ -5781,7 +5857,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v239'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v240'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -5809,6 +5885,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Trainer neu sortiert','Trainer reorganised'),T('Oben Puzzle und Methode, darunter deine Sets mit Fortschritt. Jedes Set hat eine eigene Seite mit Üben, Lernen, Erkennen und Drills. Cross gibt es nur noch bei 3x3.','Puzzle and method on top, your sets with progress below. Every set has its own page with practise, learn, recognise and drills. Cross only shows for 3x3.')],
  [T('Fehler behoben','Bug fixes'),T('CMLL zeigt wieder 3x3-Bilder statt 2x2. Der Cross-Trainer sagt jetzt genau, welche Farbe unten und welche vorne ist. Ein Absturz bei der Rekonstruktion ist behoben.','CMLL shows 3x3 pictures again instead of 2x2. The cross trainer now tells you exactly which color goes on the bottom and which is in front. Fixed a crash in the reconstruction view.')],
  [T('COLL und CMLL','COLL and CMLL'),T('Neu im Trainer: COLL (42 Fälle) bei CFOP und CMLL (42 Fälle) bei Roux. Alle Algs selbst berechnet und am Würfel-Simulator geprüft.','New in the trainer: COLL (42 cases) for CFOP and CMLL (42 cases) for Roux. All algs computed by us and checked on the cube simulator.')],
  [T('2x2-Trainer','2x2 trainer'),T('Der Trainer ist jetzt nach Puzzle und Methode sortiert. Neu für 2x2: CLL (42), EG-1 und EG-2 (je 43), Ortega OLL und PBL. Alle Algs hat die App mit einem eigenen Solver berechnet und geprüft.','The trainer is now sorted by puzzle and method. New for 2x2: CLL (42), EG-1 and EG-2 (43 each), Ortega OLL and PBL. Every alg was computed and checked with our own solver.')],
