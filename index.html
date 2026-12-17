@@ -3715,7 +3715,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v258';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v259';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -4446,7 +4446,7 @@ function hub(){const W=weak().length;sheetOpen(`<div class="nxh"><b>Drills</b><s
  <button data-drwk><b>${T('Schwächen-Training','Weakness training')}</b><small>${W?T(`${Math.min(W,6)} schwache Fälle gefunden`,`${Math.min(W,6)} weak cases found`):T('findet deine langsamsten Fälle','finds your slowest cases')}</small></button>
  <button data-drfl><b>${T('Blitz-Erkennen','Flash recognition')}</b><small>${T('PLL nur 0,5 Sekunden sehen','see a PLL for only 0.5 seconds')}</small></button>
  <button data-drlhh><b>${T('Lookahead-Blitz','Lookahead flash')}</b><small>F2L · ${DS.lh} ms</small></button>
- <button data-drtph><b>${T('TPS-Trainer','TPS trainer')}</b><small>${T('Algs im Takt, immer schneller','algs on the beat, faster and faster')} · ${DS.tps.toFixed(1)} TPS</small></button></div><div class="chips" style="margin-top:12px"><button class="chip" data-nbx>${T('Schließen','Close')}</button></div>`)}
+ <button data-drtph><b>${T('TPS-Trainer','TPS trainer')}</b><small>${T('Algs im Takt, immer schneller','algs on the beat, faster and faster')} · ${DS.tps.toFixed(1)} TPS</small></button><button data-pta><b>PLL Time Attack</b><small>${T('alle PLLs am Stück, auf Zeit','all PLLs in a row, against the clock')}</small></button></div><div class="chips" style="margin-top:12px"><button class="chip" data-nbx>${T('Schließen','Close')}</button></div>`)}
 window.ntDrills=hub;
 document.addEventListener('click',e=>{const t=e.target;let b;
  if(t.closest('[data-drhub]')){TP&&(TP.on=false);FQ=null;hub();return}
@@ -5233,6 +5233,83 @@ function setInj(){const c=document.querySelector('#v-set [data-k="insp"]');if(!c
  box.after(w)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mph]');if(!b)return;cfg.mph=+b.dataset.mph;try{S('nt.c',cfg)}catch(er){}document.querySelectorAll('[data-mph]').forEach(x=>x.classList.toggle('on',x==b));mpShow()});
 setTimeout(()=>{setInj();mpShow()},800);new MutationObserver(()=>{if(!q1('#mphc'))setInj()}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<style>/* v259: PLL Time Attack */
+#pta{position:fixed;inset:0;z-index:9000;background:var(--bg,#0d1017);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#pta .ptp{position:absolute;top:max(22px,calc(env(safe-area-inset-top) + 8px));left:20px;right:64px;display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.8}
+#pta .ptbar{position:absolute;top:calc(max(22px,calc(env(safe-area-inset-top) + 8px)) + 32px);left:20px;right:20px;height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}#pta .ptbar i{display:block;height:100%;background:var(--ac);transition:width .2s}
+#pta .ptn{font-size:clamp(56px,16vw,110px);font-weight:800;letter-spacing:-1px;line-height:1}
+#pta .ptpic{width:min(46vw,200px);margin:14px 0 8px}#pta .ptpic svg{width:100%;height:auto;display:block}
+#pta .pta{font-size:17px;opacity:.8;text-align:center;max-width:560px;min-height:1.4em}
+#pta .ptt{font-size:clamp(40px,11vw,72px);font-variant-numeric:tabular-nums;margin-top:18px;font-weight:600}
+#pta .ptt.hold{color:#e5484d}#pta .ptt.rdy{color:#30c46c}
+#pta .ptnx{margin-top:10px;font-size:15px;opacity:.6}
+#pta .ptgh{margin-top:12px;font-size:13px;opacity:.55;text-align:center}
+#pta .ptx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:20px;z-index:2}
+.ptord{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ptord button{min-width:44px}
+.ptsel{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;font-size:13px}.ptsel span{background:rgba(255,255,255,.07);border-radius:8px;padding:3px 8px}
+.ptres{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:10px 0}.ptres div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums}
+.ptres div.sl{border-color:#e5484d}
+</style>
+<script>/* v259: Inspection-Fix, Fehlerfilter, PLL Time Attack */
+(function(){
+const q=s=>document.querySelector(s),es=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* --- Inspection: hängengebliebene Inspection zurücksetzen --- */
+function inspCancel(){try{if(!inspecting)return;clearInterval(iT);inspecting=false;pen=0;if(st!='run'){st='idle';try{speechSynthesis.cancel()}catch(e){}const L=solves&&solves.length?solves.at(-1):null;setT(L?F(E(L)):F(0))}}catch(e){}}
+window.inspCancel=inspCancel;
+setInterval(()=>{try{if(inspecting&&st!='run'&&st!='hold'&&performance.now()-i0>(inspLen()+10)*1000)inspCancel()}catch(e){}},1000);
+new MutationObserver(()=>{const v=q('#v-timer');if(v&&!v.classList.contains('on'))inspCancel()}).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
+addEventListener('keydown',e=>{if(e.key=='Escape')inspCancel()});
+/* neuer Scramble, anderes Puzzle oder andere Session während der Inspection: abbrechen */
+{let lastCur=null;setInterval(()=>{try{if(inspecting&&lastCur!==null&&cur!==lastCur&&st!='run')inspCancel();lastCur=cur}catch(e){}},300)}
+
+/* --- PLL Time Attack --- */
+const K='nt.pta';const ld=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}};const sv=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
+const P=()=>(LD.pll||[]);
+function order(o){const L=P().slice();if(o.ord=='rnd'){for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L}
+ if(o.ord=='own'&&Array.isArray(o.own)&&o.own.length){const m=new Map(L.map(c=>[c.n,c]));return o.own.map(n=>m.get(n)).filter(Boolean)}
+ return L.sort((a,b)=>a.n.localeCompare(b.n,'en'))}
+const fm=ms=>typeof F=='function'?F(ms):(ms/1000).toFixed(2);
+function home(){const o=ld();o.ord=o.ord||'abc';const pb=(o.pb||{})[o.ord];const own=o.own||[];
+ sheetOpen(`<div class="nxh"><b>PLL Time Attack</b><span>${pb?'PB '+fm(pb):T('noch keine Zeit','no time yet')}</span></div>
+ <p class="zpp">${T('Mach alle PLLs nacheinander auf deinem Würfel. Oben siehst du immer, welche PLL gerade dran ist und welche als Nächstes kommt. Nach jeder PLL tippst du einmal auf den Bildschirm. Nach der letzten stoppt die Zeit.','Do all PLLs one after another on your cube. At the top you always see which PLL is next and which comes after it. Tap the screen once after each PLL. The time stops after the last one.')}</p>
+ <div class="k sub">${T('Reihenfolge','Order')}</div><div class="chips">${[['abc',T('Alphabetisch','Alphabetical')],['rnd',T('Zufällig','Random')],['own',T('Eigene','Custom')]].map(([v,l])=>`<button class="chip${o.ord==v?' on':''}" data-pto="${v}">${l}</button>`).join('')}</div>
+ ${o.ord=='own'?`<div class="k" style="margin-top:6px">${T('Tippe die PLLs in der Reihenfolge an, in der du sie machen willst. Du kannst auch nur einen Teil auswählen.','Tap the PLLs in the order you want to do them. You can also pick just some of them.')}</div><div class="ptord">${P().slice().sort((a,b)=>a.n.localeCompare(b.n,'en')).map(c=>`<button class="chip${own.includes(c.n)?' on':''}" data-ptc="${es(c.n)}">${es(c.n.replace(/^PLL /,''))}</button>`).join('')}</div><div class="ptsel">${own.length?own.map((n,i)=>`<span>${i+1}. ${es(n.replace(/^PLL /,''))}</span>`).join(''):`<span>${T('Noch nichts ausgewählt','Nothing picked yet')}</span>`}</div>${own.length?`<div class="chips"><button class="chip" data-ptclr>${T('Leeren','Clear')}</button><button class="chip" data-ptall>${T('Rest hinten anhängen','Add the rest')}</button></div>`:''}`:''}
+ <div class="chips" style="margin-top:12px"><button class="chip on" data-ptgo${o.ord=='own'&&!own.length?' disabled':''}>${T('Start','Start')}</button><button class="chip" data-drhub>${T('Drills','Drills')}</button><button class="chip" data-nbx>${T('Schließen','Close')}</button></div>`)}
+window.ptaHome=home;
+let R=null;
+function paint(){const w=q('#pta');if(!w||!R)return;const c=R.L[R.k],nx=R.L[R.k+1];const n=R.L.length;
+ w.innerHTML=`<button class="ptx" data-ptq aria-label="x">×</button><div class="ptp"><span>PLL Time Attack</span><span>${Math.min(R.k+1,n)} / ${n}</span></div><div class="ptbar"><i style="width:${R.k/n*100}%"></i></div>
+ <div class="ptn">${c?es(c.n.replace(/^PLL /,'')):T('Fertig','Done')}</div><div class="ptpic">${c&&typeof lpic=='function'?(()=>{try{return lpic(c)}catch(e){return''}})():''}</div><div class="pta">${c&&cfg.ptaAlg!==false?es(c.a):''}</div>
+ <div class="ptt${R.ph=='hold'?' hold':R.ph=='rdy'?' rdy':''}" id="ptt">${R.ph=='run'?fm(performance.now()-R.t0):'0.00'}</div>
+ <div class="ptnx">${nx?T('Danach: ','Next: ')+es(nx.n.replace(/^PLL /,'')):(R.ph=='run'?T('Letzte PLL','Last PLL'):'')}</div>
+ <div class="ptgh">${R.ph=='run'?T('Tippen, wenn die PLL fertig ist','Tap when the PLL is done'):T('Gedrückt halten und loslassen zum Starten','Hold and release to start')}</div>`}
+function tick(){if(!R||R.ph!='run')return;const t=q('#ptt');if(t)t.textContent=fm(performance.now()-R.t0);R.raf=requestAnimationFrame(tick)}
+function start(){const o=ld();o.ord=o.ord||'abc';const L=order(o);if(!L.length)return;try{sheetClose()}catch(e){}R={L,k:0,ph:'idle',sp:[],ord:o.ord};let w=q('#pta');if(!w){w=document.createElement('div');w.id='pta';document.body.appendChild(w)}paint()}
+function finish(){cancelAnimationFrame(R.raf);const tot=R.sp.at(-1);const per=R.sp.map((v,i)=>v-(i?R.sp[i-1]:0));const o=ld();o.pb=o.pb||{};const full=R.L.length==P().length||R.ord!='own';let isPb=false;if(full||R.ord=='own'){const key=R.ord;if(!o.pb[key]||tot<o.pb[key]){o.pb[key]=tot;isPb=true}}o.last={tot,per,names:R.L.map(c=>c.n),d:Date.now()};o.hist=(o.hist||[]).concat([{t:tot,o:R.ord,n:R.L.length,d:Date.now()}]).slice(-50);sv(o);
+ const L=R.L;const mx=Math.max(...per);const w=q('#pta');if(w)w.remove();R=null;
+ const avg=tot/L.length;
+ sheetOpen(`<div class="nxh"><b>${isPb?T('Neuer PB','New PB'):T('Geschafft','Done')}</b><span>${fm(tot)}</span></div><p class="zpp">${T(`${L.length} PLLs, im Schnitt ${fm(avg)} pro PLL. Rot ist deine langsamste.`,`${L.length} PLLs, ${fm(avg)} per PLL on average. Red is your slowest.`)}</p>
+ <div class="ptres">${L.map((c,i)=>`<div class="${per[i]==mx?'sl':''}"><span>${es(c.n.replace(/^PLL /,''))}</span><b>${fm(per[i])}</b></div>`).join('')}</div>
+ <div class="chips"><button class="chip on" data-ptgo>${T('Nochmal','Again')}</button><button class="chip" data-pta>${T('Reihenfolge ändern','Change order')}</button><button class="chip" data-nbx>${T('Fertig','Done')}</button></div>`)}
+function next(){if(!R||R.ph!='run')return;const now=performance.now();if(R.sp.length&&now-R.t0-R.sp.at(-1)<250)return;R.sp.push(Math.round(now-R.t0));R.k++;try{navigator.vibrate&&cfg.vib!==false&&navigator.vibrate(12)}catch(e){}if(R.k>=R.L.length){finish();return}paint();cancelAnimationFrame(R.raf);tick()}
+function dn(e){if(!R||!q('#pta'))return false;if(e.target&&e.target.closest&&e.target.closest('[data-ptq]'))return false;if(R.ph=='run'){next();return true}if(R.ph=='idle'){R.ph='hold';paint();clearTimeout(R.h);R.h=setTimeout(()=>{if(R&&R.ph=='hold'){R.ph='rdy';paint()}},300);return true}return true}
+function upE(){if(!R||!q('#pta'))return;if(R.ph=='hold'){clearTimeout(R.h);R.ph='idle';paint()}else if(R.ph=='rdy'){R.ph='run';R.t0=performance.now();paint();tick()}}
+document.addEventListener('pointerdown',e=>{if(q('#pta')&&e.target.closest('#pta')){if(dn(e))e.preventDefault()}},true);
+document.addEventListener('pointerup',e=>{if(q('#pta'))upE()},true);
+addEventListener('keydown',e=>{if(!q('#pta'))return;if(e.key=='Escape'){quit();return}if(e.code=='Space'&&!e.repeat){e.preventDefault();e.stopPropagation();dn(e)}},true);
+addEventListener('keyup',e=>{if(!q('#pta'))return;if(e.code=='Space'){e.preventDefault();e.stopPropagation();upE()}},true);
+function quit(){if(R)cancelAnimationFrame(R.raf);R=null;const w=q('#pta');if(w)w.remove()}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-ptq]')){quit();return}
+ if(t.closest('[data-pta]')){home();return}
+ const o0=t.closest('[data-pto]');if(o0){const o=ld();o.ord=o0.dataset.pto;sv(o);home();return}
+ const c0=t.closest('[data-ptc]');if(c0){const o=ld();o.own=o.own||[];const n=c0.dataset.ptc;const i=o.own.indexOf(n);if(i>=0)o.own.splice(i,1);else o.own.push(n);sv(o);home();return}
+ if(t.closest('[data-ptclr]')){const o=ld();o.own=[];sv(o);home();return}
+ if(t.closest('[data-ptall]')){const o=ld();o.own=o.own||[];P().slice().sort((a,b)=>a.n.localeCompare(b.n,'en')).forEach(c=>{if(!o.own.includes(c.n))o.own.push(c.n)});sv(o);home();return}
+ if(t.closest('[data-ptgo]')){start();return}});
 })();
 </script>
 
@@ -6571,15 +6648,16 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v258'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v259'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
 function rep(msg,stack,src,line){try{msg=String(msg||'').slice(0,300);if(!msg||EN>=8)return;if(/ResizeObserver|Script error|__firefox__|ethereum|selectedAddress|M_ID|__gCrWeb|webkit\.messageHandlers|instantSearchSDKJSBridge|zaloJSV2|Can't find variable: _AutofillCallbackHandler|Failed to fetch|Load failed|NetworkError|AbortError|cancelled|The operation was aborted|webkit-masked-url|Java object is gone|extension:\/\//i.test(msg+' '+(src||'')))return;const k=msg+'|'+line;if(seen.has(k))return;seen.add(k);EN++;
  const meta={v:NTV,ua:navigator.userAgent.slice(0,140),scr:innerWidth+'x'+innerHeight,view:(q('.view.on')||{}).id||'',cm:((typeof CM!='undefined'&&CM)&&CM.tab)||'',th:cfg.look||'',pwa:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)};
  fetch(apiBase()+'/api/err',{method:'POST',headers:{'Content-Type':'application/json',...((typeof TK!='undefined'&&TK)?{Authorization:'Bearer '+TK}:{})},body:JSON.stringify({msg,stack:String(stack||'').slice(0,1500),src:String(src||'').slice(-80),line:+line||0,meta}),keepalive:true}).catch(()=>{})}catch(e){}}
-addEventListener('error',e=>{if(e&&e.message)rep(e.message,e.error&&e.error.stack,e.filename,e.lineno)});
-addEventListener('unhandledrejection',e=>{const r=e&&e.reason;if(!r||r.code)return;rep('Promise: '+(r.message||String(r)),r.stack,'',0)});
+const __fx=(m,s)=>/LIDNotify|webkit\.messageHandlers|TTWebView|__tt|bytedance/i.test(String(m)+' '+String(s||''))||/<anonymous>:1:1/.test(String(s||''))||/^Promise: .{0,3}$/.test(String(m));
+addEventListener('error',e=>{if(e&&e.message&&!__fx(e.message,e.error&&e.error.stack))rep(e.message,e.error&&e.error.stack,e.filename,e.lineno)});
+addEventListener('unhandledrejection',e=>{const r=e&&e.reason;if(!r||r.code)return;if(__fx('Promise: '+(r.message||String(r)),r.stack))return;rep('Promise: '+(r.message||String(r)),r.stack,'',0)});
 /* ---------- 2. Ankuendigung ---------- */
 let ANN=null;
 function annShow(){let b=q('#annb');const dis=(()=>{try{return localStorage.getItem('nt.annx')}catch(e){return''}})();if(!ANN||dis==ANN.id){if(b)b.remove();document.body.classList.remove('annon');return}
@@ -6599,6 +6677,8 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('PLL Time Attack','PLL Time Attack'),T('Neu in Drills: Mach alle PLLs nacheinander auf Zeit. Die Reihenfolge wählst du selbst (alphabetisch, zufällig oder eigene), und während du läufst, siehst du die aktuelle und die nächste PLL. Danach siehst du jede PLL einzeln und deinen PB.','New in drills: do all PLLs in a row against the clock. You pick the order (alphabetical, random or custom), and while you run you see the current and the next PLL. Afterwards you see every PLL on its own and your PB.')],
+ [T('Fehler behoben','Bug fixes'),T('Inspection blieb hängen, wenn man sie gestartet und dann abgebrochen hat (anderer Tab, neuer Scramble). Danach gab es bei jedem Solve DNF. Das ist behoben.','Inspection got stuck when you started it and then left (other tab, new scramble). After that every solve was a DNF. This is fixed.')],
  [T('Community','Community'),T('Neue Glocke oben in der Community: Freundschaftsanfragen, Antworten, Nachrichten und neue PBs deiner Freunde. Im Chat kannst du jetzt Bilder schicken. Oben im Chat siehst du das neueste TikTok-Video von Bananennob.','New bell at the top of the community: friend requests, replies, messages and new PBs from your friends. You can now send images in the chat. At the top of the chat you see the latest TikTok video by Bananennob.')],
  [T('Statistik','Stats'),T('Neuer Kalender mit deinen Solves pro Tag und Erfolge wie 1000 Solves, Sub-10 oder 30 Tage in Folge.','New calendar with your solves per day and achievements like 1000 solves, sub-10 or a 30 day streak.')],
  [T('Mehrphasen-Timer','Multi-phase timer'),T('In Einstellungen, Timer: Tippe während des Solves, um Phasen wie Cross, F2L, OLL und PLL einzeln zu stoppen. In der Statistik siehst du, welche Phase dich am meisten Zeit kostet.','In settings, timer: tap during the solve to time phases like cross, F2L, OLL and PLL separately. The stats show which phase costs you the most time.')],
