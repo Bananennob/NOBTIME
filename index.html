@@ -3715,7 +3715,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v261';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v262';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5339,6 +5339,18 @@ document.addEventListener('click',e=>{const t=e.target;
 })();
 </script>
 
+<script>/* v262: Ortega-OLL korrigiert, 2x2-Bilder aus dem Algorithmus */
+(function(){
+const STD={Sune:["R U R' U R U2 R'"],Antisune:["R U2 R' U' R U' R'","R' U' R U' R' U2 R","L' U' L U' L' U2 L"],Pi:["R U2 R2 U' R2 U' R2 U2 R","F R U R' U' R U R' U' F'"],H:["R2 U2 R U2 R2"],U:["F R U R' U' F'"],T:["R U R' U' R' F R F'"],L:["F R' F' R U R U' R'","F R U' R' U' R U R' F'"]};
+try{(LD.ort||[]).forEach(c=>{const s=STD[c.n];if(s){c.a=s[0];c.alt=s.slice(1);delete c.k2}})}catch(e){}
+const SETS2=['ort','pbl','cll','eg1','eg2'];
+const near=(a,b)=>Math.abs(a-b)<.5;
+function k2From(st){const f=(x,y,z,nx,ny,nz)=>{const s=st.find(t=>near(t.p[0],x)&&near(t.p[1],y)&&near(t.p[2],z)&&near(t.n[0],nx)&&near(t.n[1],ny)&&near(t.n[2],nz));return s?s.f:6};
+ return [f(-2,2,-2,0,1,0),f(2,2,-2,0,1,0),f(-2,2,2,0,1,0),f(2,2,2,0,1,0),f(-2,2,-2,0,0,-1),f(2,2,-2,0,0,-1),f(-2,2,2,0,0,1),f(2,2,2,0,0,1),f(-2,2,-2,-1,0,0),f(-2,2,2,-1,0,0),f(2,2,-2,1,0,0),f(2,2,2,1,0,0)].join('')}
+window.k2From=k2From;
+{const L0=lcs;lcs=function(a){const r=L0(a);try{if(SETS2.includes(lt)&&Array.isArray(r))r.__k2=k2From(r)}catch(e){}return r}}
+})();
+</script>
 <style>#lpz .pzi{width:18px;height:18px;margin-right:6px;vertical-align:-4px;flex:none}#lpz .lpzr{display:grid!important;grid-template-columns:repeat(3,1fr)}#lpz .lpzr .chip{display:inline-flex;align-items:center;justify-content:center;gap:0;font-size:14px;padding-left:6px;padding-right:6px;white-space:nowrap}</style>
 <style>/* v240: Trainer-Übersicht neu */
 #v-learn.lv-ov>:not(h2):not(#lpz):not(#lov){display:none!important}
@@ -6674,7 +6686,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v261'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v262'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -6703,6 +6715,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Fehler behoben','Bug fixes'),T('2x2 Ortega OLL: Alle Algorithmen waren falsch und sind jetzt durch geprüfte Standard-Algorithmen ersetzt (zum Beispiel Sune R U R\' U R U2 R\'). Die 2x2-Bilder (Ortega, PBL, CLL, EG) werden jetzt direkt aus dem Algorithmus berechnet und passen damit immer zum 3D-Bild. Das Fenster "Was ist neu" geht nicht mehr mitten im Solve auf. Unmögliche PB-Zeiten werden vom Server abgelehnt.','2x2 Ortega OLL: all algorithms were wrong and are now replaced by checked standard algorithms (for example Sune R U R\' U R U2 R\'). The 2x2 pictures (Ortega, PBL, CLL, EG) are now calculated directly from the algorithm, so they always match the 3D view. The "What is new" window no longer opens in the middle of a solve. Impossible PB times are rejected by the server.')],
  [T('Neues Alg-Set: ELL','New alg set: ELL'),T('Unter 3x3 gibt es jetzt ELL (Edges of Last Layer): alle 29 Fälle, in denen nur noch die vier oberen Kanten falsch sind. Jeder Algorithmus ist geprüft, auch in 3D.','Under 3x3 there is now ELL (Edges of Last Layer): all 29 cases where only the four top edges are still wrong. Every algorithm is checked, also in 3D.')],
  [T('Fehler behoben','Bug fixes'),T('Bei manchen hat sich die Seite nach dem Anmelden immer wieder neu geladen. Das kann jetzt nicht mehr passieren.','For some people the page kept reloading over and over after signing in. This can no longer happen.')],
  [T('PLL Time Attack','PLL Time Attack'),T('Neu in Drills: Mach alle PLLs nacheinander auf Zeit. Die Reihenfolge wählst du selbst (alphabetisch, zufällig oder eigene), und während du läufst, siehst du die aktuelle und die nächste PLL. Danach siehst du jede PLL einzeln und deinen PB.','New in drills: do all PLLs in a row against the clock. You pick the order (alphabetical, random or custom), and while you run you see the current and the next PLL. Afterwards you see every PLL on its own and your PB.')],
@@ -6762,7 +6775,7 @@ const NEWS=[['#',T('Neu','New')],
  [T('Kamera-Tracking entfernt','Camera tracking removed'),T('Die Zugerkennung per Kamera war bei echten Solves zu ungenau. Für die Analyse mit Cross, F2L, OLL und PLL nimm deinen Smart Cube.','Move detection by camera was not accurate enough on real solves. For analysis with cross, F2L, OLL and PLL, use your smart cube.')]];
 function wnHtml(){return`<div class="wnh"><span class="wnt">${T('Neu in NOBTIME','New in NOBTIME')}</span><b>${T('Was ist neu',"What's new")}</b></div><div class="wnl">${(()=>{let n=0;return NEWS.map(([h,d],i)=>h=='#'?`<div class="wnsec">${d}</div>`:`<div class="wni" style="animation-delay:${.08+i*.05}s"><i>${++n}</i><div><b>${h}</b><span>${d}</span></div></div>`).join('')})()}</div><div class="nxb"><button class="chip on" data-wn>${T('Los geht es',"Let's go")}</button></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-wn]')){try{localStorage.setItem('nt.wn',WNV)}catch(er){}sheetClose()}});
-function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==WNV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',WNV);return}if(q('#nx')||q('#intro'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
+function wnTry(){try{const last=localStorage.getItem('nt.wn');if(last==WNV)return;if(!localStorage.getItem('nt.onb')){localStorage.setItem('nt.wn',WNV);return}if(q('#nx')||q('#intro')||(typeof st!='undefined'&&st!='idle')||(typeof inspecting!='undefined'&&inspecting)||document.body.classList.contains('run'))return setTimeout(wnTry,1500);sheetOpen(wnHtml(),'wn')}catch(e){}}setTimeout(wnTry,3500);
 window.wnOpen=()=>sheetOpen(wnHtml(),'wn');
 /* ---------- Admin: Tabs ---------- */
 let ADT='u';const AC={rep:null,err:null};
