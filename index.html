@@ -3715,7 +3715,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v264';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v265';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -6686,7 +6686,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v264'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v265'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -6715,7 +6715,6 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
- [T('Liquid Glass mit echter Lichtbrechung','Liquid Glass with real refraction'),T('Im Look "Liquid Glass" bricht das Glas jetzt wirklich den Hintergrund: Die Ränder biegen das Licht wie eine Linse, mit feinem Farbsaum. Gilt für die Leiste unten, den Scramble und die Karten. Andere Looks bleiben gleich.','In the "Liquid Glass" look the glass now really refracts the background: the edges bend the light like a lens, with a fine colour fringe. This applies to the bottom bar, the scramble and the cards. Other looks stay the same.')],
  [T('Kleinigkeiten','Small fixes'),T('Der Sound-Schalter heißt jetzt "Töne beim Start und Stopp" (Einstellungen, Timer), damit man ihn leichter findet. Er ist standardmäßig aus.','The sound switch is now called "Beeps on start and stop" (settings, timer) so it is easier to find. It is off by default.')],
  [T('Fehler behoben','Bug fixes'),T('2x2 Ortega OLL: Alle Algorithmen waren falsch und sind jetzt durch geprüfte Standard-Algorithmen ersetzt (zum Beispiel Sune R U R\' U R U2 R\'). Die 2x2-Bilder (Ortega, PBL, CLL, EG) werden jetzt direkt aus dem Algorithmus berechnet und passen damit immer zum 3D-Bild. Das Fenster "Was ist neu" geht nicht mehr mitten im Solve auf. Unmögliche PB-Zeiten werden vom Server abgelehnt.','2x2 Ortega OLL: all algorithms were wrong and are now replaced by checked standard algorithms (for example Sune R U R\' U R U2 R\'). The 2x2 pictures (Ortega, PBL, CLL, EG) are now calculated directly from the algorithm, so they always match the 3D view. The "What is new" window no longer opens in the middle of a solve. Impossible PB times are rejected by the server.')],
  [T('Neues Alg-Set: ELL','New alg set: ELL'),T('Unter 3x3 gibt es jetzt ELL (Edges of Last Layer): alle 29 Fälle, in denen nur noch die vier oberen Kanten falsch sind. Jeder Algorithmus ist geprüft, auch in 3D.','Under 3x3 there is now ELL (Edges of Last Layer): all 29 cases where only the four top edges are still wrong. Every algorithm is checked, also in 3D.')],
@@ -7795,83 +7794,4 @@ window.macOpen=macOpen;
 </script>
 
 
-<style>/* v264: Liquid Glass Lichtbrechung */
-body.lk-lg #lkbg{background:var(--lgbg,radial-gradient(120% 80% at 50% 0,#1a1d2e,#0a0b10 70%)) 0 0/var(--lgbw,100%) var(--lgbh,100%) no-repeat,#0a0b10!important}
-body.lk-lg #lkbg i,body.lk-lg #lkbg u,body.lk-lg #lkbg s{display:none!important}
-#lgrl{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}
-body.lk-lg #lgrl{display:block}
-#lgrl .lgr{position:absolute;left:0;top:0;overflow:hidden;will-change:transform;-webkit-mask-image:-webkit-radial-gradient(#fff,#fff)}
-#lgrl .lgf{position:absolute;inset:0;overflow:hidden}
-#lgrl .lgrb{position:absolute;left:0;top:0;width:var(--lgbw);height:var(--lgbh);background:var(--lgbg) 0 0/100% 100% no-repeat}
-html body.lk-lg .lgh{-webkit-backdrop-filter:blur(1.5px) saturate(1.5)!important;backdrop-filter:blur(1.5px) saturate(1.5)!important}
-html body.lk-lg #nav.lgh{-webkit-backdrop-filter:blur(3px) saturate(1.6)!important;backdrop-filter:blur(3px) saturate(1.6)!important}
-</style>
-<script>/* v264: Liquid Glass – echte Lichtbrechung des Hintergrunds (nur Look "Liquid Glass") */
-(function(){
-const SEL='#nav,#scr,.view.on .card';const MAX=14;const q=s=>document.querySelector(s);
-let svg=null,uid=0,L=null;const M=new Map();
-function svgRoot(){if(svg)return svg;svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';svg.innerHTML='<defs></defs>';document.body.appendChild(svg);return svg}
-function layer(){if(L&&L.isConnected)return L;L=document.createElement('div');L.id='lgrl';L.setAttribute('aria-hidden','true');const bg=q('#lkbg');bg?bg.after(L):document.body.prepend(L);return L}
-let BG='',bgW=0,bgH=0;
-function paintBG(){const W=innerWidth,H=innerHeight+160;if(BG&&Math.abs(W-bgW)<40&&Math.abs(H-bgH)<120)return;bgW=W;bgH=H;const d=Math.min(2,devicePixelRatio||1),c=document.createElement('canvas');c.width=Math.round(W*d);c.height=Math.round(H*d);const g=c.getContext('2d');g.scale(d,d);
- const bgr=g.createRadialGradient(W/2,0,0,W/2,0,Math.max(W,H)*1.1);bgr.addColorStop(0,'#1c2036');bgr.addColorStop(.7,'#0a0b10');g.fillStyle=bgr;g.fillRect(0,0,W,H);
- const ac=getComputedStyle(document.body).getPropertyValue('--ac').trim()||'#7a5cff',M=Math.max(W,H);
- const orb=(x,y,r,c1,c2,c3,a)=>{const gr=g.createRadialGradient(x-r*.3,y-r*.3,r*.05,x,y,r);gr.addColorStop(0,c1);gr.addColorStop(.55,c2);gr.addColorStop(.86,c3);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.globalAlpha=1};
- orb(W*.08,H*.1,M*.42,'#ff8cc4','#ff3d9a','#a8125b',.95);
- orb(W*1.02,H*.42,M*.38,'#8db0ff','#3d7bff','#1a3aa8',.95);
- orb(W*.1,H*.86,M*.34,'#ffd98a','#ffb13d','#b86a0c',.85);
- orb(W*.95,H*1.02,M*.26,ac,ac,'rgba(0,0,0,.5)',.7);
- g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;for(let x=-H;x<W+H;x+=26){g.beginPath();g.moveTo(x,0);g.lineTo(x+H*.53,H);g.stroke()}
- BG=c.toDataURL('image/jpeg',.9);document.documentElement.style.setProperty('--lgbg',`url(${BG})`);document.documentElement.style.setProperty('--lgbw',W+'px');document.documentElement.style.setProperty('--lgbh',H+'px')}
-
-/* Verschiebungskarte: am Rand stark gebogen, in der Mitte leicht vergrößert (wie eine Linse) */
-function mapURL(w,h,r){const s=.5,W=Math.max(8,Math.round(w*s)),H=Math.max(8,Math.round(h*s)),R=Math.min(r,Math.min(w,h)/2)*s,B=Math.min(Math.min(W,H)*.48,34*s*2);
- const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),d=im.data;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const px=x+.5-W/2,py=y+.5-H/2,qx=Math.abs(px)-(W/2-R),qy=Math.abs(py)-(H/2-R);
-  const ox=Math.max(qx,0),oy=Math.max(qy,0),sd=Math.hypot(ox,oy)+Math.min(Math.max(qx,qy),0)-R;const dist=-sd;
-  let nx=0,ny=0;if(qx>0&&qy>0){const l=Math.hypot(ox,oy)||1;nx=ox/l*Math.sign(px);ny=oy/l*Math.sign(py)}else if(qx>qy){nx=Math.sign(px)}else{ny=Math.sign(py)}
-  let m=0;if(dist<B&&dist>-1){const t=1-Math.max(0,dist)/B;m=t*t*(3-2*t)}
-  /* Mitte: leichte Vergrößerung, Rand: kräftiges Einziehen */
-  const cx=-px/(W/2)*.06,cy=-py/(H/2)*.06;const dx=-nx*m+cx,dy=-ny*m+cy;const i=(y*W+x)*4;
-  d[i]=128+Math.max(-1,Math.min(1,dx))*127;d[i+1]=128+Math.max(-1,Math.min(1,dy))*127;d[i+2]=128;d[i+3]=255}
- g.putImageData(im,0,0);return c.toDataURL()}
-function filterFor(w,h,r){const id='lgf'+(++uid),S=Math.min(110,Math.max(28,Math.min(w,h)*.8)),u=mapURL(w,h,r);
- const f=document.createElementNS('http://www.w3.org/2000/svg','filter');f.setAttribute('id',id);f.setAttribute('x','0');f.setAttribute('y','0');f.setAttribute('width','100%');f.setAttribute('height','100%');f.setAttribute('color-interpolation-filters','sRGB');
- /* Farbsaum am Rand: Rot, Grün, Blau werden unterschiedlich stark gebogen */
- f.innerHTML=`<feImage href="${u}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
- <feDisplacementMap in="SourceGraphic" in2="m" scale="${S*1.08}" xChannelSelector="R" yChannelSelector="G" result="dr"/>
- <feDisplacementMap in="SourceGraphic" in2="m" scale="${S}" xChannelSelector="R" yChannelSelector="G" result="dg"/>
- <feDisplacementMap in="SourceGraphic" in2="m" scale="${S*.92}" xChannelSelector="R" yChannelSelector="G" result="db"/>
- <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
- <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
- <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
- <feComposite in="r" in2="g" operator="arithmetic" k2="1" k3="1" result="rg"/>
- <feComposite in="rg" in2="b" operator="arithmetic" k2="1" k3="1"/>`;
- svgRoot().firstChild.appendChild(f);return id}
-function scroller(el){let p=el.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowY;if(o=='auto'||o=='scroll'||o=='hidden')return p;p=p.parentElement}return null}
-function attach(el){if(M.has(el)||M.size>=MAX)return;el.classList.add('lgh');const r=el.getBoundingClientRect();if(r.width<40||r.height<24){el.classList.remove('lgh');return}
- const rad=parseFloat(getComputedStyle(el).borderTopLeftRadius)||16;const w=Math.round(r.width),h=Math.round(r.height);
- const d=document.createElement('div');d.className='lgr';d.style.borderRadius=rad+'px';const fi=document.createElement('div');fi.className='lgf';const cl=document.createElement('div');cl.className='lgrb';fi.appendChild(cl);d.appendChild(fi);
- const id=filterFor(w,h,rad);fi.style.filter=`url(#${id})`;d.style.width=w+'px';d.style.height=h+'px';layer().appendChild(d);el.classList.add('lgh');
- M.set(el,{d,cl,id,w,h,sc:scroller(el)})}
-function detach(el){const o=M.get(el);if(!o)return;o.d.remove();const f=document.getElementById(o.id);f&&f.remove();el.classList.remove('lgh');M.delete(el)}
-function place(){const re=[];[...M].forEach(([el,o])=>{if(!el.isConnected||!el.offsetParent&&getComputedStyle(el).position!='fixed'){detach(el);return}const r=el.getBoundingClientRect();
-  if(Math.abs(r.width-o.w)>2||Math.abs(r.height-o.h)>2){re.push(el);return}
-  o.d.style.transform=`translate(${r.left}px,${r.top}px)`;o.cl.style.transform=`translate(${-r.left}px,${-r.top}px)`;
-  if(o.sc){const s=o.sc.getBoundingClientRect(),t=Math.max(0,s.top-r.top),b=Math.max(0,r.bottom-s.bottom);o.d.style.clipPath=(t||b)?`inset(${t}px 0 ${b}px 0)`:'';o.d.style.display=(t+b>=r.height)?'none':''}});
- if(re.length&&!place.n){place.n=1;re.forEach(el=>{detach(el);attach(el)});place();place.n=0}}
-function on(){return document.body.classList.contains('lk-lg')&&!document.body.classList.contains('lkown')&&!matchMedia('(prefers-reduced-transparency: reduce)').matches}
-let busy=false;
-function scan(){busy=true;try{scan0()}finally{setTimeout(()=>{busy=false},0)}}
-function scan0(){if(!on()){[...M.keys()].forEach(detach);L&&(L.style.display='none');return}paintBG();layer().style.display='';
- const vis=[...document.querySelectorAll(SEL)].filter(el=>{if(!el.offsetParent&&getComputedStyle(el).position!='fixed')return false;const r=el.getBoundingClientRect();return r.bottom>-80&&r.top<innerHeight+80});
- M.forEach((o,el)=>{if(!vis.includes(el))detach(el)});vis.forEach(attach);place()}
-let pend=0;const later=()=>{if(pend||busy)return;pend=requestAnimationFrame(()=>{pend=0;scan()})};
-const own=n=>n&&n.nodeType==1&&(n.id=='lgrl'||n.closest&&n.closest('#lgrl')||n===svg||n.closest&&svg&&svg.contains(n));
-new MutationObserver(recs=>{if(busy)return;for(const r of recs){if(own(r.target))continue;if(r.type=='attributes'){if(r.target.classList&&(r.target.classList.contains('view')||r.target===document.body))return later();continue}if([...r.addedNodes,...r.removedNodes].some(n=>n.nodeType==1&&!own(n)))return later()}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-let sp=0;addEventListener('scroll',()=>{if(!M.size||sp)return;sp=requestAnimationFrame(()=>{sp=0;place();later()})},{capture:true,passive:true});
-addEventListener('resize',()=>{BG='';later()});
-setTimeout(scan,500);window.lgScan=scan;
-})();
-</script>
 </body></html>
