@@ -3715,7 +3715,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v265';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v266';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -6686,7 +6686,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v265'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v266'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -6715,6 +6715,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Liquid Glass mit echter Lichtbrechung','Liquid Glass with real refraction'),T('Im Look "Liquid Glass" bricht das Glas jetzt wirklich den Hintergrund, auch bei Live-Hintergründen wie Cells. Die Ränder biegen das Licht wie eine Linse. Neu gebaut, damit es nicht laggt. Andere Looks bleiben gleich.','In the "Liquid Glass" look the glass now really refracts the background, including live backgrounds like Cells. The edges bend the light like a lens. Rebuilt so it does not lag. Other looks stay the same.')],
  [T('Kleinigkeiten','Small fixes'),T('Der Sound-Schalter heißt jetzt "Töne beim Start und Stopp" (Einstellungen, Timer), damit man ihn leichter findet. Er ist standardmäßig aus.','The sound switch is now called "Beeps on start and stop" (settings, timer) so it is easier to find. It is off by default.')],
  [T('Fehler behoben','Bug fixes'),T('2x2 Ortega OLL: Alle Algorithmen waren falsch und sind jetzt durch geprüfte Standard-Algorithmen ersetzt (zum Beispiel Sune R U R\' U R U2 R\'). Die 2x2-Bilder (Ortega, PBL, CLL, EG) werden jetzt direkt aus dem Algorithmus berechnet und passen damit immer zum 3D-Bild. Das Fenster "Was ist neu" geht nicht mehr mitten im Solve auf. Unmögliche PB-Zeiten werden vom Server abgelehnt.','2x2 Ortega OLL: all algorithms were wrong and are now replaced by checked standard algorithms (for example Sune R U R\' U R U2 R\'). The 2x2 pictures (Ortega, PBL, CLL, EG) are now calculated directly from the algorithm, so they always match the 3D view. The "What is new" window no longer opens in the middle of a solve. Impossible PB times are rejected by the server.')],
  [T('Neues Alg-Set: ELL','New alg set: ELL'),T('Unter 3x3 gibt es jetzt ELL (Edges of Last Layer): alle 29 Fälle, in denen nur noch die vier oberen Kanten falsch sind. Jeder Algorithmus ist geprüft, auch in 3D.','Under 3x3 there is now ELL (Edges of Last Layer): all 29 cases where only the four top edges are still wrong. Every algorithm is checked, also in 3D.')],
@@ -7794,4 +7795,105 @@ window.macOpen=macOpen;
 </script>
 
 
+<style>/* v266: Liquid Glass Lichtbrechung (WebGL) */
+#lgc{position:fixed;left:0;top:0;z-index:0;pointer-events:none;display:none}
+html body.lk-lg.lgcon .lgh{-webkit-backdrop-filter:blur(3px) saturate(1.5)!important;backdrop-filter:blur(3px) saturate(1.5)!important}
+</style>
+<script>/* v266: Liquid Glass – Lichtbrechung per WebGL (ein Canvas, auch für Live-Hintergründe) */
+(function(){
+const q=s=>document.querySelector(s),MAXR=16;
+const SEL='#nav,#scr,.view.on .card,.view.on .nset,.view.on .nse,.view.on .prow,.view.on .nbt>div';
+let cv=null,g=null,P=null,tex=null,U={},dead=false,els=[],dirty=true,srcOk=false,srcKey='',last=0,cost=0,pbg=null,pbgKey='';
+const FRAG=`precision mediump float;
+uniform sampler2D T;uniform vec2 R;uniform float K;uniform vec4 S;uniform int N;uniform vec4 B[${MAXR}];uniform vec4 C[${MAXR}];
+void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/K;vec4 o=vec4(0.);
+for(int i=0;i<${MAXR};i++){if(i>=N)break;vec4 b=B[i];vec4 c=C[i];if(p.y<c.x||p.y>c.y)continue;
+ vec2 hs=b.zw*.5,ct=b.xy+hs,d0=p-ct;float r=min(c.z,min(hs.x,hs.y));vec2 qq=abs(d0)-(hs-r);
+ float d=length(max(qq,0.))+min(max(qq.x,qq.y),0.)-r;if(d>1.)continue;
+ vec2 n;if(qq.x>0.&&qq.y>0.)n=normalize(qq)*sign(d0);else if(qq.x>qq.y)n=vec2(sign(d0.x),0.);else n=vec2(0.,sign(d0.y));
+ float bd=min(min(hs.x,hs.y)*.9,30.);float t=1.-clamp(-d/bd,0.,1.);float m=t*t*(3.-2.*t);
+ float st=min(min(hs.x,hs.y)*.7,c.w);vec2 mg=-d0*.05;
+ vec2 sr=p-n*m*st*1.12+mg,sg=p-n*m*st+mg,sb=p-n*m*st*.88+mg;
+ vec3 col=vec3(texture2D(T,(sr-S.xy)/S.zw).r,texture2D(T,(sg-S.xy)/S.zw).g,texture2D(T,(sb-S.xy)/S.zw).b);
+ col+=vec3(.05)*m;float a=clamp(.5-d*K,0.,1.);o=vec4(col*a,a);break;}
+gl_FragColor=o;}`;
+function build(gl,frag){const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error('lgc '+gl.getShaderInfoLog(o));return o};
+ const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,frag));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('lgc link');
+ const bf=gl.createBuffer(),ob=gl.getParameter(gl.ARRAY_BUFFER_BINDING);gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,ob);
+ const u={};['T','R','K','S','N','B','C','F'].forEach(k=>u[k]=gl.getUniformLocation(p,k));return{p,bf,u,L:gl.getAttribLocation(p,'p')}}
+function rects(){const B=new Float32Array(MAXR*4),C=new Float32Array(MAXR*4);let n=0;
+ for(const o of els){if(!o.el.isConnected)continue;const r=o.el.getBoundingClientRect();if(r.width<2)continue;let top=-1e4,bot=1e4;if(o.sc){const c=o.sc.getBoundingClientRect();top=c.top;bot=c.bottom}
+  B.set([r.left,r.top,r.width,r.height],n*4);C.set([top,bot,o.rad,Math.min(48,Math.max(16,Math.min(r.width,r.height)*.4))],n*4);n++}return{B,C,n}}
+/* Live-Hintergrund (WebGL): direkt im selben Canvas brechen, ohne Kopie zwischen Kontexten */
+let FX=null;
+function fsRefract(){if(!on||!els.length)return;let gl;try{gl=FS.g}catch(e){return}if(!gl||gl.isContextLost&&gl.isContextLost())return;const fc=q('#fs');if(!fc)return;
+ const t0=performance.now();
+ if(!FX||FX.gl!==gl){try{FX=Object.assign(build(gl,FRAG.replace('vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/K;','vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/K+F;').replace('uniform vec4 S;','uniform vec4 S;uniform vec2 F;').replace(/texture2D\(T,\(([a-z]+)-S\.xy\)\/S\.zw\)/g,'texture2D(T,vec2(($1.x-S.x)/S.z,1.-($1.y-S.y)/S.w))')),{gl,tex:gl.createTexture(),tw:0,th:0})}catch(e){console.warn(e);FX=null;return}}
+ const W=fc.width,H=fc.height,rb=fc.getBoundingClientRect();if(!W||!H||!rb.width)return;const K=W/rb.width;
+ const R=rects();if(!R.n)return;
+ const op=gl.getParameter(gl.CURRENT_PROGRAM),ob=gl.getParameter(gl.ARRAY_BUFFER_BINDING),ot=gl.getParameter(gl.TEXTURE_BINDING_2D),oa=gl.getParameter(gl.ACTIVE_TEXTURE),bl=gl.isEnabled(gl.BLEND);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,FX.tex);
+ if(FX.tw!=W||FX.th!=H){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB,0,0,W,H,0);FX.tw=W;FX.th=H}
+ else gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,W,H);
+ gl.useProgram(FX.p);gl.bindBuffer(gl.ARRAY_BUFFER,FX.bf);gl.vertexAttribPointer(FX.L,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(FX.L);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.viewport(0,0,W,H);
+ const u=FX.u;gl.uniform1i(u.T,0);gl.uniform2f(u.R,W,H);gl.uniform1f(u.K,K);gl.uniform2f(u.F,rb.left,rb.top);gl.uniform4f(u.S,rb.left,rb.top,rb.width,rb.height);gl.uniform1i(u.N,R.n);gl.uniform4fv(u.B,R.B);gl.uniform4fv(u.C,R.C);
+ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ if(!bl)gl.disable(gl.BLEND);gl.bindTexture(gl.TEXTURE_2D,ot);gl.activeTexture(oa);gl.useProgram(op);gl.bindBuffer(gl.ARRAY_BUFFER,ob);
+ try{const L=gl.getAttribLocation(op,'p');if(L>=0){gl.vertexAttribPointer(L,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(L)}}catch(e){}
+ cost=cost*.9+(performance.now()-t0)*.1}
+function init(){if(g||dead)return!!g;cv=document.createElement('canvas');cv.id='lgc';cv.setAttribute('aria-hidden','true');const app=q('#app');app?app.before(cv):document.body.prepend(cv);
+ g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
+ if(!g){dead=true;cv.remove();return false}
+ const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error('lgc '+g.getShaderInfoLog(o));return o};
+ try{P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));g.attachShader(P,sh(g.FRAGMENT_SHADER,FRAG));g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw new Error('lgc link')}catch(e){dead=true;g=null;cv.remove();console.warn(e);return false}
+ g.useProgram(P);const bf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,bf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const L=g.getAttribLocation(P,'p');g.enableVertexAttribArray(L);g.vertexAttribPointer(L,2,g.FLOAT,false,0,0);
+ ['T','R','K','S','N','B','C'].forEach(k=>U[k]=g.getUniformLocation(P,k));
+ tex=g.createTexture();g.bindTexture(g.TEXTURE_2D,tex);[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(a=>g.texParameteri(g.TEXTURE_2D,a[0],a[1]));
+ g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.clearColor(0,0,0,0);
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead=true;off()});return true}
+/* Hintergrund für Liquid Glass ohne eigenen Live-Hintergrund: einmal malen */
+function paintBG(){const W=Math.round(innerWidth),H=Math.round(innerHeight+160),ac=(getComputedStyle(document.body).getPropertyValue('--ac')||'').trim()||'#7a5cff',k=W+'x'+H+ac;if(pbg&&pbgKey==k)return pbg;pbgKey=k;
+ const d=Math.min(2,devicePixelRatio||1),c=pbg||document.createElement('canvas');c.width=Math.round(W*d);c.height=Math.round(H*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);
+ const bg=x.createRadialGradient(W/2,0,0,W/2,0,Math.max(W,H)*1.1);bg.addColorStop(0,'#1c2036');bg.addColorStop(.7,'#0a0b10');x.fillStyle=bg;x.fillRect(0,0,W,H);const M=Math.max(W,H);
+ const orb=(cx,cy,r,a,b,e,al)=>{const gr=x.createRadialGradient(cx-r*.3,cy-r*.3,r*.05,cx,cy,r);gr.addColorStop(0,a);gr.addColorStop(.55,b);gr.addColorStop(.86,e);gr.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=al;x.fillStyle=gr;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.globalAlpha=1};
+ orb(W*.08,H*.1,M*.42,'#ff8cc4','#ff3d9a','#a8125b',.95);orb(W*1.02,H*.42,M*.38,'#8db0ff','#3d7bff','#1a3aa8',.95);orb(W*.1,H*.86,M*.34,'#ffd98a','#ffb13d','#b86a0c',.85);orb(W*.95,H*1.02,M*.26,ac,ac,'rgba(0,0,0,.5)',.7);
+ x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=1;for(let i=-H;i<W+H;i+=26){x.beginPath();x.moveTo(i,0);x.lineTo(i+H*.53,H);x.stroke()}
+ pbg=c;const lk=q('#lkbg');if(lk){lk.style.backgroundImage='url('+c.toDataURL('image/jpeg',.9)+')';lk.style.backgroundSize='100% 100%'}srcKey='';return c}
+function source(){const b=document.body;if(!b.classList.contains('lk-lg'))return null;
+ if(!b.classList.contains('lkown')){const lk=q('#lkbg');return lk&&lk.offsetParent!==null||lk&&getComputedStyle(lk).display!='none'?{el:paintBG(),box:lk,live:0,k:'p'}:null}
+ const fs=q('#fs');if(fs&&getComputedStyle(fs).display!='none'&&fs.width>2)return{el:fs,box:fs,live:2,k:'fs'};
+ const bg=q('#bg');if(bg&&getComputedStyle(bg).display!='none'&&bg.width>2)return{el:bg,box:bg,live:1,k:'bg'};return null}
+function scroller(el){let p=el.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowY;if(o=='auto'||o=='scroll')return p;p=p.parentElement}return null}
+function pick(){const out=[];const all=[...document.querySelectorAll(SEL)];for(const el of all){if(out.length>=MAXR)break;if(el.closest('.nxc,#lkp'))continue;if(out.some(o=>o.el.contains(el)))continue;
+  const r=el.getBoundingClientRect();if(r.width<40||r.height<24||r.bottom<-60||r.top>innerHeight+60)continue;const cs=getComputedStyle(el);if(cs.visibility=='hidden'||+cs.opacity<.2)continue;out.push({el,sc:scroller(el),rad:parseFloat(cs.borderTopLeftRadius)||0})}
+ const keep=new Set(out.map(o=>o.el));document.querySelectorAll('.lgh').forEach(e=>{if(!keep.has(e))e.classList.remove('lgh')});out.forEach(o=>o.el.classList.add('lgh'));els=out;dirty=true}
+function hook(){try{if(typeof FS!='undefined'&&FS.frame&&!FS.__lg){const of=FS.frame;FS.frame=function(){const l=this.l;const r=of.apply(this,arguments);if(this.l!==l&&on&&srcKey=='fs')fsRefract();return r};FS.__lg=1}}catch(e){}}
+let on=false;
+function off(){on=false;document.querySelectorAll('.lgh').forEach(e=>e.classList.remove('lgh'));els=[];if(cv)cv.style.display='none';document.body.classList.remove('lgcon')}
+function render(){if(!g||dead)return;const s=SRC;if(!s){off();return}
+ const t0=performance.now();const K=Math.min(devicePixelRatio||1,2)*.62,W=Math.round(innerWidth*K),H=Math.round(innerHeight*K);if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}
+ g.viewport(0,0,W,H);
+ if(s.live==2){srcKey='fs';srcOk=true;cv.style.display='none';dirty=false;return}
+ if(s.live==1||srcKey!=s.k||!srcOk){try{g.bindTexture(g.TEXTURE_2D,tex);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s.el);srcOk=true;srcKey=s.k}catch(e){srcOk=false}}
+ if(!srcOk){off();return}
+ const sb=s.box.getBoundingClientRect(),{B,C,n}=rects();
+ g.clear(g.COLOR_BUFFER_BIT);g.uniform1i(U.T,0);g.uniform2f(U.R,W,H);g.uniform1f(U.K,K);g.uniform4f(U.S,sb.left,sb.top,sb.width||1,sb.height||1);g.uniform1i(U.N,n);g.uniform4fv(U.B,B);g.uniform4fv(U.C,C);
+ if(n)g.drawArrays(g.TRIANGLE_STRIP,0,4);cv.style.display='block';
+ cost=cost*.9+(performance.now()-t0)*.1;dirty=false;last=performance.now()}
+let SRC=null,chk=0,RT=matchMedia('(prefers-reduced-transparency: reduce)');
+function tick(){requestAnimationFrame(tick);if(document.hidden)return;const now=performance.now();
+ if(now-chk>600){chk=now;SRC=document.body.classList.contains('lk-lg')&&!dead&&!RT.matches?source():null}
+ if(!SRC){if(on||els.length)off();return}
+ if(!on){if(!init())return;on=true;document.body.classList.add('lgcon');hook();pick()}
+ if(SRC.live==2){if(srcKey!='fs')render();return} /* FS-Hintergrund: Brechung direkt nach FS.frame */
+ const gap=document.body.classList.contains('run')?120:cost>8?66:33;
+ if(SRC.live==1&&now-last>=gap)dirty=true;
+ if(dirty&&now-last>=16)render()}
+let mt=0;new MutationObserver(r=>{if(!on)return;for(const x of r){if(x.target===cv||x.target.id=='lkbg')continue;if(x.type=='attributes'&&x.target.classList&&x.target.classList.contains('lgh'))continue;clearTimeout(mt);mt=setTimeout(()=>{pick();render()},120);return}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+let sr=0;addEventListener('scroll',()=>{if(!on)return;dirty=true;if(!sr)sr=requestAnimationFrame(()=>{sr=0;render()});clearTimeout(mt);mt=setTimeout(()=>{pick();render()},140)},{capture:true,passive:true});
+addEventListener('resize',()=>{dirty=true;if(on)setTimeout(()=>{pick();render()},60)});
+requestAnimationFrame(tick);window.lgcPick=()=>{pick();render()};window.lgcInfo=()=>({on,n:els.length,cost:+cost.toFixed(2),src:srcKey,dead});
+})();
+</script>
 </body></html>
