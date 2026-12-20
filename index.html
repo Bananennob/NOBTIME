@@ -3715,7 +3715,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v267';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v268';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5649,7 +5649,7 @@ try{goalChip();stRender();trRender()}catch(e){}
 /* ===== v105 Looks: Liquid Glass (Standard), Neon Arcade, Aurora Bento, Holo, Race HUD, Swiss Mono ===== */
 (function(){
 const q=s=>document.querySelector(s);
-const LOOKS=[['std',T('Klassik','Classic')],['lg','Liquid Glass'],['na','Neon Arcade'],['ab','Aurora Bento'],['hc','Holo'],['rh','Race HUD'],['sm','Swiss Mono'],['neu','Neumorphism'],['cl','Claymorphism'],['pg','Plasma Glow'],['sk','Skeuomorph']];
+const LOOKS=[['std',T('Klassik','Classic')],['lg','Liquid Glass'],['na','Neon Arcade'],['ab','Aurora Bento'],['hc','Holo'],['rh','Race HUD'],['sm','Swiss Mono'],['neu','Neumorphism'],['cl','Claymorphism'],['pg','Plasma Glow'],['sk','Skeuomorph'],['xm',T('Weihnachten','Christmas')]];
 const PRES=[['sketch','Sketchbook'],['pixel','Pixel'],['terminal','Terminal'],['blueprint','Blueprint']];
 const SHOW=[{k:'std',n:'Standard'},...LOOKS.filter(x=>x[0]!='std').map(x=>({k:x[0],n:x[1]})),...PRES.map(x=>({k:'p:'+x[0],n:x[1],p:x[0]}))];
 if(cfg.look==null){cfg.look='std';if(!cfg.bg||cfg.bg=='pulse'||cfg.bg=='grid')cfg.bg='st_lines';S('nt.c',cfg)}
@@ -5660,7 +5660,7 @@ function lkApply(){const L=cfg.look||'std';const c=document.body.classList;LOOKS
 {const o=apply;apply=function(){const r=o.apply(this,arguments);try{lkApply()}catch(e){}return r}}
 lkApply();
 /* Auswahl in Settings > Look */
-const PV={std:'<i style="background:radial-gradient(120% 80% at 50% 0,#1c2f6b,#0a1230 60%,#060a1a)"></i>','p:sketch':'<i style="background:repeating-linear-gradient(#f6f1e4 0 9px,#d9d2bf 9px 10px)"></i><b class="skm"></b>','p:pixel':'<i style="background:linear-gradient(#1d3b2a 0 55%,#4a2e1b 55% 100%)"></i><b class="pxw"></b>','p:terminal':'<i style="background:#020a04"></i>','p:blueprint':'<i style="background:linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px) 0 0/10px 10px,#1b4b9a"></i>',lg:'<i style="background:radial-gradient(circle at 25% 30%,#ff3d9a,transparent 45%),radial-gradient(circle at 75% 60%,#3d7bff,transparent 50%),radial-gradient(circle at 30% 85%,#ffb13d,transparent 45%),#101218"></i><b class="gl"></b>',na:'<i style="background:linear-gradient(#12002b,#2b0040 60%,#0b0014)"></i><b class="ng"></b>',ab:'<i style="background:radial-gradient(70% 50% at 30% 20%,#2bffb2,transparent 70%),radial-gradient(60% 50% at 80% 15%,#7a5cff,transparent 70%),#07080d"></i>',hc:'<i style="background:#0b0b12"></i><b class="hl"></b>',rh:'<i style="background:#06070a"></i><b class="rl"></b>',sm:'<i style="background:#f2f0eb"></i><b class="sl"></b>',neu:'<i style="background:#e4e8ef"></i><b class="nu"></b>',cl:'<i style="background:linear-gradient(160deg,#ffd6e8,#d6e4ff)"></i><b class="cy"></b>',pg:'<i style="background:radial-gradient(70% 50% at 20% 10%,rgba(90,60,255,.7),transparent 70%),radial-gradient(60% 50% at 90% 70%,rgba(0,220,200,.5),transparent 70%),#05060c"></i><b class="pq"></b>',sk:'<i style="background:linear-gradient(#3a3a3e,#1f1f22)"></i><b class="sq"></b>'};
+const PV={std:'<i style="background:radial-gradient(120% 80% at 50% 0,#1c2f6b,#0a1230 60%,#060a1a)"></i>','p:sketch':'<i style="background:repeating-linear-gradient(#f6f1e4 0 9px,#d9d2bf 9px 10px)"></i><b class="skm"></b>','p:pixel':'<i style="background:linear-gradient(#1d3b2a 0 55%,#4a2e1b 55% 100%)"></i><b class="pxw"></b>','p:terminal':'<i style="background:#020a04"></i>','p:blueprint':'<i style="background:linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px) 0 0/10px 10px,linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px) 0 0/10px 10px,#1b4b9a"></i>',lg:'<i style="background:radial-gradient(circle at 25% 30%,#ff3d9a,transparent 45%),radial-gradient(circle at 75% 60%,#3d7bff,transparent 50%),radial-gradient(circle at 30% 85%,#ffb13d,transparent 45%),#101218"></i><b class="gl"></b>',na:'<i style="background:linear-gradient(#12002b,#2b0040 60%,#0b0014)"></i><b class="ng"></b>',ab:'<i style="background:radial-gradient(70% 50% at 30% 20%,#2bffb2,transparent 70%),radial-gradient(60% 50% at 80% 15%,#7a5cff,transparent 70%),#07080d"></i>',hc:'<i style="background:#0b0b12"></i><b class="hl"></b>',rh:'<i style="background:#06070a"></i><b class="rl"></b>',sm:'<i style="background:#f2f0eb"></i><b class="sl"></b>',neu:'<i style="background:#e4e8ef"></i><b class="nu"></b>',cl:'<i style="background:linear-gradient(160deg,#ffd6e8,#d6e4ff)"></i><b class="cy"></b>',pg:'<i style="background:radial-gradient(70% 50% at 20% 10%,rgba(90,60,255,.7),transparent 70%),radial-gradient(60% 50% at 90% 70%,rgba(0,220,200,.5),transparent 70%),#05060c"></i><b class="pq"></b>',sk:'<i style="background:linear-gradient(#3a3a3e,#1f1f22)"></i><b class="sq"></b>',xm:'<i style="background:radial-gradient(18% 14% at 28% 70%,rgba(255,190,100,.55),transparent 70%),radial-gradient(12% 10% at 72% 58%,rgba(255,236,200,.45),transparent 70%),radial-gradient(10% 8% at 58% 82%,rgba(200,70,70,.45),transparent 70%),radial-gradient(80% 22% at 50% 22%,rgba(40,170,130,.35),transparent 70%),linear-gradient(#050b14,#06150f)"></i>'};
 {const set=q('#v-set');if(set&&!q('#lkcard')){const c=document.createElement('div');c.className='card';c.id='lkcard';c.dataset.g='a';const f=set.querySelector(':scope>.card');set.insertBefore(c,f);c.hidden=!(q('#stabs .chip.on')&&q('#stabs .chip.on').dataset.t=='a')}}
 function lkCur(){if(cfg.ctk)return 'c:'+cfg.ctk;return cfg.look&&cfg.look!='std'?cfg.look:(cfg.lkp?'p:'+cfg.lkp:'std')}
 function lkName(){const c=lkCur();if(c.startsWith('c:')){const t=(cfg.cth||[]).find(x=>x.id==c.slice(2));return t?t.n:'Standard'}const o=SHOW.find(x=>x.k==c);return o?o.n:'Standard'}
@@ -6686,7 +6686,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v267'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v268'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -6715,6 +6715,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Weihnachts-Theme','Christmas theme'),T('Neuer Look "Weihnachten": Winternacht mit Nordlicht, warmen Lichtern und Frostglas, die Zeit leuchtet wie Kerzenlicht. Bis zum 6. Januar gibt es dazu kleine winterliche Details. An- und ausschalten unter Einstellungen > Look.','New "Christmas" look: a winter night with northern lights, warm lights and frosted glass, and the time glows like candlelight. Until 6 January there are also small wintry details. Turn it on or off in Settings > Look.')],
  [T('Neue Schriften und Fixes','New fonts and fixes'),T('9 neue Schriften für den Timer (Timer-Stil). Die F2L-Sets mit freiem Slot heißen jetzt "Advanced F2L". Zwei Fehler im Trainer bei Square-1 behoben.','9 new timer fonts (Timer style). The free-slot F2L sets are now called "Advanced F2L". Fixed two errors in the trainer with Square-1.')],
  [T('Liquid Glass mit echter Lichtbrechung','Liquid Glass with real refraction'),T('Im Look "Liquid Glass" bricht das Glas jetzt wirklich den Hintergrund, auch bei Live-Hintergründen wie Cells. Die Ränder biegen das Licht wie eine Linse. Neu gebaut, damit es nicht laggt. Andere Looks bleiben gleich.','In the "Liquid Glass" look the glass now really refracts the background, including live backgrounds like Cells. The edges bend the light like a lens. Rebuilt so it does not lag. Other looks stay the same.')],
  [T('Kleinigkeiten','Small fixes'),T('Der Sound-Schalter heißt jetzt "Töne beim Start und Stopp" (Einstellungen, Timer), damit man ihn leichter findet. Er ist standardmäßig aus.','The sound switch is now called "Beeps on start and stop" (settings, timer) so it is easier to find. It is off by default.')],
@@ -7895,6 +7896,136 @@ let mt=0;new MutationObserver(r=>{if(!on)return;for(const x of r){if(x.target===
 let sr=0;addEventListener('scroll',()=>{if(!on)return;dirty=true;if(!sr)sr=requestAnimationFrame(()=>{sr=0;render()});clearTimeout(mt);mt=setTimeout(()=>{pick();render()},140)},{capture:true,passive:true});
 addEventListener('resize',()=>{dirty=true;if(on)setTimeout(()=>{pick();render()},60)});
 requestAnimationFrame(tick);window.lgcPick=()=>{pick();render()};window.lgcInfo=()=>({on,n:els.length,cost:+cost.toFixed(2),src:srcKey,dead});
+})();
+</script>
+<style>/* v268: Weihnachts-Look "xm" + Saison-Modus */
+body.lk-xm{--ac:#e7b766;--ac2:#c8574a;--card:rgba(12,24,26,.5);--line:rgba(255,232,196,.1);background:#050b12}
+body.lk-xm #lkbg{background:linear-gradient(#050b14,#06150f)}
+body.lk-xm #lkbg i,body.lk-xm #lkbg u,body.lk-xm #lkbg s{display:none!important}
+#xmc{position:absolute;left:0;top:0;width:100%;height:100%;display:none}
+body.lk-xm:not(.lkown) #xmc{display:block}
+html body.lk-xm :is(.card,.nse,.nbt>div,.nset,.ntoday,.prow,.rpm),html body.lk-xm #sxo,html body.lk-xm .nxc{
+ background:radial-gradient(130% 70% at 0 0,rgba(226,240,255,.09),transparent 42%),linear-gradient(180deg,rgba(255,243,224,.075),rgba(255,243,224,.025) 60%),rgba(9,20,22,.46)!important;
+ border:1px solid rgba(255,228,186,.13)!important;
+ box-shadow:inset 0 1px 0 rgba(255,226,178,.30),inset 0 -1px 0 rgba(255,255,255,.04),inset 0 0 26px rgba(214,236,255,.045),0 14px 34px rgba(0,0,0,.34)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(1.25)!important;backdrop-filter:blur(22px) saturate(1.25)!important}
+html body.lk-xm #nav#nav{background:linear-gradient(180deg,rgba(255,243,224,.09),rgba(255,243,224,.03)),rgba(8,18,20,.55)!important;border:1px solid rgba(255,228,186,.16)!important;box-shadow:inset 0 1px 0 rgba(255,226,178,.34),0 16px 38px rgba(0,0,0,.45)!important;-webkit-backdrop-filter:blur(26px) saturate(1.3)!important;backdrop-filter:blur(26px) saturate(1.3)!important}
+html body.lk-xm #nav#nav button.on{background:radial-gradient(90% 120% at 50% 0,rgba(255,214,140,.30),rgba(255,214,140,.08))!important;color:#ffe3ad!important;box-shadow:inset 0 1px 0 rgba(255,230,180,.45)!important}
+html body.lk-xm :is(.chip,.pill){background:rgba(255,243,224,.06)!important;border:1px solid rgba(255,228,186,.14)!important;box-shadow:inset 0 1px 0 rgba(255,226,178,.18)!important}
+html body.lk-xm :is(.chip.on,.pill.on){background:linear-gradient(180deg,#f2d08f,#d7a24f)!important;color:#1d1406!important;border-color:rgba(255,236,196,.6)!important;box-shadow:inset 0 1px 0 rgba(255,250,235,.7),0 4px 14px rgba(214,160,70,.25)!important}
+html body.lk-xm #scr{background:linear-gradient(180deg,rgba(255,243,224,.07),rgba(255,243,224,.02)),rgba(9,20,22,.42)!important}
+body.xmtg{--tg1:#fff7e8;--tg2:#efc276}
+body.lk-xm #time{filter:drop-shadow(0 0 22px rgba(255,186,104,.32)) drop-shadow(0 0 2px rgba(255,214,160,.25))}
+body.lk-xm.run #time{filter:none}
+body.lk-xm h2{color:#fff4e2}
+.xmsp{position:fixed;inset:0;pointer-events:none;z-index:30}
+/* Saison-Modus */
+#xfr{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 78px);pointer-events:none;z-index:6;display:none;background-size:390px 90px;background-repeat:repeat-x;opacity:.75;-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.55) 35%,transparent);mask-image:linear-gradient(#000,rgba(0,0,0,.55) 35%,transparent)}
+body.xms #xfr{display:block}
+body.xms.run #xfr{opacity:.35}
+.xrim{position:absolute;left:18px;right:18px;top:-4px;height:9px;pointer-events:none;display:none;background-size:100% 100%;filter:drop-shadow(0 0 3px rgba(255,255,255,.35));z-index:2}
+body.xms .xrim{display:block}
+#xgr{display:none;text-align:center;font:600 12px/1.2 var(--fb,system-ui);letter-spacing:.32em;text-transform:uppercase;color:#f1d29a;opacity:.85;margin:4px 0 -2px;text-shadow:0 0 14px rgba(255,190,110,.35)}
+body.xms #xgr.on{display:block}
+body.run #xgr{visibility:hidden}
+body.paper #xgr,body.lk-sk #xgr{color:#8a5a14;text-shadow:none}
+.xmpop .xmpv{height:150px;border-radius:18px;overflow:hidden;position:relative;margin:12px 0 14px;background:linear-gradient(#050b14,#06150f)}
+.xmpop .xmpv canvas{width:100%;height:100%;display:block}
+.xmpop .xmpv b{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 44px/1 'Space Grotesk',system-ui;color:#fff3dc;filter:drop-shadow(0 0 18px rgba(255,186,104,.5))}
+.xmpop h3{margin:0 0 4px;font-size:19px}
+.xmpop p{margin:0;opacity:.78;font-size:14px;line-height:1.45}
+.xmpop .chips{margin-top:14px}
+body.smp:not(.sq) #v-set>#xmcard{display:block!important;order:var(--xso,2)}
+body.smp.sq #v-set>#xmcard{order:2}
+</style>
+<script>/* v268: Weihnachts-Look und Saison-Modus */
+(function(){
+const q=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* ---------- Hintergrund: Winternacht mit Nordlicht, Lichter-Bokeh und Schnee in der Tiefe (WebGL) ---------- */
+const FR=`precision highp float;uniform vec2 R;uniform float t;uniform float K;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+void main(){vec2 fc=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec2 p=fc/K;vec2 W=R/K;vec2 uv=p/W;
+ vec3 c=mix(vec3(.022,.043,.08),vec3(.02,.07,.055),smoothstep(.1,1.,uv.y));
+ float ax=p.x/W.x;float band=.17+.045*sin(ax*3.3+t*.06)+.025*sin(ax*8.-t*.045);
+ float a=exp(-pow((uv.y-band)*6.,2.));float cur=n(vec2(ax*6.+t*.035,t*.025))*.7+n(vec2(ax*13.-t*.02,t*.04))*.3;cur=.45+cur*.75;
+ float vr=smoothstep(band-.02,band+.22,uv.y)*exp(-pow((uv.y-band)*3.2,2.));
+ c+=vec3(.10,.55,.40)*a*cur*.36+vec3(.06,.28,.34)*vr*cur*.26+vec3(.20,.10,.32)*exp(-pow((uv.y-band+.07)*7.,2.))*.18;
+ c+=vec3(.30,.17,.05)*smoothstep(.6,1.2,uv.y)*.28;
+ for(int i=0;i<14;i++){float fi=float(i);vec2 r=vec2(h(vec2(fi,1.3)),h(vec2(fi,7.1)));
+  vec2 ctr=vec2(r.x*W.x+sin(t*.045+fi*1.7)*14.,W.y*(.55+r.y*.5)+cos(t*.035+fi)*10.);
+  float rad=12.+h(vec2(fi,3.))*26.;float d=length(p-ctr);
+  float disc=smoothstep(rad,rad*.86,d);float rim=smoothstep(rad*.62,rad*.97,d)*disc;float glow=exp(-d*d/(rad*rad*3.))*.5;
+  float k=h(vec2(fi,9.));vec3 col=k<.6?vec3(1.,.70,.32):k<.8?vec3(1.,.9,.72):k<.92?vec3(.92,.28,.26):vec3(.42,.82,.58);
+  float tw=.7+.3*sin(t*.5+fi*2.1);c+=col*(disc*.16+rim*.10+glow*.06)*tw;}
+ for(int l=0;l<3;l++){float fl=float(l);float sc=40.+fl*34.;vec2 q=p/sc;q.y-=t*(.10+fl*.07);q.x+=sin(t*.15+fl)*.3+q.y*.08;
+  vec2 g=floor(q),f=fract(q)-.5;float rr=h(g+fl*17.);if(rr>.55){vec2 o=vec2(h(g+3.1)-.5,h(g+5.7)-.5)*.6;float sz=(.05+.06*h(g+9.))*(1.+fl*.4);
+   float dd=length(f-o);c+=vec3(.86,.92,1.)*smoothstep(sz,sz*.15,dd)*(.18+.14*fl);}}
+ c+=(h(fc+t)-.5)/255.;gl_FragColor=vec4(c,1.);}`;
+function glBG(cv){const g=cv.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power'});if(!g)return null;
+ const sh=(ty,s)=>{const o=g.createShader(ty);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o};
+ const P=g.createProgram();g.attachShader(P,sh(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));g.attachShader(P,sh(g.FRAGMENT_SHADER,FR));g.linkProgram(P);g.useProgram(P);
+ const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const L=g.getAttribLocation(P,'p');g.enableVertexAttribArray(L);g.vertexAttribPointer(L,2,g.FLOAT,false,0,0);
+ const U={R:g.getUniformLocation(P,'R'),t:g.getUniformLocation(P,'t'),K:g.getUniformLocation(P,'K')};
+ return{draw(tt,scale){const r=cv.getBoundingClientRect(),K=Math.min(devicePixelRatio||1,2)*(scale||.55),W=Math.max(2,Math.round(r.width*K)),H=Math.max(2,Math.round(r.height*K));if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}g.viewport(0,0,W,H);g.uniform2f(U.R,W,H);g.uniform1f(U.t,tt);g.uniform1f(U.K,K);g.drawArrays(g.TRIANGLE_STRIP,0,4)}}}
+let BG=null,cv=null,last=0,t0=performance.now();
+function tgPaint(){document.body.classList.toggle('xmtg',document.body.classList.contains('lk-xm')&&cfg.tg!='solid')}
+function bgOn(){return document.body.classList.contains('lk-xm')&&!document.body.classList.contains('lkown')&&!document.hidden}
+let tgk=0;function loop(){requestAnimationFrame(loop);if(++tgk%30==0){tgPaint();syncRow()}if(!bgOn())return;const lk=q('#lkbg');if(!lk)return;
+ if(!cv||!cv.isConnected){cv=document.createElement('canvas');cv.id='xmc';lk.prepend(cv);try{BG=glBG(cv)}catch(e){console.warn(e);BG=null}}
+ if(!BG||window.__xmHold)return;const now=performance.now(),gap=document.body.classList.contains('run')?125:33;if(now-last<gap&&last)return;
+ if(RM.matches&&last)return;last=now;BG.draw(RM.matches?40:(now-t0)/1000+40)}
+requestAnimationFrame(loop);window.__xmDraw=tt=>{BG&&BG.draw(tt)};
+/* ---------- PB im Weihnachts-Look: kurzer goldener Funkenregen ---------- */
+function sparks(){if(RM.matches)return;const el=q('#time');if(!el)return;const r=el.getBoundingClientRect(),c=document.createElement('canvas'),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.className='xmsp';c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';document.body.appendChild(c);const g=c.getContext('2d');g.scale(d,d);
+ const P=[],cx=r.left+r.width/2,cy=r.top+r.height/2;for(let i=0;i<90;i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.3,v=2+Math.random()*5.5;P.push({x:cx+(Math.random()-.5)*r.width*.6,y:cy+(Math.random()-.5)*r.height*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6+Math.random()*.4,s:.6+Math.random()*1.6})}
+ const T0=performance.now();(function f(){const k=(performance.now()-T0)/1000;g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+  for(const p of P){p.vx*=.985;p.vy=p.vy*.985+.16;p.x+=p.vx;p.y+=p.vy;const al=Math.max(0,1-k/p.l);if(!al)continue;g.fillStyle=`rgba(255,${200+Math.random()*40|0},${120+Math.random()*60|0},${al})`;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill();g.fillStyle=`rgba(255,190,100,${al*.18})`;g.beginPath();g.arc(p.x,p.y,p.s*4,0,7);g.fill()}
+  if(k<1.05)requestAnimationFrame(f);else c.remove()})()}
+try{const o=celebrate;celebrate=function(){let pb=false;try{const last=solves.at(-1),e=last?E(last):Infinity,pm=pbPrev();pb=isFinite(e)&&isFinite(pm)&&e<pm}catch(x){}const r=o.apply(this,arguments);if(pb&&document.body.classList.contains('lk-xm'))setTimeout(sparks,60);return r}}catch(e){}
+window.xmSparks=sparks;
+/* ---------- Saison-Modus: 1. Dezember bis 6. Januar ---------- */
+function season(d){d=d||new Date();const m=d.getMonth(),day=d.getDate();return m==11||(m==0&&day<=6)}
+function seasonOn(){return season(window.__xmDate)&&(cfg.xms===1||cfg.look=='xm')}
+function frostTex(){const W=390,H=90,c=document.createElement('canvas'),d=2;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.scale(d,d);let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(232,243,255,.26)');gr.addColorStop(.5,'rgba(232,243,255,.07)');gr.addColorStop(1,'rgba(232,243,255,0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let i=0;i<46;i++){const x=R()*W,y=Math.pow(R(),1.8)*H*.8,r=6+R()*20,rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,`rgba(240,248,255,${.05+R()*.07})`);rg.addColorStop(1,'rgba(240,248,255,0)');g.fillStyle=rg;g.fillRect(x-r,y-r,r*2,r*2)}
+ g.lineCap='round';for(let i=0;i<34;i++){const x=R()*W,y=Math.pow(R(),2)*H*.55,r=1.4+R()*2.6,al=.10+R()*.16;g.strokeStyle=`rgba(245,250,255,${al})`;g.lineWidth=.6;for(let k=0;k<3;k++){const a=k*Math.PI/3+R()*.2;g.beginPath();g.moveTo(x-Math.cos(a)*r,y-Math.sin(a)*r);g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);g.stroke()}}
+ for(let i=0;i<260;i++){const y=Math.pow(R(),1.6)*H;g.fillStyle=`rgba(255,255,255,${R()*.3*(1-y/H)})`;g.fillRect(R()*W,y,.7,.7)}return c.toDataURL()}
+function rimTex(){const W=360,H=18,c=document.createElement('canvas'),d=2;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.scale(d,d);let s=3;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+ g.fillStyle='rgba(250,252,255,.92)';g.beginPath();g.moveTo(0,H*.62);let x=0;while(x<W){const w=12+R()*26,hh=H*(.22+R()*.3);g.quadraticCurveTo(x+w/2,hh,x+w,H*(.5+R()*.12));x+=w}g.lineTo(W,H*.62);g.lineTo(W,H*.72);g.lineTo(0,H*.72);g.closePath();g.fill();
+ const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.08,'rgba(255,255,255,1)');gr.addColorStop(.92,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.globalCompositeOperation='destination-in';g.fillStyle=gr;g.fillRect(0,0,W,H);return c.toDataURL()}
+let FT=null,RT=null;
+function greet(d){d=d||window.__xmDate||new Date();const m=d.getMonth(),x=d.getDate();if(m==11&&x>=24&&x<=26)return T('Frohe Weihnachten','Merry Christmas');if(m==11&&x==31)return T('Guten Rutsch','Happy New Year\u2019s Eve');if(m==0&&x==1)return T('Frohes neues Jahr','Happy New Year');return''}
+function paintSeason(){const on=seasonOn();document.body.classList.toggle('xms',on);
+ let f=q('#xfr');if(on&&!f){f=document.createElement('div');f.id='xfr';f.setAttribute('aria-hidden','true');document.body.appendChild(f)}if(f&&on&&!f.style.backgroundImage){FT=FT||frostTex();f.style.backgroundImage=`url(${FT})`}
+ const nav=q('#nav');if(nav&&on&&!nav.querySelector(':scope>.xrim')){RT=RT||rimTex();const r=document.createElement('span');r.className='xrim';r.setAttribute('aria-hidden','true');r.style.backgroundImage=`url(${RT})`;nav.appendChild(r);if(getComputedStyle(nav).position=='static')nav.style.position='relative'}
+ const st=q('#v-timer .stage');let gr=q('#xgr');if(st&&!gr){gr=document.createElement('div');gr.id='xgr';st.prepend(gr)}if(gr){const t=on?greet():'';gr.textContent=t;gr.classList.toggle('on',!!t)}
+ setRow()}
+/* Schalter in Einstellungen > Look */
+function syncRow(){const c=q('#xmcard'),lk=q('#lkcard');if(!c||!lk)return;if(c.hidden!==lk.hidden)c.hidden=lk.hidden;const so=(lk.style.getPropertyValue('--so')||'2').trim();if(c.style.getPropertyValue('--xso')!==so)c.style.setProperty('--xso',so)}
+function setRow(){const set=q('#v-set'),lk=q('#lkcard');if(!set||!lk)return;let c=q('#xmcard');if(!season(window.__xmDate)){if(c)c.remove();return}
+ if(!c){c=document.createElement('div');c.className='card popcard';c.id='xmcard';c.dataset.g='a';lk.after(c);c.hidden=lk.hidden}
+ syncRow();
+ const on=cfg.xms!==0&&cfg.look=='xm';const h=`<button class="prow" data-xmsw><em class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg></em><span>${T('Weihnachts-Theme','Christmas theme')}</span><b>${on?T('An','On'):T('Aus','Off')}</b><i>&rsaquo;</i></button>`;if(c.innerHTML!=h)c.innerHTML=h}
+function xmSet(on){if(on){cfg.xms=1;if(cfg.look!='xm'){cfg.xmPrev=cfg.ctk?'c:'+cfg.ctk:(cfg.look&&cfg.look!='std'?cfg.look:(cfg.lkp?'p:'+cfg.lkp:'std'));S('nt.c',cfg);try{lkUse('xm')}catch(x){}}}
+ else{cfg.xms=0;const p=cfg.xmPrev||'std';delete cfg.xmPrev;S('nt.c',cfg);if(cfg.look=='xm'){try{lkUse(p)}catch(x){}}}
+ S('nt.c',cfg);paintSeason()}
+window.xmSet=xmSet;
+document.addEventListener('click',e=>{if(e.target.closest('[data-xmsw]')){xmSet(!(cfg.xms!==0&&cfg.look=='xm'));return}
+ if(e.target.closest('[data-xmtry]')){try{sheetClose()}catch(x){}xmSet(true);return}
+ if(e.target.closest('[data-xmno]')){try{sheetClose()}catch(x){}xmSet(false)}});
+/* Hinweis beim ersten Öffnen in der Saison */
+function popTry(){if(!season(window.__xmDate)||localStorage.getItem('nt.xmpop')==String((window.__xmDate||new Date()).getFullYear()-((window.__xmDate||new Date()).getMonth()==0?1:0)))return;
+ if(typeof st!='undefined'&&st!='idle'||typeof inspecting!='undefined'&&inspecting||document.body.classList.contains('run')||q('#nx')||!window.sheetOpen){setTimeout(popTry,2500);return}
+ const yr=(window.__xmDate||new Date()).getFullYear()-((window.__xmDate||new Date()).getMonth()==0?1:0);localStorage.setItem('nt.xmpop',String(yr));
+ sheetOpen(`<div class="xmpop"><h3>${T('Möchtest du das Weihnachts-Theme?','Do you want the Christmas theme?')}</h3><p>${T('Winternacht mit Nordlicht, warmen Lichtern und Frostglas, dazu kleine winterliche Details in der ganzen App. Bis zum 6. Januar. Du kannst es jederzeit unter Einstellungen > Look wieder ausschalten.','A winter night with northern lights, warm lights and frosted glass, plus small wintry details across the app. Until 6 January. You can turn it off anytime in Settings > Look.')}</p>
+ <div class="xmpv"><canvas></canvas><b>7.42</b></div><div class="chips"><button class="chip on" data-xmtry>${T('Ja, gerne','Yes, please')}</button><button class="chip" data-xmno>${T('Nein, danke','No, thanks')}</button></div></div>`);
+ const pc=q('.xmpop canvas');if(pc){try{const B=glBG(pc);if(B){const T1=performance.now();(function f(){if(!pc.isConnected)return;B.draw((performance.now()-T1)/1000+40,.7);if(!RM.matches)setTimeout(()=>requestAnimationFrame(f),33)})()}}catch(e){}}}
+setTimeout(()=>{paintSeason();setTimeout(popTry,3500)},400);
+{let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{if(seasonOn()&&(!q('#nav>.xrim')||!q('#xgr')))paintSeason();const c=q('#xmcard'),lk=q('#lkcard');if(lk&&(!c||c.previousElementSibling!==lk))setRow();if(c&&lk)c.hidden=lk.hidden},150)}).observe(document.body,{childList:true,subtree:true})}
+setInterval(paintSeason,600000);window.xmPaint=paintSeason;window.xmPop=popTry;
 })();
 </script>
 </body></html>
