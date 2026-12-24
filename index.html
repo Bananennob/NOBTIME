@@ -1984,7 +1984,184 @@ function sqPv(sc){const S=sqInit();(sc.match(/\((-?\d+),\s*(-?\d+)\)|\//g)||[]).
   if(p.c){const T=P(cx,cy,dm,1.14*R,l),A2=P(cx,cy,d0,.95*R,l),T2=P(cx,cy,dm,1.3*R,l),B2=P(cx,cy,d1,.95*R,l),x=p.f?p.b:p.a,y=p.f?p.a:p.b;h+=pl([C,A,T,B],col(p.o))+pl([A,T,T2,A2],col(x))+pl([T,B,B2,T2],col(y))}
   else{const A2=P(cx,cy,d0,.96*R,l),B2=P(cx,cy,d1,.96*R,l);h+=pl([C,A,B],col(p.o))+pl([A,B,B2,A2],col(p.a))}}return h};
  return`<svg viewBox="0 0 200 100">${lay(S.t,50,50,0)}${lay(S.b,150,50,1)}<path d="M50 4v8M150 4v8" stroke="#8b93a1" stroke-width="1" stroke-linecap="round"/></svg>`}
-const A6='UDLRFB',PZ={'222':['2x2',()=>ng(9,'RUF',['#']),2],'333':['3x3',()=>ng(20,A6,['#']),3],'444':['4x4',()=>ng4(40),4],'555':['5x5',()=>ng(60,A6,['#','#w']),5],'666':['6x6',()=>ng(80,A6,['#','#w','3#w']),6],'777':['7x7',()=>ng(100,A6,['#','#w','3#w']),7],pyr:['Pyraminx',pyr,'p'],skb:['Skewb',()=>tri(9,'ULRB').join(' '),'s'],mega:['Megaminx',mega,'m'],clk:['Clock',clk,'c'],sq1:['Square-1',()=>sqScr(),'q']};
+/* v277 */
+/* NOBTIME Random-State-Scrambles (WCA-Stil): 3x3 Zwei-Phasen, 2x2 optimal */
+function RSLIB(){
+'use strict';
+/* ---------- Würfel auf Teile-Ebene ---------- */
+/* Ecken: URF UFL ULB UBR DFR DLF DBL DRB, Kanten: UR UF UL UB DR DF DL DB FR FL BL BR */
+const BM={
+ U:{cp:[3,0,1,2,4,5,6,7],co:[0,0,0,0,0,0,0,0],ep:[3,0,1,2,4,5,6,7,8,9,10,11],eo:[0,0,0,0,0,0,0,0,0,0,0,0]},
+ R:{cp:[4,1,2,0,7,5,6,3],co:[2,0,0,1,1,0,0,2],ep:[8,1,2,3,11,5,6,7,4,9,10,0],eo:[0,0,0,0,0,0,0,0,0,0,0,0]},
+ F:{cp:[1,5,2,3,0,4,6,7],co:[1,2,0,0,2,1,0,0],ep:[0,9,2,3,4,8,6,7,1,5,10,11],eo:[0,1,0,0,0,1,0,0,1,1,0,0]},
+ D:{cp:[0,1,2,3,5,6,7,4],co:[0,0,0,0,0,0,0,0],ep:[0,1,2,3,5,6,7,4,8,9,10,11],eo:[0,0,0,0,0,0,0,0,0,0,0,0]},
+ L:{cp:[0,2,6,3,4,1,5,7],co:[0,1,2,0,0,2,1,0],ep:[0,1,10,3,4,5,9,7,8,2,6,11],eo:[0,0,0,0,0,0,0,0,0,0,0,0]},
+ B:{cp:[0,1,3,7,4,5,2,6],co:[0,0,1,2,0,0,2,1],ep:[0,1,2,11,4,5,6,10,8,9,3,7],eo:[0,0,0,1,0,0,0,1,0,0,1,1]}};
+const FACES='URFDLB';
+const id=()=>({cp:[0,1,2,3,4,5,6,7],co:[0,0,0,0,0,0,0,0],ep:[0,1,2,3,4,5,6,7,8,9,10,11],eo:[0,0,0,0,0,0,0,0,0,0,0,0]});
+function mul(a,b){const r=id();for(let i=0;i<8;i++){r.cp[i]=a.cp[b.cp[i]];r.co[i]=(a.co[b.cp[i]]+b.co[i])%3}for(let i=0;i<12;i++){r.ep[i]=a.ep[b.ep[i]];r.eo[i]=(a.eo[b.ep[i]]+b.eo[i])%2}return r}
+const MV=[];for(let f=0;f<6;f++){let c=id();for(let p=0;p<3;p++){c=mul(c,BM[FACES[f]]);MV.push(c)}}
+const MN=[];for(let f=0;f<6;f++)for(let p=0;p<3;p++)MN.push(FACES[f]+['',"2","'"][p]);
+const fact=[1,1,2,6,24,120,720,5040,40320];
+function prank(a){const n=a.length;let r=0;for(let i=0;i<n;i++){let c=0;for(let j=i+1;j<n;j++)if(a[j]<a[i])c++;r=r*(n-i)+c}return r}
+function punrank(r,n){const d=[];for(let i=n-1;i>=0;i--){d[i]=r%(n-i);r=(r-d[i])/(n-i)}const av=[];for(let i=0;i<n;i++)av.push(i);return d.map(x=>av.splice(x,1)[0])}
+const C=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r)};
+function parity(a){let p=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]>a[j])p^=1;return p}
+function rnd(n){return Math.floor(Math.random()*n)}
+/* ---------- 3x3 Koordinaten ---------- */
+const twG=c=>{let r=0;for(let i=0;i<7;i++)r=r*3+c.co[i];return r};
+const twS=(c,v)=>{let s=0;for(let i=6;i>=0;i--){c.co[i]=v%3;s+=c.co[i];v=(v-c.co[i])/3}c.co[7]=(15-s)%3};
+const flG=c=>{let r=0;for(let i=0;i<11;i++)r=r*2+c.eo[i];return r};
+const flS=(c,v)=>{let s=0;for(let i=10;i>=0;i--){c.eo[i]=v&1;s+=c.eo[i];v>>=1}c.eo[11]=s&1};
+const slG=c=>{let r=0,k=0;for(let j=0;j<12;j++)if(c.ep[j]>=8){k++;r+=C(j,k)}return r};
+const slS=(c,v)=>{let k=4;const e=new Array(12).fill(-1);for(let j=11;j>=0;j--){if(k>0&&v>=C(j,k)){v-=C(j,k);e[j]=7+k;k--}}let o=0;for(let j=0;j<12;j++)if(e[j]<0)e[j]=o++;c.ep=e};
+let T3=null;
+function init3(){if(T3)return T3;const t={};
+ const N1=18;t.tw=new Uint16Array(2187*N1);t.fl=new Uint16Array(2048*N1);t.sl=new Uint16Array(495*N1);
+ for(let v=0;v<2187;v++){const c=id();twS(c,v);for(let m=0;m<N1;m++)t.tw[v*N1+m]=twG(mul(c,MV[m]))}
+ for(let v=0;v<2048;v++){const c=id();flS(c,v);for(let m=0;m<N1;m++)t.fl[v*N1+m]=flG(mul(c,MV[m]))}
+ for(let v=0;v<495;v++){const c=id();slS(c,v);for(let m=0;m<N1;m++)t.sl[v*N1+m]=slG(mul(c,MV[m]))}
+ const P2=[0,1,2,4,7,9,10,11,13,16];t.P2=P2;const N2=10;
+ t.cp=new Uint16Array(40320*N2);t.ep=new Uint16Array(40320*N2);t.sp=new Uint8Array(24*N2);
+ for(let v=0;v<40320;v++){const c=id();c.cp=punrank(v,8);const e=id();e.ep=punrank(v,8).concat([8,9,10,11]);
+  for(let m=0;m<N2;m++){t.cp[v*N2+m]=prank(mul(c,MV[P2[m]]).cp);t.ep[v*N2+m]=prank(mul(e,MV[P2[m]]).ep.slice(0,8))}}
+ for(let v=0;v<24;v++){const e=id();e.ep=[0,1,2,3,4,5,6,7].concat(punrank(v,4).map(x=>x+8));for(let m=0;m<N2;m++)t.sp[v*N2+m]=prank(mul(e,MV[P2[m]]).ep.slice(8).map(x=>x-8))}
+ const bfs=(n1,n2,m1,m2,nm,start)=>{const P=new Int8Array(n1*n2).fill(-1);P[start]=0;let cnt=1,d=0;while(cnt<n1*n2){let f=0;for(let i=0;i<n1*n2;i++){if(P[i]!==d)continue;const a=(i/n2)|0,b=i%n2;for(let m=0;m<nm;m++){const j=m1[a*nm+m]*n2+m2[b*nm+m];if(P[j]<0){P[j]=d+1;cnt++;f++}}}if(!f)break;d++}return P};
+ t.pTS=bfs(2187,495,t.tw,t.sl,18,494);t.pFS=bfs(2048,495,t.fl,t.sl,18,494);
+ t.pCS=bfs(40320,24,t.cp,t.sp,10,0);t.pES=bfs(40320,24,t.ep,t.sp,10,0);
+ return T3=t}
+/* Zugfolge kürzen: keine gleiche Seite doppelt, gegenüberliegende Seiten in fester Reihenfolge */
+const ax=f=>f%3;
+function ok(prevF,f){if(prevF<0)return true;if(prevF==f)return false;if(ax(prevF)==ax(f)&&prevF>f)return false;return true}
+function solve3(cube,maxL,maxNodes){const t=init3();let nodes=0;const sol1=[],sol2=[];
+ const tw0=twG(cube),fl0=flG(cube),sl0=slG(cube);
+ function ph2(cp,ep,sp,d,lf){if(d==0)return cp==0&&ep==0&&sp==0;
+  for(let m=0;m<10;m++){const mm=t.P2[m],f=(mm/3)|0;if(!ok(lf,f))continue;const a=t.cp[cp*10+m],b=t.ep[ep*10+m],c=t.sp[sp*10+m];
+   if(t.pCS[a*24+c]>=d||t.pES[b*24+c]>=d)continue;sol2.push(mm);if(ph2(a,b,c,d-1,f))return true;sol2.pop()}return false}
+ function start2(rem){let c=cube;for(const m of sol1)c=mul(c,MV[m]);const cp=prank(c.cp),ep=prank(c.ep.slice(0,8)),sp=prank(c.ep.slice(8).map(x=>x-8));
+  const lf=sol1.length?(sol1[sol1.length-1]/3|0):-1;const h=Math.max(t.pCS[cp*24+sp],t.pES[ep*24+sp]);
+  for(let d=h;d<=rem;d++){sol2.length=0;if(ph2(cp,ep,sp,d,lf))return true}return false}
+ let L;
+ function ph1(tw,fl,sl,d,lf){if(++nodes>maxNodes)throw 0;
+  if(d==0){if(tw==0&&fl==0&&sl==494){const lm=sol1.length?sol1[sol1.length-1]:-1;
+    /* letzter Zug darf kein Phase-2-Zug sein (sonst gäbe es eine kürzere Phase 1) */
+    if(lm>=0&&[0,1,2,4,7,9,10,11,13,16].includes(lm))return false;return start2(L-sol1.length)}return false}
+  for(let m=0;m<18;m++){const f=(m/3)|0;if(!ok(lf,f))continue;const a=t.tw[tw*18+m],b=t.fl[fl*18+m],c=t.sl[sl*18+m];
+   if(t.pTS[a*495+c]>=d||t.pFS[b*495+c]>=d)continue;sol1.push(m);if(ph1(a,b,c,d-1,f))return true;sol1.pop()}return false}
+ for(L=Math.max(1,maxL-3);L<=maxL;L++){ /* nicht zu kurz suchen: Phase 1 bis L */ }
+ L=maxL;const h1=Math.max(t.pTS[tw0*495+sl0],t.pFS[fl0*495+sl0]);
+ try{for(let d=h1;d<=L;d++){sol1.length=0;if(d==0){if(start2(L))return sol2.slice();continue}if(ph1(tw0,fl0,sl0,d,-1))return sol1.concat(sol2)}}catch(e){return null}
+ return null}
+function randCube(){const c=id();let cp,ep;do{cp=punrank(rnd(40320),8);ep=punrank(rnd(479001600),12)}while(parity(cp)!=parity(ep));c.cp=cp;c.ep=ep;twS(c,rnd(2187));flS(c,rnd(2048));return c}
+function inv(sol){return sol.slice().reverse().map(m=>{const f=(m/3|0),p=m%3;return f*3+(2-p)})}
+function fmt(sol){return sol.map(m=>MN[m]).join(' ')}
+function s333(){init3();for(;;){const c=randCube();let s=null;for(const L of [20,21,22,23,24,26]){s=solve3(c,L,L<23?60000:400000);if(s)break}if(!s||s.length<2)continue;return fmt(inv(s))}}
+/* ---------- 2x2: optimal, Züge R U F ---------- */
+let T2=null;const POS7=[0,1,2,3,4,5,7];
+function init2(){if(T2)return T2;const t={};const M=[1,0,2].flatMap(f=>[0,1,2].map(p=>f*3+p));/* R,U,F in MV-Indizes */t.M=M.map(i=>[3,0,6][M.indexOf(i)/3|0]+i%3);
+ const mvs=[3,4,5,0,1,2,6,7,8];t.mv=mvs;/* R R2 R' U U2 U' F F2 F' */
+ const cpG=c=>prank(POS7.map(p=>{const v=c.cp[p];return v==7?6:v})),twG2=c=>{let r=0;for(let i=0;i<6;i++)r=r*3+c.co[POS7[i]];return r};
+ const cpS=(c,v)=>{const a=punrank(v,7).map(x=>x==6?7:x);POS7.forEach((p,i)=>c.cp[p]=a[i]);c.cp[6]=6},twS2=(c,v)=>{let s=0;for(let i=5;i>=0;i--){c.co[POS7[i]]=v%3;s+=v%3;v=(v-v%3)/3}c.co[7]=(12-s)%3;c.co[6]=0};
+ t.cpG=cpG;t.twG=twG2;t.cm=new Uint16Array(5040*9);t.tm=new Uint16Array(729*9);
+ for(let v=0;v<5040;v++){const c=id();cpS(c,v);for(let m=0;m<9;m++)t.cm[v*9+m]=cpG(mul(c,MV[mvs[m]]))}
+ for(let v=0;v<729;v++){const c=id();twS2(c,v);for(let m=0;m<9;m++)t.tm[v*9+m]=twG2(mul(c,MV[mvs[m]]))}
+ const N=5040*729,P=new Int8Array(N).fill(-1);P[0]=0;let d=0,f=1;while(f){f=0;for(let i=0;i<N;i++){if(P[i]!==d)continue;const a=(i/729)|0,b=i%729;for(let m=0;m<9;m++){const j=t.cm[a*9+m]*729+t.tm[b*9+m];if(P[j]<0){P[j]=d+1;f++}}}d++}
+ t.P=P;return T2=t}
+function s222(){const t=init2();for(;;){const a=rnd(5040),b=rnd(729);if(t.P[a*729+b]<4)continue;
+ const sol=[];const dfs=(x,y,r,lf)=>{if(r==0)return x==0&&y==0;const ms=[0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5);for(const m of ms){if((m/3|0)==lf)continue;const nx=t.cm[x*9+m],ny=t.tm[y*9+m];if(t.P[nx*729+ny]>r-1)continue;sol.push(t.mv[m]);if(dfs(nx,ny,r-1,m/3|0))return true;sol.pop()}return false};
+ if(!dfs(a,b,11,-1)){sol.length=0;let x=a,y=b,lf=-1;while(t.P[x*729+y]>0){for(let m=0;m<9;m++){if((m/3|0)==lf)continue;const nx=t.cm[x*9+m],ny=t.tm[y*9+m];if(t.P[nx*729+ny]==t.P[x*729+y]-1){sol.push(t.mv[m]);x=nx;y=ny;lf=m/3|0;break}}}}
+ return fmt(inv(sol))}}
+
+/* ---------- Allgemeines Teile-Modell aus 3D-Geometrie (Pyraminx, Skewb) ---------- */
+function rot(v,a,ang){const n=Math.hypot(...a),k=a.map(x=>x/n),c=Math.cos(ang),s=Math.sin(ang),d=k[0]*v[0]+k[1]*v[1]+k[2]*v[2];
+ const cr=[k[1]*v[2]-k[2]*v[1],k[2]*v[0]-k[0]*v[2],k[0]*v[1]-k[1]*v[0]];return [0,1,2].map(i=>v[i]*c+cr[i]*s+k[i]*d*(1-c))}
+function orderCCW(pts){ /* Sticker eines Teils gegen den Uhrzeigersinn um die Teil-Achse ordnen */
+ const c=[0,1,2].map(i=>pts.reduce((a,p)=>a+p[i],0)/pts.length);const n=Math.hypot(...c),a=c.map(x=>x/n);
+ let u=[1,0,0];if(Math.abs(a[0])>.9)u=[0,1,0];const e1=[a[1]*u[2]-a[2]*u[1],a[2]*u[0]-a[0]*u[2],a[0]*u[1]-a[1]*u[0]],e2=[a[1]*e1[2]-a[2]*e1[1],a[2]*e1[0]-a[0]*e1[2],a[0]*e1[1]-a[1]*e1[0]];
+ return pts.map(p=>[p,Math.atan2(p[0]*e2[0]+p[1]*e2[1]+p[2]*e2[2],p[0]*e1[0]+p[1]*e1[1]+p[2]*e1[2])]).sort((x,y)=>x[1]-y[1]).map(x=>x[0])}
+/* types: [{pieces:[[pos,...],...]}], moves: [{axis,ang,sel(p)}] -> je Typ und Zug: dest[i], d[i] */
+function geoMoves(types,moves){const near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<1e-6;
+ return moves.map(mv=>types.map(T=>{const n=T.pieces.length,dest=[],dd=[];
+  T.pieces.forEach((pc,i)=>{const sel=pc.map(mv.sel);if(sel.some(x=>x)!=sel.every(x=>x))throw 'Teil halb bewegt';
+   if(!sel[0]){dest[i]=i;dd[i]=0;return}const r=pc.map(p=>rot(p,mv.axis,mv.ang));
+   for(let j=0;j<n;j++){const k=T.pieces[j].findIndex(q=>near(q,r[0]));if(k<0)continue;
+    for(let t=1;t<pc.length;t++)if(!near(T.pieces[j][(k+t)%pc.length],r[t]))throw 'keine Drehung';dest[i]=j;dd[i]=k;return}throw 'nicht gefunden'});
+  return{dest,dd,m:T.pieces[0].length}}))}
+function applyG(state,G){ /* state: [{p:[],o:[]}] */ return state.map((s,ti)=>{const g=G[ti],p=[],o=[];for(let i=0;i<s.p.length;i++){p[g.dest[i]]=s.p[i];o[g.dest[i]]=(s.o[i]+g.dd[i])%g.m}return{p,o}})}
+/* ---------- Pyraminx ---------- */
+let TP=null;
+function initPyr(){if(TP)return TP;const V={U:[0,1,0],L:[-0.816496580927726,-1/3,0.471404520791032],R:[0.816496580927726,-1/3,0.471404520791032],B:[0,-1/3,-0.942809041582063]};
+ const VN='ULRB',faces=[['U','L','R'],['U','R','B'],['U','B','L'],['L','B','R']];
+ const cen={},edg={};const add=(o,k,p)=>(o[k]=o[k]||[]).push(p);
+ for(const f of faces){const A=V[f[0]],Bv=V[f[1]],Cv=V[f[2]];const P=(i,j)=>[0,1,2].map(x=>A[x]+i*(Bv[x]-A[x])/3+j*(Cv[x]-A[x])/3);const cent=(a,b,c)=>[0,1,2].map(x=>(a[x]+b[x]+c[x])/3);
+  add(cen,f[0],cent(P(1,0),P(0,1),P(1,1)));add(cen,f[1],cent(P(2,0),P(1,1),P(2,1)));add(cen,f[2],cent(P(1,1),P(0,2),P(1,2)));
+  const ek=(a,b)=>[a,b].sort().join('');add(edg,ek(f[0],f[1]),cent(P(1,0),P(2,0),P(1,1)));add(edg,ek(f[0],f[2]),cent(P(0,1),P(1,1),P(0,2)));add(edg,ek(f[1],f[2]),cent(P(1,1),P(2,1),P(1,2)))}
+ const types=[{pieces:[...VN].map(v=>orderCCW(cen[v]))},{pieces:Object.keys(edg).sort().map(k=>edg[k])}];
+ const moves=[];for(const v of VN)for(const dir of [1,-1]){const a=V[v];moves.push({axis:a,ang:-dir*2*Math.PI/3,sel:p=>p[0]*a[0]+p[1]*a[1]+p[2]*a[2]>1/9})}
+ const G=geoMoves(types,moves);const t={G};t.names=[...VN].flatMap(v=>[v,v+"'"]);
+ const enc=s=>{let c=0;for(let i=0;i<4;i++)c=c*3+s[0].o[i];let o=0;for(let i=0;i<6;i++)o=o*2+s[1].o[i];return [c,prank(s[1].p)*64+o]};
+ const dec=(c,e)=>{const co=[];for(let i=3;i>=0;i--){co[i]=c%3;c=(c-co[i])/3}const o=[];let x=e%64;for(let i=5;i>=0;i--){o[i]=x&1;x>>=1}return[{p:[0,1,2,3],o:co},{p:punrank((e-e%64)/64,6),o}]};
+ t.cm=new Uint8Array(81*8);t.em=new Uint16Array(46080*8);
+ for(let c=0;c<81;c++)for(let m=0;m<8;m++)t.cm[c*8+m]=enc(applyG(dec(c,0),G[m]))[0];
+ for(let e=0;e<46080;e++)for(let m=0;m<8;m++)t.em[e*8+m]=enc(applyG(dec(0,e),G[m]))[1];
+ const N=81*46080,P=new Int8Array(N).fill(-1);P[0]=0;let d=0,f=1;while(f){f=0;for(let i=0;i<N;i++){if(P[i]!==d)continue;const a=(i/46080)|0,b=i%46080;for(let m=0;m<8;m++){const j=t.cm[a*8+m]*46080+t.em[b*8+m];if(P[j]<0){P[j]=d+1;f++}}}d++}
+ t.P=P;return TP=t}
+function walkSolve(t,nA,nB,cm,em,P,nm,minLen,exact){ /* Zufallszustand per langer Zufallsfolge, dann kürzester Weg über die Tabelle */
+ for(;;){let a=0,b=0;for(let i=0;i<400;i++){const m=rnd(nm);a=cm[a*nm+m];b=em[b*nm+m]}const d=P[a*nB+b];if(d<minLen)continue;
+  const sol=[];let lf=-1;while(P[a*nB+b]>0){const cur=P[a*nB+b];const opts=[];for(let m=0;m<nm;m++){if((m>>1)==lf)continue;const na=cm[a*nm+m],nb=em[b*nm+m];if(P[na*nB+nb]==cur-1)opts.push([m,na,nb])}
+   const o=opts[rnd(opts.length)];sol.push(o[0]);a=o[1];b=o[2];lf=o[0]>>1}
+  return sol}}
+const invPair=sol=>sol.slice().reverse().map(m=>m^1);
+function spyr(){const t=initPyr();const sol=walkSolve(t,81,46080,t.cm,t.em,t.P,8,6);const s=invPair(sol).map(m=>t.names[m]);
+ const tips=['u','l','r','b'].map(x=>{const r=rnd(3);return r?x+(r>1?"'":''):''}).filter(Boolean);return s.concat(tips).join(' ')}
+/* ---------- Skewb (WCA: feste Ecke vorne oben rechts) ---------- */
+let TS=null;
+function initSkb(){if(TS)return TS;const cen=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(p=>[p]);
+ const corners=[];for(const x of [1,-1])for(const y of [1,-1])for(const z of [1,-1])corners.push([x,y,z]);
+ const cst=c=>orderCCW([[c[0],c[1]*2/3,c[2]*2/3],[c[0]*2/3,c[1],c[2]*2/3],[c[0]*2/3,c[1]*2/3,c[2]]]);
+ const key=c=>c.join(',');const A=[[-1,1,-1],[-1,-1,1],[1,-1,-1]],B=[[-1,1,1],[1,1,-1],[1,-1,1],[-1,-1,-1]];
+ const types=[{pieces:cen},{pieces:A.map(cst)},{pieces:B.map(cst)},{pieces:[cst([1,1,1])]}];
+ const piv={U:[-1,1,-1],R:[1,-1,-1],L:[-1,-1,1],B:[-1,-1,-1]};const moves=[];const VN='RULB';
+ for(const v of VN)for(const dir of [1,-1]){const a=piv[v];moves.push({axis:a,ang:-dir*2*Math.PI/3,sel:p=>p[0]*a[0]+p[1]*a[1]+p[2]*a[2]>1e-6})}
+ const G=geoMoves(types,moves);G.forEach(g=>{if(g[3].dest[0]!=0||g[3].dd[0]!=0)throw 'feste Ecke bewegt'});
+ const t={G};t.names=[...VN].flatMap(v=>[v,v+"'"]);
+ const encC=s=>prank(s.p);const encA=s=>{let o=0;for(let i=0;i<3;i++)o=o*3+s.o[i];return prank(s.p)*27+o};const encB=s=>{let o=0;for(let i=0;i<4;i++)o=o*3+s.o[i];return prank(s.p)*81+o};
+ const decA=v=>{let o=v%27;const oo=[];for(let i=2;i>=0;i--){oo[i]=o%3;o=(o-oo[i])/3}return{p:punrank((v-v%27)/27,3),o:oo}};
+ const decB=v=>{let o=v%81;const oo=[];for(let i=3;i>=0;i--){oo[i]=o%3;o=(o-oo[i])/3}return{p:punrank((v-v%81)/81,4),o:oo}};
+ const z1={p:[0],o:[0]};
+ t.cm=new Uint16Array(720*8);t.am=new Uint8Array(162*8);t.bm=new Uint16Array(1944*8);
+ for(let v=0;v<720;v++)for(let m=0;m<8;m++)t.cm[v*8+m]=encC(applyG([{p:punrank(v,6),o:[0,0,0,0,0,0]},decA(0),decB(0),z1],G[m])[0]);
+ for(let v=0;v<162;v++)for(let m=0;m<8;m++)t.am[v*8+m]=encA(applyG([{p:[0,1,2,3,4,5],o:[0,0,0,0,0,0]},decA(v),decB(0),z1],G[m])[1]);
+ for(let v=0;v<1944;v++)for(let m=0;m<8;m++)t.bm[v*8+m]=encB(applyG([{p:[0,1,2,3,4,5],o:[0,0,0,0,0,0]},decA(0),decB(v),z1],G[m])[2]);
+ const bfs=(n1,n2,m1,m2)=>{const N=n1*n2,P=new Int8Array(N).fill(-1);P[0]=0;let d=0,f=1;while(f){f=0;for(let i=0;i<N;i++){if(P[i]!==d)continue;const a=(i/n2)|0,b=i%n2;for(let m=0;m<8;m++){const j=m1[a*8+m]*n2+m2[b*8+m];if(P[j]<0){P[j]=d+1;f++}}}d++}return P};
+ t.PA=bfs(720,162,t.cm,t.am);t.PB=bfs(720,1944,t.cm,t.bm);return TS=t}
+function sskb(){const t=initSkb();for(;;){let c=0,a=0,b=0;for(let i=0;i<400;i++){const m=rnd(8);c=t.cm[c*8+m];a=t.am[a*8+m];b=t.bm[b*8+m]}
+ const h=(c,a,b)=>Math.max(t.PA[c*162+a],t.PB[c*1944+b]);if(h(c,a,b)<0)throw 'unerreichbar';
+ const sol=[];const dfs=(c,a,b,d,lf)=>{if(d==0)return c==0&&a==0&&b==0;for(let m=0;m<8;m++){if((m>>1)==lf)continue;const nc=t.cm[c*8+m],na=t.am[a*8+m],nb=t.bm[b*8+m];if(h(nc,na,nb)>=d)continue;sol.push(m);if(dfs(nc,na,nb,d-1,m>>1))return true;sol.pop()}return false};
+ let d=h(c,a,b);while(!dfs(c,a,b,d,-1))d++;if(sol.length<7)continue;
+ const opt=sol.slice();sol.length=0;const rdfs=(c,a,b,d,lf)=>{if(d==0)return c==0&&a==0&&b==0;const ms=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);for(const m of ms){if((m>>1)==lf)continue;const nc=t.cm[c*8+m],na=t.am[a*8+m],nb=t.bm[b*8+m];if(h(nc,na,nb)>d-1)continue;sol.push(m);if(rdfs(nc,na,nb,d-1,m>>1))return true;sol.pop()}return false};
+ const res=rdfs(c,a,b,11,-1)?sol:opt;return invPair(res).map(m=>t.names[m]).join(' ')}}
+
+function chkSeq(pz,seq){ /* Test-Hilfe: kürzeste Lösung für eine Zugfolge im eigenen Modell */
+ const tk=seq.split(' ').filter(Boolean);
+ if(pz=='333'||pz=='222'){let c=id();for(const m of tk)c=mul(c,MV[MN.indexOf(m)]);return fmt(solve3(c,24,1e8))}
+ if(pz=='skb'){const t=initSkb();let c=0,a=0,b=0;for(const m of tk){const i=t.names.indexOf(m);c=t.cm[c*8+i];a=t.am[a*8+i];b=t.bm[b*8+i]}const h=(c,a,b)=>Math.max(t.PA[c*162+a],t.PB[c*1944+b]);const sol=[];const dfs=(c,a,b,d,lf)=>{if(d==0)return c==0&&a==0&&b==0;for(let m=0;m<8;m++){if((m>>1)==lf)continue;const nc=t.cm[c*8+m],na=t.am[a*8+m],nb=t.bm[b*8+m];if(h(nc,na,nb)>=d)continue;sol.push(m);if(dfs(nc,na,nb,d-1,m>>1))return true;sol.pop()}return false};let d=h(c,a,b);while(!dfs(c,a,b,d,-1))d++;return sol.map(m=>t.names[m]).join(' ')}
+ if(pz=='pyr'){const t=initPyr();let a=0,b=0;for(const m of tk){const i=t.names.indexOf(m);if(i<0)continue;a=t.cm[a*8+i];b=t.em[b*8+i]}const sol=[];while(t.P[a*46080+b]>0){for(let m=0;m<8;m++){const na=t.cm[a*8+m],nb=t.em[b*8+m];if(t.P[na*46080+nb]==t.P[a*46080+b]-1){sol.push(t.names[m]);a=na;b=nb;break}}}return sol.join(' ')}}
+return{chkSeq,s333,s222,spyr,sskb,init3,init2,initPyr,initSkb,_:{applyG,id,mul,MV,MN,randCube,solve3,twG,flG,slG,prank,inv,fmt}};
+}
+
+
+/* v277: WCA-Scrambles (Random State) – Berechnung im Hintergrund-Worker, Vorrat im Speicher */
+const RSQ=(()=>{let w=null;const q=L('nt.rsq',{}),busy={},want=6;
+ function wk(){if(w!==null)return w;try{const src=RSLIB.toString()+";const R=RSLIB();onmessage=e=>{const d=e.data,f={'333':R.s333,'222':R.s222,pyr:R.spyr,skb:R.sskb}[d.pz],o=[];try{for(let i=0;i<d.n;i++)o.push(f())}catch(x){}postMessage({pz:d.pz,o})}";
+  w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));w.onmessage=e=>{const d=e.data;busy[d.pz]=0;q[d.pz]=(q[d.pz]||[]).concat(d.o).slice(-12);S('nt.rsq',q);if(d.o.length)setTimeout(()=>fill(d.pz),100)};w.onerror=()=>{w=false}}catch(e){w=false}return w}
+ function fill(pz){if(!{'333':1,'222':1,pyr:1,skb:1}[pz])return;const W=wk();if(!W||busy[pz])return;const n=want-((q[pz]||[]).length);if(n<=0)return;busy[pz]=1;W.postMessage({pz,n:Math.min(n,3)})}
+ function get(pz,fb){const a=q[pz]||(q[pz]=[]);const s=a.shift();S('nt.rsq',q);setTimeout(()=>fill(pz),30);return s||fb()}
+ return{get,fill}})();
+const clkW=()=>{const r=()=>{const v=(Math.random()*12|0)-5;return v<0?(-v)+'-':v+'+'};return['UR','DR','DL','UL','U','R','D','L','ALL'].map(x=>x+r()).join(' ')+' y2 '+['U','R','D','L','ALL'].map(x=>x+r()).join(' ')};
+function ngBig(n,len){const ax={U:1,D:1,L:0,R:0,F:2,B:2},M=[];for(const f of A6){M.push(f);M.push(f+'w');if(n>=6&&(n==7||'RUF'.includes(f)))M.push('3'+f+'w')}const o=[];let a=-1,run=new Set();while(o.length<len){const m=M[Math.random()*M.length|0],f=m.replace(/\d/,'')[0],x=ax[f];if(x==a&&run.has(m))continue;if(x!=a){a=x;run=new Set()}run.add(m);o.push(m+["","'",'2'][Math.random()*3|0])}return o.join(' ')}
+const A6='UDLRFB',PZ={'222':['2x2',()=>RSQ.get('222',()=>ng(9,'RUF',['#'])),2,()=>ng(9,'RUF',['#'])],'333':['3x3',()=>RSQ.get('333',()=>ng(20,A6,['#'])),3,()=>ng(20,A6,['#'])],'444':['4x4',()=>ng4(40),4],'555':['5x5',()=>ngBig(5,60),5,()=>ng(60,A6,['#','#w'])],'666':['6x6',()=>ngBig(6,80),6,()=>ng(80,A6,['#','#w','3#w'])],'777':['7x7',()=>ngBig(7,100),7,()=>ng(100,A6,['#','#w','3#w'])],pyr:['Pyraminx',()=>RSQ.get('pyr',pyr),'p',pyr],skb:['Skewb',()=>RSQ.get('skb',()=>tri(9,'ULRB').join(' ')),'s',()=>tri(9,'ULRB').join(' ')],mega:['Megaminx',mega,'m'],clk:['Clock',clkW,'c',clk],sq1:['Square-1',()=>sqScr(),'q']};
+setTimeout(()=>{try{RSQ.fill(D.ses[D.cur].pz)}catch(e){}},600);
 let CHL=null;const scr=()=>CHL?chScr():PR?prScr():PZ[D.ses[D.cur].pz][1]();
 function scrOld(){const ax=[0,0,1,1,2,2],f='UDLRFB',m=['',"'",'2'],o=[];let l=-1,p=-1;while(o.length<20){const i=Math.random()*6|0;if(i==l||(l>=0&&ax[i]==ax[l]&&i==p))continue;o.push(f[i]+m[Math.random()*3|0]);p=l;l=i}return o.join(' ')}
 let cur=scr(),st='idle',ready=false,hold,t0=0,raf,iT,i0=0,inspecting=false,pen=0,view='timer';
@@ -2204,7 +2381,7 @@ const MO3=new Set(['666','777','bld']);const chN=(k,pz)=>k=='w'?12:MO3.has(pz)?3
 const chPer=(k,t=Date.now())=>{const d=Math.floor(t/864e5);return k=='w'?Math.floor((d+3)/7):d};
 const chEnd=(k,per)=>k=='w'?((per+1)*7-3)*864e5:(per+1)*864e5;
 function chRnd(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=(h^h>>>16)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function chGen(k,pz,per,i){const o=Math.random;Math.random=chRnd(k+pz+per+'#'+i);try{return PZ[pz][1]()}finally{Math.random=o}}
+function chGen(k,pz,per,i){const o=Math.random;Math.random=chRnd(k+pz+per+'#'+i);try{return (PZ[pz][3]||PZ[pz][1])()}finally{Math.random=o}}
 const chScr=()=>chGen(CHL.k,CHL.pz,CHL.per,Math.min(solves.length-(CHL.b||0),CHL.n-1));
 const CHR=L('nt.ch',{});
 const chKey=(k,pz,per)=>k+pz+per;
@@ -3716,7 +3893,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v276';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v277';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -6688,7 +6865,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v276'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v277'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -6717,6 +6894,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Scrambles wie bei der WCA','Scrambles like the WCA'),T('3x3, 2x2, Pyraminx und Skewb bekommen jetzt Random-State-Scrambles wie bei offiziellen Turnieren: Erst wird ein zufälliger Zustand gewählt, dann wird der Weg dorthin berechnet. 2x2 und Skewb haben immer 11 Züge, zu leichte Zustände werden aussortiert. Clock nutzt die aktuelle WCA-Schreibweise ohne Pins am Ende, 6x6 nur noch 3Rw, 3Uw und 3Fw. Die Berechnung läuft im Hintergrund, die App wird dadurch nicht langsamer.','3x3, 2x2, Pyraminx and Skewb now get random-state scrambles like at official competitions: a random state is picked first, then the way there is computed. 2x2 and Skewb always have 11 moves, states that are too easy are skipped. Clock uses the current WCA notation without pins at the end, 6x6 only 3Rw, 3Uw and 3Fw. It is computed in the background, so the app does not get slower.')],
  [T('Tastenfeld abschaltbar','Keypad can be turned off'),T('Beim Eintippen von Zeiten kannst du unter dem Tastenfeld auf „Handy-Tastatur nutzen“ tippen. Dann kommt wieder die normale Tastatur, und mit „Tastenfeld anzeigen“ holst du das Tastenfeld zurück.','When typing in times, tap “Use phone keyboard” below the keypad to get your normal keyboard back. “Show keypad” brings the keypad back.')],
  [T('4x4-Scrambles wie bei der WCA','4x4 scrambles like the WCA'),T('Weite Züge gibt es im 4x4-Scramble nur noch als Rw, Uw und Fw. Kein Lw, Dw oder Bw mehr, das macht lange Sessions angenehmer.','Wide moves in 4x4 scrambles are now only Rw, Uw and Fw. No more Lw, Dw or Bw, which makes long sessions more comfortable.')],
  [T('Weihnachts-Themes neu gemacht','Christmas themes redone'),T('Nordlicht, Winterwald und Winterdorf haben komplett neue Hintergründe aus mehreren Ebenen: Mondlicht, Nebel zwischen den Bäumen, Nordlicht mit Spiegelung im See, warme Fenster im Dorf und langsam funkelnde Baumlichter. Wenn du das Handy neigst, verschieben sich die Ebenen leicht. Der Schnee fällt in drei Größen mit Wind und wird beim Solve etwas stärker.','Aurora, Winter forest and Winter village have completely new layered backgrounds: moonlight, fog between the trees, the aurora reflected in a lake, warm windows in the village and slowly twinkling tree lights. Tilt your phone and the layers shift slightly. Snow falls in three sizes with wind and gets a little heavier during a solve.')],
