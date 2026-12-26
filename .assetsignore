@@ -1,4 +1,7 @@
-server
-wrangler.jsonc
-README.md
+.git
+.git/**
 .gitignore
+README.md
+server
+server/
+wrangler.jsonc
