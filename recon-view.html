@@ -172,7 +172,7 @@ const SC=['#6b7aa0','#2fd4ff','#4d8dff','#7b6dff','#a45cff','#ffb547','#4ade80']
 function bands(){const b=document.getElementById('bands');const T=D.nframes;SG.forEach((g,i)=>{const e=document.createElement('i');e.style.left=(g.a/T*100)+'%';e.style.width=((g.b-g.a)/T*100)+'%';e.style.background=SC[i%SC.length];b.appendChild(e)})}
 // tracking overlay
 function trAt(f){const i=Math.max(0,Math.min(D.track.length-1,f-1));const a=Math.floor(i),b=Math.min(D.track.length-1,a+1),w=i-a;const A=D.track[a],B=D.track[b];
- const lerp=(x,y)=>x+(y-x)*w;return{c:[lerp(A[0],B[0]),lerp(A[1],B[1])],u:[lerp(A[2],B[2]),lerp(A[3],B[3])],vv:[lerp(A[4],B[4]),lerp(A[5],B[5])],q:lerp(A[6],B[6])}}
+ const lerp=(x,y)=>x+(y-x)*w;return{cells:(w<0.5?A:B)[7]||'',c:[lerp(A[0],B[0]),lerp(A[1],B[1])],u:[lerp(A[2],B[2]),lerp(A[3],B[3])],vv:[lerp(A[4],B[4]),lerp(A[5],B[5])],q:lerp(A[6],B[6])}}
 let showOv=true;
 function draw(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
@@ -183,7 +183,7 @@ function draw(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(cv
   const P=(i,j)=>[T.c[0]+i*T.u[0]+j*T.vv[0],T.c[1]+i*T.u[1]+j*T.vv[1]];
   const st=D.states[moveIdx(f)];const a=Math.max(.25,Math.min(1,(T.q-.35)/.45));
   cx.globalAlpha=a;
-  for(let i=0;i<3;i++)for(let j=0;j<3;j++){const c=st[i*3+j];const k=RGB[c];const p=[P(j-1.42,i-1.42),P(j-.58,i-1.42),P(j-.58,i-.58),P(j-1.42,i-.58)].map(x=>x);
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){const c=T.cells&&T.cells.length===9?T.cells[i*3+j]:st[i*3+j];if(c==='-')continue;const k=RGB[c];const p=[P(j-1.42,i-1.42),P(j-.58,i-1.42),P(j-.58,i-.58),P(j-1.42,i-.58)].map(x=>x);
    // shrink cell
    const ctr=P(j-1,i-1);const q=[[-.38,-.38],[.38,-.38],[.38,.38],[-.38,.38]].map(([x,y])=>[ctr[0]+x*T.u[0]+y*T.vv[0],ctr[1]+x*T.u[1]+y*T.vv[1]]);
    cx.beginPath();q.forEach((pt,n)=>n?cx.lineTo(...pt):cx.moveTo(...pt));cx.closePath();

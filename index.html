@@ -3893,7 +3893,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v282';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v283';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -7046,42 +7046,49 @@ function rxAdd(){RX.file=null;RX.scr='';RX.time=0;RX.tsrc='';const rec=rxRecent(
 function rxProg(step,p){const rows=[[T('Video lesen','Reading video'),'read'],[T('Würfel finden und Züge verfolgen','Finding cube and tracking moves'),'beam'],[T('Schritte erkennen','Detecting steps'),'steps']];const order=rows.map(r=>r[1]);const cur=order.indexOf(step);
  const el=q('#rxpl');if(!el)return;el.innerHTML=rows.map(([n,k],i)=>`<div class="rxpr"><i class="${i<cur?'ok':i===cur?'run':'w'}">${i<cur?'&#10003;':''}</i><span>${n}</span><small>${i===cur?Math.round(p*100)+' %':''}</small></div>`).join('');
  const tot=(cur+(p||0))/rows.length;const b=q('#rxbar');if(b)b.style.width=Math.round(tot*100)+'%'}
-async function rxFrames(file,onp){const url=URL.createObjectURL(file);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.src=url;
- await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('video'));setTimeout(res,8000)});
- const vw=v.videoWidth,vh=v.videoHeight;if(!vw)throw new Error('video');const sc=240/Math.min(vw,vh),w=Math.round(vw*sc),h=Math.round(vh*sc);
- const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});const dur=v.duration;const FPS=10;const frames=[];let thumb=null;
- const seek=t=>new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=t;setTimeout(f,1500)});
- for(let t=0;t<dur-0.02;t+=1/FPS){await seek(t);g.drawImage(v,0,0,w,h);frames.push({t,px:g.getImageData(0,0,w,h).data});onp(t/dur);if(!RX.busy)throw new Error('abort')}
- await seek(Math.min(dur-0.05,dur*0.92));const tc=document.createElement('canvas');tc.width=tc.height=160;const m=Math.min(vw,vh);tc.getContext('2d').drawImage(v,(vw-m)/2,(vh-m)/2,m,m,0,0,160,160);thumb=tc.toDataURL('image/jpeg',0.7);
- URL.revokeObjectURL(url);return {frames,w,h,vw,vh,dur,thumb}}
+async function rxVideo(file){const url=URL.createObjectURL(file);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.src=url;
+ await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('video'));setTimeout(res,8000)});const vw=v.videoWidth,vh=v.videoHeight;if(!vw)throw new Error('video');
+ const sc=432/Math.min(vw,vh),w=Math.round(vw*sc),h=Math.round(vh*sc);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
+ const seek=t=>new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=t;setTimeout(f,2000)});
+ const grab=async t=>{await seek(t);g.drawImage(v,0,0,w,h);return g.getImageData(0,0,w,h).data};
+ return {v,url,w,h,vw,vh,dur:v.duration,grab}}
 function rxBuild(r,M){const F=t=>Math.round(t*30)+1;const sx=M.vw/M.w;const ms=r.moves||[];let lead=0;while(lead<ms.length&&/^[xyz]/.test(ms[lead].m))lead++;
  const segs=[{de:'Inspektion',en:'Inspection',a:lead?F(ms[0].t0):F(r.start||0),b:lead?F(ms[lead-1].t1)+1:F(r.start||0)+1}];const segOf=new Array(ms.length).fill(0);
  for(const sg of (r.segs||[])){const from=Math.max(sg.from,lead),to=sg.to;if(to<=from)continue;segs.push({de:sg.de,en:sg.en,a:F(ms[from].t0),b:Math.max(F(ms[to-1].t1),F(ms[to-1].t0)+1)});for(let i=from;i<to;i++)segOf[i]=segs.length-1}
  const moves=ms.map((x,i)=>({m:x.m,a:F(x.t0),b:Math.max(F(x.t1),F(x.t0)+1),seg:segOf[i]}));
  const nf=Math.ceil(M.dur*30)+1;const tr=r.track||[];const track=[];
- for(let i=0;i<nf;i++){const j=Math.round(i/30*10);const g=tr[Math.min(tr.length-1,j)];track.push(g&&g.cx!=null?[g.cx*sx,g.cy*sx,g.ux*sx,g.uy*sx,g.vx*sx,g.vy*sx,g.ok?0.75:0.35].map(v=>Math.round(v*10)/10):[0,0,0,0,0,0,0])}
+ for(let i=0;i<nf;i++){const j=Math.round(i/30*10);const g=tr[Math.min(tr.length-1,j)];track.push(g&&g.cx!=null?[g.cx*sx,g.cy*sx,g.ux*sx,g.uy*sx,g.vx*sx,g.vy*sx,g.q!=null?g.q:(g.ok?0.75:0.35)].map(v=>Math.round(v*100)/100).concat([(g.cells||[]).map(c=>c<0?'-':'wyrogb'[c]).join('')]):[0,0,0,0,0,0,0,''])}
  const stm=ms.filter(x=>!/^[xyz]/.test(x.m)).length;const time=M.time||Math.max(0,(r.end||0)-(r.start||0));const timeSrc=M.time?(M.tsrc||'typed'):'estimate';
  const noS=r.error==='noscramble';const bad=noS||!r.solvedOk||!stm;
- const warn=bad?{h:{de:noS?'Keine Züge erkannt':'Erkennung unsicher',en:noS?'No moves detected':'Recognition uncertain'},t:{de:noS?'Ohne Scramble kann die Beta im Moment noch keine Züge bestimmen. Angezeigt werden nur Video, Start, Ende und Zeit.':'Die Erkennung ist nicht bis zum gelösten Würfel gekommen. Die Züge unten sind nicht verlässlich.',en:noS?'Without a scramble the beta cannot determine moves yet. Only video, start, end and time are shown.':'Recognition did not reach the solved cube. The moves below are not reliable.'}}:null;
- const how={de:'Automatische Erkennung (Beta) im Browser: '+(noS?'ohne Scramble, daher nur Start und Ende aus der Bewegung im Video.':'mit Scramble, die Suche verfolgt die Oberseite Frame für Frame (10 pro Sekunde) und testet alle passenden Züge.')+' Zeit: '+(timeSrc==='estimate'?'aus dem Video geschätzt.':timeSrc==='session'?'aus deiner NOBTIME-Session.':'von dir eingetippt.'),
-  en:'Automatic recognition (beta) in the browser: '+(noS?'without a scramble, so only start and end from motion in the video.':'with a scramble, the search follows the top face frame by frame (10 per second) and tests all matching moves.')+' Time: '+(timeSrc==='estimate'?'estimated from the video.':timeSrc==='session'?'from your NOBTIME session.':'typed by you.')};
+ const warn=bad?{h:{de:noS?'Keine Züge erkannt':'Erkennung unsicher',en:noS?'No moves detected':'Recognition uncertain'},t:{de:noS?'Ohne Scramble hat die KI den Würfel getrackt und die Sticker gelesen (siehe Overlay im Video), kann daraus aber noch keine Züge bestimmen.':'Die Erkennung ist nicht bis zum gelösten Würfel gekommen. Die Züge unten sind nicht verlässlich.',en:noS?'Without a scramble the AI tracked the cube and read the stickers (see the overlay in the video), but cannot determine moves from that yet.':'Recognition did not reach the solved cube. The moves below are not reliable.'}}:null;
+ const how={de:'Automatische Erkennung (Beta) auf deinem Gerät: Die KI hat den gelösten Würfel am Ende gesucht, daraus Stickergröße und Logo gelernt und dann in jedem Frame (10 pro Sekunde) die Oberseite gesucht und die Sticker gelesen ('+Math.round((r.coverage||0)*100)+' % der Frames gut lesbar). '+(noS?'Ohne Scramble werden Züge noch nicht bestimmt.':'Mit dem Scramble wurden dann die Züge gesucht, die zu den gelesenen Stickern passen.')+' Zeit: '+(timeSrc==='estimate'?'aus dem Video geschätzt.':timeSrc==='session'?'aus deiner NOBTIME-Session.':'von dir eingetippt.'),
+  en:'Automatic recognition (beta) on your device: the AI found the solved cube at the end, learned sticker size and logo from it and then searched the top face in every frame (10 per second) and read the stickers ('+Math.round((r.coverage||0)*100)+' % of frames readable). '+(noS?'Without a scramble moves are not determined yet.':'With the scramble it then searched the moves that match the read stickers.')+' Time: '+(timeSrc==='estimate'?'estimated from the video.':timeSrc==='session'?'from your NOBTIME session.':'typed by you.')};
  const sure=segs.map((_,i)=>i===0?null:(r.solvedOk?'mittel':'niedrig'));
  const notes=noS?{de:'Ohne Scramble: nur Start, Ende und Zeit. Züge brauchen im Moment einen Scramble.',en:'Without a scramble: only start, end and time. Moves need a scramble for now.'}
   :{de:'Beta, automatisch erkannt. '+(r.solvedOk?'Die Züge führen zum gelösten Würfel, einzelne Züge können trotzdem falsch sein.':'Die Erkennung hat den gelösten Würfel nicht sicher erreicht, die Züge sind unsicher.')+' Rechenzeit '+Math.round((r.ms||0)/1000)+' s.',
    en:'Beta, detected automatically. '+(r.solvedOk?'The moves lead to the solved cube, single moves can still be wrong.':'Recognition did not reliably reach the solved cube, moves are uncertain.')+' Compute time '+Math.round((r.ms||0)/1000)+' s.'};
  return {D:{title:'Rekonstruktion',status:'beta',warn,how,timeSrc,solvedOk:!bad,vw:M.vw,vh:M.vh,time,f0:F(r.start||0),k:1/30,nframes:nf,scramble:M.scr||'',scrNet:r.scrNet||(r.states||[])[0],states:r.states&&r.states.length?r.states:['wwwwwwwwwrrrrrrrrrgggggggggyyyyyyyyyooooooooobbbbbbbbb'],moves,segs,track,sure,notes},stm,time}}
-async function rxRun(){if(!RX.file)return;RX.busy=true;rxShell(`<h2>${T('Rekonstruktion läuft','Reconstructing')}<span class="rxbeta">BETA</span></h2><div class="rxc" style="margin-top:0"><div id="rxpl"></div><div class="rxbar"><div id="rxbar"></div></div><div class="rxh">${T('Bitte die App offen lassen. Das kann bei langen Videos ein paar Minuten dauern.','Please keep the app open. Long videos can take a few minutes.')}</div></div>`);rxProg('read',0);
- let M;try{M=await rxFrames(RX.file,p=>rxProg('read',p))}catch(e){if(!RX.busy)return;rxFail(T('Das Video konnte nicht gelesen werden.','The video could not be read.'));return}
- M.scr=RX.scr;M.time=RX.time;M.tsrc=RX.tsrc;rxProg('beam',0);
- const wk=new Worker('/recon-engine.js');RX.wk=wk;
- const r=await new Promise(res=>{wk.onmessage=e=>{const d=e.data;if(d.type==='progress')rxProg(d.ph==='steps'?'steps':'beam',d.p);else{res(d)}};wk.onerror=e=>res({type:'error',msg:String(e.message||e)});
-  wk.postMessage({frames:M.frames,w:M.w,h:M.h,scramble:M.scr||'',opt:{}},M.frames.map(f=>f.px.buffer))});
- wk.terminate();RX.wk=null;if(!RX.busy)return;
- if(r.type!=='done'){rxFail(T('Bei der Erkennung ist ein Fehler passiert.','Recognition failed.')+' '+esc(r.msg||''));return}
- rxProg('steps',1);const B=rxBuild(r.r,M);const id=Date.now().toString(36);const d=new Date();
- const item={id,created:Date.now(),title:T('Solve vom','Solve from')+' '+d.toLocaleDateString(),time:B.time,stm:B.stm,scramble:M.scr||'',solvedOk:!!r.r.solvedOk,thumb:M.thumb,D:B.D,video:RX.file};
- try{await rxPut(item)}catch(e){try{delete item.video;await rxPut(item)}catch(e2){}}
- RX.busy=false;await rxLoad();rxOpen(id,item)}
+async function rxRun(){if(!RX.file)return;RX.busy=true;
+ rxShell(`<h2>${T('Rekonstruktion läuft','Reconstructing')}<span class="rxbeta">BETA</span></h2><div class="rxc" style="margin-top:0"><div id="rxpl"></div><div class="rxbar"><div id="rxbar"></div></div><div class="rxh" id="rxinfo"></div><div class="rxh">${T('Bitte die App offen lassen. Die KI schaut sich jeden Frame an, das dauert ein paar Minuten.','Please keep the app open. The AI looks at every frame, this takes a few minutes.')}</div></div>`);
+ const rows=[['prep',T('Video öffnen, gelösten Würfel am Ende finden','Open video, find the solved cube at the end')],['track',T('Würfel in jedem Frame suchen und Sticker lesen','Find the cube in every frame and read stickers')],['moves',T('Züge suchen','Searching moves')],['steps',T('Schritte erkennen','Detecting steps')]];
+ const prog=(k,p,info)=>{const i=rows.findIndex(r=>r[0]===k);const el=q('#rxpl');if(el)el.innerHTML=rows.map(([kk,n],j)=>`<div class="rxpr"><i class="${j<i?'ok':j===i?'run':'w'}">${j<i?'&#10003;':''}</i><span>${n}</span><small>${j===i&&p!=null?Math.round(p*100)+' %':''}</small></div>`).join('');const b=q('#rxbar');if(b)b.style.width=Math.round((i+(p||0))/rows.length*100)+'%';if(info!=null){const f=q('#rxinfo');if(f)f.textContent=info}};
+ prog('prep',0);let V;try{V=await rxVideo(RX.file)}catch(e){rxFail(T('Das Video konnte nicht gelesen werden.','The video could not be read.'));return}
+ const wk=new Worker('/recon-engine.js?v=2');RX.wk=wk;let waiter=null;wk.onmessage=e=>{const d=e.data;if(d.type==='progress'){prog(d.ph==='steps'?'steps':'moves',d.p);return}if(waiter){const w=waiter;waiter=null;w(d)}};wk.onerror=e=>{if(waiter){const w=waiter;waiter=null;w({type:'error',msg:String(e.message||e)})}};
+ const call=(msg,tr)=>new Promise(res=>{waiter=res;wk.postMessage(msg,tr||[])});
+ try{const N=24;const samples=[];for(let i=0;i<N;i++){const px=await V.grab(V.dur*(i+0.5)/N);samples.push(px.buffer);prog('prep',i/N);if(!RX.busy)return}
+  const endPx=await V.grab(Math.max(0,V.dur-0.08));const tc=document.createElement('canvas');tc.width=tc.height=160;const m=Math.min(V.vw,V.vh);tc.getContext('2d').drawImage(V.v,(V.vw-m)/2,(V.vh-m)/2,m,m,0,0,160,160);const thumb=tc.toDataURL('image/jpeg',0.7);
+  const pr=await call({cmd:'prepare',w:V.w,h:V.h,samples,end:endPx.buffer},[...samples,endPx.buffer]);if(pr.type==='error')throw new Error(pr.msg);
+  const FPS=10,n=Math.floor(V.dur*FPS);const t1=Date.now();
+  for(let i=0;i<n;i++){if(!RX.busy){wk.terminate();return}const px=await V.grab(i/FPS);const r=await call({cmd:'frame',px:px.buffer,t:i/FPS,i},[px.buffer]);if(r.type==='error')throw new Error(r.msg);
+   const el=(Date.now()-t1)/1000,rest=Math.round(el/(i+1)*(n-i-1));prog('track',i/n,T('Frame','Frame')+' '+(i+1)+' / '+n+' · '+T('noch etwa','about')+' '+(rest>=60?Math.floor(rest/60)+' min ':'')+(rest%60)+' s'+T(' übrig',' left'))}
+  prog('moves',0,'');const M={w:V.w,h:V.h,vw:V.vw,vh:V.vh,dur:V.dur,scr:RX.scr,time:RX.time,tsrc:RX.tsrc,thumb};
+  const res=await call({cmd:'finish',scramble:RX.scr||''});wk.terminate();RX.wk=null;URL.revokeObjectURL(V.url);if(!RX.busy)return;
+  if(res.type!=='done')throw new Error(res.msg||'');
+  prog('steps',1);const B=rxBuild(res.r,M);const id=Date.now().toString(36);const d=new Date();
+  const item={id,created:Date.now(),title:T('Solve vom','Solve from')+' '+d.toLocaleDateString(),time:B.time,stm:B.stm,scramble:RX.scr||'',solvedOk:!!res.r.solvedOk,thumb,D:B.D,video:RX.file};
+  try{await rxPut(item)}catch(e){try{delete item.video;await rxPut(item)}catch(e2){}}
+  RX.busy=false;await rxLoad();rxOpen(id,item)}
+ catch(e){try{wk.terminate()}catch(_){}RX.wk=null;if(RX.busy)rxFail(T('Bei der Erkennung ist ein Fehler passiert.','Recognition failed.')+' '+esc(String(e.message||e).slice(0,160)))}}
 function rxFail(msg){RX.busy=false;rxShell(`<h2>${T('Rekonstruktion','Reconstruction')}<span class="rxbeta">BETA</span></h2><div class="rxc" style="margin-top:0"><div class="rxh" style="margin:0">${msg}</div></div><button class="rxgo" data-rxadd="1">${T('Nochmal versuchen','Try again')}</button>`)}
 async function rxOpen(id,it){const item=it||await rxGet(id);if(!item)return;let ov=q('#rcov');if(!ov){ov=document.createElement('div');ov.id='rcov';document.body.appendChild(ov)}
  ov.innerHTML=`<div class="rcld">${T('Lade ...','Loading ...')}</div><button class="rcx" aria-label="close">&#215;</button>`;ov.querySelector('.rcx').onclick=rxClose;
