@@ -3893,7 +3893,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v281';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v282';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -7028,18 +7028,20 @@ function rxHtml(){const L=RX.items||[];return`<button class="rxnew" data-rxadd="
 function rxClose(){const o=q('#rcov');if(o)o.remove();if(RX.url){URL.revokeObjectURL(RX.url);RX.url=null}RX.busy=false}
 function rxShell(inner){let ov=q('#rcov');if(!ov){ov=document.createElement('div');ov.id='rcov';document.body.appendChild(ov)}ov.innerHTML=`<div id="rxs">${inner}</div><button class="rcx" aria-label="close">&#215;</button>`;ov.querySelector('.rcx').onclick=()=>{if(RX.busy&&!confirm(T('Erkennung abbrechen?','Cancel recognition?')))return;if(RX.wk){RX.wk.terminate();RX.wk=null}rxClose()};return ov}
 function rxRecent(){try{return (solves||[]).filter(x=>x&&x.s&&x.t).slice(-6).reverse()}catch(e){return[]}}
-function rxAdd(){RX.file=null;RX.scr='';RX.time=0;const rec=rxRecent();
+function rxAdd(){RX.file=null;RX.scr='';RX.time=0;RX.tsrc='';const rec=rxRecent();
  rxShell(`<h2>${T('Solve hinzufügen','Add solve')}<span class="rxbeta">BETA</span></h2>
  <div class="rxc" style="margin-top:0"><div class="rxl"><span>Video</span><span>${T('bleibt auf deinem Gerät','stays on your device')}</span></div><label class="rxpick" id="rxpk">${T('Video auswählen','Choose video')}<input type="file" accept="video/*" id="rxfile" hidden></label><video id="rxv" playsinline muted controls hidden></video></div>
  <div class="rxc"><div class="rxl"><span>Scramble</span><span style="color:#2fd4ff">${T('optional','optional')}</span></div><textarea id="rxscr" placeholder="${T('Scramble einfügen','Paste scramble')}"></textarea>
  ${rec.length?`<div class="rxch">${rec.map((x,i)=>`<button data-rxs="${i}">${T('Aus Session','From session')}: ${(x.t/1000).toFixed(2)}</button>`).join('')}</div>`:''}
  <div class="rxh">${T('Mit Scramble wird jeder Zug gesucht. <b>Ohne Scramble gibt es im Moment nur die Zeit, noch keine Züge.</b>','With a scramble every move is searched. <b>Without a scramble there is only the time for now, no moves yet.</b>')}</div>
+ <div class="rxc"><div class="rxl"><span>${T('Zeit','Time')}</span><span style="color:#2fd4ff">${T('optional','optional')}</span></div><input id="rxtime" inputmode="decimal" placeholder="${T('z. B. 9.786','e.g. 9.786')}" style="width:100%;box-sizing:border-box;background:rgba(0,0,0,.25);border:1px solid rgba(140,170,255,.15);border-radius:12px;padding:11px 12px;color:#dfe7fb;font:600 16px 'JetBrains Mono',monospace"><div class="rxh">${T('Wenn du die Zeit vom Timer eintippst, wird genau die verwendet. Sonst wird sie aus dem Video geschätzt und so markiert.','If you type the time from your timer, exactly that is used. Otherwise it is estimated from the video and marked as such.')}</div></div>
  <div class="rxh">${T('Start und Ende erkennt die App selbst. Beta: Die Erkennung ist noch ungenau, am besten mit Kamera von oben.','Start and end are detected automatically. Beta: recognition is still rough, top-down camera works best.')}</div></div>
  <button class="rxgo" id="rxgo" disabled>${T('Rekonstruieren','Reconstruct')}</button>`);
  const fi=q('#rxfile'),v=q('#rxv'),go=q('#rxgo'),ta=q('#rxscr');
  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;RX.file=f;if(RX.url)URL.revokeObjectURL(RX.url);RX.url=URL.createObjectURL(f);v.src=RX.url;v.hidden=false;q('#rxpk').hidden=true;go.disabled=false};
- document.querySelectorAll('[data-rxs]').forEach(b=>b.onclick=()=>{const x=rec[+b.dataset.rxs];ta.value=x.s;RX.time=x.t/1000;document.querySelectorAll('[data-rxs]').forEach(c=>c.classList.toggle('on',c===b))});
- ta.oninput=()=>{RX.time=0;document.querySelectorAll('[data-rxs]').forEach(c=>c.classList.remove('on'))};
+ const ti=q('#rxtime');ti.oninput=()=>{const v=parseFloat(ti.value.replace(',','.'));RX.time=v>0?v:0;RX.tsrc=v>0?'typed':''};
+ document.querySelectorAll('[data-rxs]').forEach(b=>b.onclick=()=>{const x=rec[+b.dataset.rxs];ta.value=x.s;RX.time=x.t/1000;RX.tsrc='session';ti.value=(x.t/1000).toFixed(3);document.querySelectorAll('[data-rxs]').forEach(c=>c.classList.toggle('on',c===b))});
+ ta.oninput=()=>{if(RX.tsrc==='session'){RX.time=0;RX.tsrc='';q('#rxtime').value=''}document.querySelectorAll('[data-rxs]').forEach(c=>c.classList.remove('on'))};
  go.onclick=()=>{RX.scr=ta.value.trim().replace(/\s+/g,' ');rxRun()}}
 function rxProg(step,p){const rows=[[T('Video lesen','Reading video'),'read'],[T('Würfel finden und Züge verfolgen','Finding cube and tracking moves'),'beam'],[T('Schritte erkennen','Detecting steps'),'steps']];const order=rows.map(r=>r[1]);const cur=order.indexOf(step);
  const el=q('#rxpl');if(!el)return;el.innerHTML=rows.map(([n,k],i)=>`<div class="rxpr"><i class="${i<cur?'ok':i===cur?'run':'w'}">${i<cur?'&#10003;':''}</i><span>${n}</span><small>${i===cur?Math.round(p*100)+' %':''}</small></div>`).join('');
@@ -7058,15 +7060,19 @@ function rxBuild(r,M){const F=t=>Math.round(t*30)+1;const sx=M.vw/M.w;const ms=r
  const moves=ms.map((x,i)=>({m:x.m,a:F(x.t0),b:Math.max(F(x.t1),F(x.t0)+1),seg:segOf[i]}));
  const nf=Math.ceil(M.dur*30)+1;const tr=r.track||[];const track=[];
  for(let i=0;i<nf;i++){const j=Math.round(i/30*10);const g=tr[Math.min(tr.length-1,j)];track.push(g&&g.cx!=null?[g.cx*sx,g.cy*sx,g.ux*sx,g.uy*sx,g.vx*sx,g.vy*sx,g.ok?0.75:0.35].map(v=>Math.round(v*10)/10):[0,0,0,0,0,0,0])}
- const stm=ms.filter(x=>!/^[xyz]/.test(x.m)).length;const time=M.time||Math.max(0,(r.end||0)-(r.start||0));
+ const stm=ms.filter(x=>!/^[xyz]/.test(x.m)).length;const time=M.time||Math.max(0,(r.end||0)-(r.start||0));const timeSrc=M.time?(M.tsrc||'typed'):'estimate';
+ const noS=r.error==='noscramble';const bad=noS||!r.solvedOk||!stm;
+ const warn=bad?{h:{de:noS?'Keine Züge erkannt':'Erkennung unsicher',en:noS?'No moves detected':'Recognition uncertain'},t:{de:noS?'Ohne Scramble kann die Beta im Moment noch keine Züge bestimmen. Angezeigt werden nur Video, Start, Ende und Zeit.':'Die Erkennung ist nicht bis zum gelösten Würfel gekommen. Die Züge unten sind nicht verlässlich.',en:noS?'Without a scramble the beta cannot determine moves yet. Only video, start, end and time are shown.':'Recognition did not reach the solved cube. The moves below are not reliable.'}}:null;
+ const how={de:'Automatische Erkennung (Beta) im Browser: '+(noS?'ohne Scramble, daher nur Start und Ende aus der Bewegung im Video.':'mit Scramble, die Suche verfolgt die Oberseite Frame für Frame (10 pro Sekunde) und testet alle passenden Züge.')+' Zeit: '+(timeSrc==='estimate'?'aus dem Video geschätzt.':timeSrc==='session'?'aus deiner NOBTIME-Session.':'von dir eingetippt.'),
+  en:'Automatic recognition (beta) in the browser: '+(noS?'without a scramble, so only start and end from motion in the video.':'with a scramble, the search follows the top face frame by frame (10 per second) and tests all matching moves.')+' Time: '+(timeSrc==='estimate'?'estimated from the video.':timeSrc==='session'?'from your NOBTIME session.':'typed by you.')};
  const sure=segs.map((_,i)=>i===0?null:(r.solvedOk?'mittel':'niedrig'));
- const notes=r.error==='noscramble'?{de:'Ohne Scramble: nur Start, Ende und Zeit. Züge brauchen im Moment einen Scramble.',en:'Without a scramble: only start, end and time. Moves need a scramble for now.'}
+ const notes=noS?{de:'Ohne Scramble: nur Start, Ende und Zeit. Züge brauchen im Moment einen Scramble.',en:'Without a scramble: only start, end and time. Moves need a scramble for now.'}
   :{de:'Beta, automatisch erkannt. '+(r.solvedOk?'Die Züge führen zum gelösten Würfel, einzelne Züge können trotzdem falsch sein.':'Die Erkennung hat den gelösten Würfel nicht sicher erreicht, die Züge sind unsicher.')+' Rechenzeit '+Math.round((r.ms||0)/1000)+' s.',
    en:'Beta, detected automatically. '+(r.solvedOk?'The moves lead to the solved cube, single moves can still be wrong.':'Recognition did not reliably reach the solved cube, moves are uncertain.')+' Compute time '+Math.round((r.ms||0)/1000)+' s.'};
- return {D:{title:'Rekonstruktion',status:'beta',vw:M.vw,vh:M.vh,time,f0:F(r.start||0),k:1/30,nframes:nf,scramble:M.scr||'',scrNet:r.scrNet||(r.states||[])[0],states:r.states&&r.states.length?r.states:['wwwwwwwwwrrrrrrrrrgggggggggyyyyyyyyyooooooooobbbbbbbbb'],moves,segs,track,sure,notes},stm,time}}
+ return {D:{title:'Rekonstruktion',status:'beta',warn,how,timeSrc,solvedOk:!bad,vw:M.vw,vh:M.vh,time,f0:F(r.start||0),k:1/30,nframes:nf,scramble:M.scr||'',scrNet:r.scrNet||(r.states||[])[0],states:r.states&&r.states.length?r.states:['wwwwwwwwwrrrrrrrrrgggggggggyyyyyyyyyooooooooobbbbbbbbb'],moves,segs,track,sure,notes},stm,time}}
 async function rxRun(){if(!RX.file)return;RX.busy=true;rxShell(`<h2>${T('Rekonstruktion läuft','Reconstructing')}<span class="rxbeta">BETA</span></h2><div class="rxc" style="margin-top:0"><div id="rxpl"></div><div class="rxbar"><div id="rxbar"></div></div><div class="rxh">${T('Bitte die App offen lassen. Das kann bei langen Videos ein paar Minuten dauern.','Please keep the app open. Long videos can take a few minutes.')}</div></div>`);rxProg('read',0);
  let M;try{M=await rxFrames(RX.file,p=>rxProg('read',p))}catch(e){if(!RX.busy)return;rxFail(T('Das Video konnte nicht gelesen werden.','The video could not be read.'));return}
- M.scr=RX.scr;M.time=RX.time;rxProg('beam',0);
+ M.scr=RX.scr;M.time=RX.time;M.tsrc=RX.tsrc;rxProg('beam',0);
  const wk=new Worker('/recon-engine.js');RX.wk=wk;
  const r=await new Promise(res=>{wk.onmessage=e=>{const d=e.data;if(d.type==='progress')rxProg(d.ph==='steps'?'steps':'beam',d.p);else{res(d)}};wk.onerror=e=>res({type:'error',msg:String(e.message||e)});
   wk.postMessage({frames:M.frames,w:M.w,h:M.h,scramble:M.scr||'',opt:{}},M.frames.map(f=>f.px.buffer))});

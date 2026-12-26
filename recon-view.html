@@ -96,6 +96,7 @@ video,canvas.ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cove
  </div>
  <div class="scrub" id="scrub"><div class="bands" id="bands"></div><div class="ph" id="ph"></div></div>
 
+ <div class="card" id="warn" style="display:none;border-color:rgba(255,181,71,.45);background:rgba(255,181,71,.08)"><h3><span style="color:#ffb547" id="warnh"></span></h3><p class="note" id="warnt"></p></div>
  <div class="card">
   <h3><span data-t="result">Ergebnis</span><span class="mono" style="color:var(--ac2)">CFOP</span></h3>
   <div class="res"><div class="big" id="time"></div></div>
@@ -139,7 +140,7 @@ en:{recon:'Reconstruction',ovl:'Overlay',result:'Result',moves:'Moves',exec:'Exe
 how:'The solve was reconstructed <b>backwards from the solved end</b>: first the last layer (OLL 25, T-perm) over all 62,208 LL states, then every F2L pair and the cross step by step, checked against the visible stickers in many frames. That gives the full start state and the scramble (random-state, 21 moves). The overlay finds the top face in each frame from the expected colours and the centre logo. During strong tilts or when hands cover the cube it is uncertain and drawn dashed. Move timings are read from the video and partly estimated (OLL and PLL spread evenly).'}};
 let L=(navigator.language||'de').startsWith('de')?'de':'en';
 const t=k=>TX[L][k]||k;
-function applyLang(){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.getElementById('how').innerHTML=t('how')+(D.notes?'<br><br><b>'+(L==='de'?'Hinweise':'Notes')+':</b> '+D.notes[L]:'');document.getElementById('lang').textContent=L==='de'?'EN':'DE';document.documentElement.lang=L;renderSol();}
+function applyLang(){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.getElementById('how').innerHTML=(D.how?D.how[L]:t('how'))+(D.notes?'<br><br><b>'+(L==='de'?'Hinweise':'Notes')+':</b> '+D.notes[L]:'');document.getElementById('lang').textContent=L==='de'?'EN':'DE';document.documentElement.lang=L;renderSol();}
 const COL={w:'#f4f6fb',y:'#ffd21f',r:'#ec2f3e',o:'#ff8a1f',g:'#1fd16b',b:'#2f6bff'};
 const RGB={w:[244,246,251],y:[255,210,31],r:[236,47,62],o:[255,138,31],g:[31,209,107],b:[47,107,255]};
 const FPS=30,v=document.getElementById('v'),cv=document.getElementById('ov'),cx=cv.getContext('2d');
@@ -199,7 +200,7 @@ function draw(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(cv
   cx.globalAlpha=1}
  // HUD
  const si=segOf(f);document.getElementById('cseg').textContent=si<0?'-':(si===0?t('insp'):(L==='de'?SG[si].de:SG[si].en));
- const mi=curMove(f);const done=moveIdx(f);const cm=document.getElementById('cmv');cm.textContent=mi>=0?MV[mi].m:(done>=MV.length?(L==='de'?'Gelöst':'Solved'):(done>0?MV[done-1].m:'-'));cm.style.opacity=mi>=0||done>=MV.length?1:.45;
+ const mi=curMove(f);const done=moveIdx(f);const cm=document.getElementById('cmv');cm.textContent=mi>=0?MV[mi].m:(done>=MV.length&&MV.length&&D.solvedOk!==false?(L==='de'?'Gelöst':'Solved'):(done>0?MV[done-1].m:'-'));cm.style.opacity=mi>=0||done>=MV.length?1:.45;
  document.getElementById('clk').textContent=fmtT(Math.min(D.time,tSolve(f)));
  document.querySelectorAll('.sg').forEach((e,i)=>e.classList.toggle('on',i===si));
  MV.forEach((m,i)=>{const e=document.getElementById('m'+i);if(e){e.className=i===mi?'now':(i<done?'done':'')}});
@@ -223,7 +224,8 @@ let drag=false;sc.addEventListener('pointerdown',e=>{drag=true;v.pause();seek(e)
 document.getElementById('cpy').onclick=e=>{navigator.clipboard&&navigator.clipboard.writeText(D.scramble);e.target.textContent=t('copied');setTimeout(()=>e.target.textContent=t('copy'),1400)};
 document.getElementById('lang').onclick=()=>{L=L==='de'?'en':'de';applyLang()};
 // static
-document.getElementById('time').textContent=D.time.toFixed(3);
+document.getElementById('time').textContent=D.time.toFixed(D.timeSrc==='estimate'?2:3)+(D.timeSrc==='estimate'?(L==='de'?' (geschätzt)':' (estimated)'):'');
+if(D.warn){const W=document.getElementById('warn');W.style.display='block';document.getElementById('warnh').textContent=D.warn.h[L];document.getElementById('warnt').textContent=D.warn.t[L]}
 const stm=MV.filter(m=>!/^[xyz]/.test(m.m)).length;document.getElementById('smv').textContent=stm+' STM';
 document.getElementById('stps').textContent=(stm/D.time).toFixed(2);
 const exe=SG.slice(1).reduce((s,g)=>s+tSolve(g.b)-tSolve(g.a),0);document.getElementById('sexe').textContent=exe.toFixed(2)+'s';
