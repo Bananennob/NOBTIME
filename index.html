@@ -3893,7 +3893,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v280';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v281';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -5280,6 +5280,28 @@ if(document.readyState=='complete')setTimeout(install,260);else addEventListener
 .ttadm .ttprev{display:flex;gap:12px;align-items:center;margin:10px 0}.ttadm .ttprev img{width:60px;height:80px;object-fit:cover;border-radius:8px;background:#111}
 #adw[data-t=tt] .adsec[data-s=tt]{display:block}#adw[data-t=rc] .adsec[data-s=rc]{display:block}
 .rcl{display:flex;flex-direction:column;gap:10px;margin-top:8px}.rci{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(140,170,255,.16);border-radius:16px;padding:10px;color:inherit;font:inherit;cursor:pointer}.rci img,.rci i.ph{width:64px;height:64px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.06);flex:none}.rci b{display:block;font-size:14px}.rci .rct{font:700 20px 'JetBrains Mono',monospace}.rci small{display:block;opacity:.65;font-size:11.5px;margin-top:2px;line-height:1.35}.rcst{font:600 10px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:6px;background:rgba(255,181,71,.15);color:#ffb547;margin-left:6px}.rcst.pub{background:rgba(74,222,128,.15);color:#4ade80}.rcsg{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.rcsg em{font:600 10px 'JetBrains Mono',monospace;font-style:normal;padding:2px 6px;border-radius:6px}.rcsg .h{background:rgba(74,222,128,.13);color:#4ade80}.rcsg .m{background:rgba(255,181,71,.13);color:#ffb547}.rcsg .n{background:rgba(255,90,90,.13);color:#ff6b6b}
+.rxnew{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border:0;border-radius:15px;background:linear-gradient(135deg,#4d8dff,#2fd4ff);color:#04122e;font:700 15px inherit;font-family:inherit;margin:4px 0 6px;cursor:pointer}
+.rxbeta{font:600 10px 'JetBrains Mono',monospace;color:#ffb547;border:1px solid rgba(255,181,71,.45);border-radius:999px;padding:2px 7px;margin-left:6px;letter-spacing:.06em}
+#rxs{position:absolute;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 110px);background:radial-gradient(120% 60% at 50% -10%,#14275a 0,#0a1331 50%,#060a1a 100%);color:#eef2fb;font-family:'Space Grotesk',system-ui,sans-serif}
+#rxs h2{font-size:19px;margin:4px 50px 14px 0;display:flex;align-items:center}
+#rxs .rxc{background:rgba(120,150,255,.07);border:1px solid rgba(140,170,255,.15);border-radius:18px;padding:14px;margin-top:12px}
+#rxs .rxl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#8a97b5;font-weight:600;margin-bottom:9px;display:flex;justify-content:space-between}
+#rxs video{width:100%;max-height:44vh;border-radius:16px;background:#000;display:block;object-fit:contain}
+#rxs .rxpick{display:flex;align-items:center;justify-content:center;height:150px;border:1.5px dashed rgba(140,170,255,.35);border-radius:16px;color:#8a97b5;font-size:14px;cursor:pointer;text-align:center;padding:10px}
+#rxs textarea{width:100%;min-height:70px;resize:vertical;background:rgba(0,0,0,.25);border:1px solid rgba(140,170,255,.15);border-radius:12px;padding:10px 12px;color:#dfe7fb;font:600 13.5px/1.55 'JetBrains Mono',monospace;box-sizing:border-box}
+#rxs .rxch{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+#rxs .rxch button{font:600 12px inherit;font-family:inherit;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(140,170,255,.15);color:#cfd9f2}
+#rxs .rxch button.on{background:rgba(47,212,255,.12);border-color:rgba(47,212,255,.45);color:#2fd4ff}
+#rxs .rxh{font-size:12.5px;color:#9aa6c4;line-height:1.5;margin-top:9px}#rxs .rxh b{color:#ffb547}
+#rxs .rxgo{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#4d8dff,#2fd4ff);color:#04122e;font:700 16px inherit;font-family:inherit;box-shadow:0 10px 30px rgba(47,212,255,.25)}
+#rxs .rxgo:disabled{opacity:.4}
+#rxs .rxpr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(140,170,255,.08);font-size:13.5px}
+#rxs .rxpr:last-child{border:0}#rxs .rxpr span{flex:1}#rxs .rxpr small{font:600 11px 'JetBrains Mono',monospace;color:#8a97b5}
+#rxs .rxpr i{width:18px;height:18px;border-radius:50%;flex:none;font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}
+#rxs .rxpr i.ok{background:rgba(74,222,128,.15);color:#4ade80}#rxs .rxpr i.run{border:2px solid #2fd4ff;border-right-color:transparent;animation:rxsp 1s linear infinite}#rxs .rxpr i.w{border:1.5px solid #3a4566}
+@keyframes rxsp{to{transform:rotate(360deg)}}
+#rxs .rxbar{height:6px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:8px}#rxs .rxbar div{height:100%;width:0;background:linear-gradient(90deg,#4d8dff,#2fd4ff);transition:width .3s}
+.rci .rxdel{margin-left:auto;align-self:flex-start;background:none;border:0;color:#8a97b5;font-size:18px;padding:0 4px}
 #rcov{position:fixed;inset:0;z-index:9999;background:#060a1a;display:flex;flex-direction:column}#rcov iframe{flex:1;border:0;width:100%}#rcov .rcx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:2;width:38px;height:38px;border-radius:12px;border:1px solid rgba(140,170,255,.25);background:rgba(6,10,26,.75);color:#fff;font-size:20px;line-height:1}#rcov .rcld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8a97b5;font:600 13px 'JetBrains Mono',monospace}
 </style>
 
@@ -6993,10 +7015,78 @@ async function adExtra(){try{const[a,b]=await Promise.all([api('GET','/api/admin
 function paintAd(){const w=q('#adw');if(!w)return;w.dataset.t=ADT;const t=q('#adtw');if(t)t.innerHTML=tabsHtml();const r=q('#adrep');if(r)r.innerHTML=repAdm();const e=q('#aderr');if(e)e.innerHTML=errAdm();const n=q('#adann');if(n&&!n.contains(document.activeElement))n.innerHTML=annAdm()}
 if(typeof cmAdmin=='function'){const o=cmAdmin;cmAdmin=function(){const H=o.apply(this,arguments);const m=H.match(/^<div id="adfbw">[\s\S]*?<\/div>(?=<div class="cmm" id="ads">)/);const fb=m?m[0]:'',rest=m?H.slice(fb.length):H;
  return`<div class="chips adcl"><button class="chip on" data-adclaude>${T('Feedback und Fehler für Claude kopieren','Copy feedback and errors for Claude')}</button></div><div id="adtw">${tabsHtml()}</div><div id="adw" data-t="${ADT}"><div class="adsec" data-s="u">${rest}</div><div class="adsec" data-s="fb">${fb}</div><div class="adsec" data-s="rep"><div class="cmk">${T('Gemeldete Nachrichten','Reported messages')}</div><div id="adrep">${repAdm()}</div></div><div class="adsec" data-s="err"><div class="cmk">${T('Fehler aus der App','Errors from the app')}</div><div id="aderr">${errAdm()}</div></div><div class="adsec" data-s="ann"><div id="adann">${annAdm()}</div></div><div class="adsec" data-s="dc"><div id="addc">${dcAdm()}</div></div><div class="adsec" data-s="tt"><div id="adtt">${window.ttAdm?ttAdm():''}</div></div></div>`}}
+/* v281: Reconstruct Beta (nur Admin): Video rein, Scramble optional, Erkennung im Browser */
+const RX={db:null,items:null,file:null,scr:'',time:0,busy:false};
+function rxDB(){return new Promise((res,rej)=>{if(RX.db)return res(RX.db);const r=indexedDB.open('nt-recon',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>{RX.db=r.result;res(RX.db)};r.onerror=()=>rej(r.error)})}
+async function rxAll(){try{const db=await rxDB();return await new Promise(res=>{const q=db.transaction('s').objectStore('s').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])})}catch(e){return[]}}
+async function rxGet(id){const db=await rxDB();return new Promise(res=>{const q=db.transaction('s').objectStore('s').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}
+async function rxPut(o){const db=await rxDB();return new Promise((res,rej)=>{const t=db.transaction('s','readwrite');t.objectStore('s').put(o);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function rxDel(id){const db=await rxDB();return new Promise(res=>{const t=db.transaction('s','readwrite');t.objectStore('s').delete(id);t.oncomplete=res;t.onerror=res})}
+async function rxLoad(){const a=await rxAll();a.sort((x,y)=>y.created-x.created);for(const x of a){if(!RC.th['rx'+x.id]&&x.thumb)RC.th['rx'+x.id]=x.thumb}RX.items=a;rcPaint()}
+window.rxLoad=()=>rxLoad();
+function rxHtml(){const L=RX.items||[];return`<button class="rxnew" data-rxadd="1">${T('Solve hinzufügen','Add solve')}<span class="rxbeta" style="color:#04122e;border-color:rgba(4,18,46,.35)">BETA</span></button>`+(L.length?`<div class="rcl" style="margin-bottom:14px">${L.map(x=>`<div class="rci" data-rxo="${esc(x.id)}" role="button">${x.thumb?`<img src="${x.thumb}" alt="">`:'<i class="ph"></i>'}<div style="min-width:0;flex:1"><b>${esc(x.title)}<span class="rxbeta">BETA</span></b><span class="rct">${(+x.time||0).toFixed(2)}</span> <small>${x.stm} STM · ${x.scramble?esc(x.scramble):T('ohne Scramble','no scramble')}</small><small>${x.solvedOk?T('Ende gelöst erkannt','Solved state reached'):T('Erkennung unsicher','Recognition uncertain')}</small></div><button class="rxdel" data-rxd="${esc(x.id)}" aria-label="delete">&#215;</button></div>`).join('')}</div>`:'')}
+function rxClose(){const o=q('#rcov');if(o)o.remove();if(RX.url){URL.revokeObjectURL(RX.url);RX.url=null}RX.busy=false}
+function rxShell(inner){let ov=q('#rcov');if(!ov){ov=document.createElement('div');ov.id='rcov';document.body.appendChild(ov)}ov.innerHTML=`<div id="rxs">${inner}</div><button class="rcx" aria-label="close">&#215;</button>`;ov.querySelector('.rcx').onclick=()=>{if(RX.busy&&!confirm(T('Erkennung abbrechen?','Cancel recognition?')))return;if(RX.wk){RX.wk.terminate();RX.wk=null}rxClose()};return ov}
+function rxRecent(){try{return (solves||[]).filter(x=>x&&x.s&&x.t).slice(-6).reverse()}catch(e){return[]}}
+function rxAdd(){RX.file=null;RX.scr='';RX.time=0;const rec=rxRecent();
+ rxShell(`<h2>${T('Solve hinzufügen','Add solve')}<span class="rxbeta">BETA</span></h2>
+ <div class="rxc" style="margin-top:0"><div class="rxl"><span>Video</span><span>${T('bleibt auf deinem Gerät','stays on your device')}</span></div><label class="rxpick" id="rxpk">${T('Video auswählen','Choose video')}<input type="file" accept="video/*" id="rxfile" hidden></label><video id="rxv" playsinline muted controls hidden></video></div>
+ <div class="rxc"><div class="rxl"><span>Scramble</span><span style="color:#2fd4ff">${T('optional','optional')}</span></div><textarea id="rxscr" placeholder="${T('Scramble einfügen','Paste scramble')}"></textarea>
+ ${rec.length?`<div class="rxch">${rec.map((x,i)=>`<button data-rxs="${i}">${T('Aus Session','From session')}: ${(x.t/1000).toFixed(2)}</button>`).join('')}</div>`:''}
+ <div class="rxh">${T('Mit Scramble wird jeder Zug gesucht. <b>Ohne Scramble gibt es im Moment nur die Zeit, noch keine Züge.</b>','With a scramble every move is searched. <b>Without a scramble there is only the time for now, no moves yet.</b>')}</div>
+ <div class="rxh">${T('Start und Ende erkennt die App selbst. Beta: Die Erkennung ist noch ungenau, am besten mit Kamera von oben.','Start and end are detected automatically. Beta: recognition is still rough, top-down camera works best.')}</div></div>
+ <button class="rxgo" id="rxgo" disabled>${T('Rekonstruieren','Reconstruct')}</button>`);
+ const fi=q('#rxfile'),v=q('#rxv'),go=q('#rxgo'),ta=q('#rxscr');
+ fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;RX.file=f;if(RX.url)URL.revokeObjectURL(RX.url);RX.url=URL.createObjectURL(f);v.src=RX.url;v.hidden=false;q('#rxpk').hidden=true;go.disabled=false};
+ document.querySelectorAll('[data-rxs]').forEach(b=>b.onclick=()=>{const x=rec[+b.dataset.rxs];ta.value=x.s;RX.time=x.t/1000;document.querySelectorAll('[data-rxs]').forEach(c=>c.classList.toggle('on',c===b))});
+ ta.oninput=()=>{RX.time=0;document.querySelectorAll('[data-rxs]').forEach(c=>c.classList.remove('on'))};
+ go.onclick=()=>{RX.scr=ta.value.trim().replace(/\s+/g,' ');rxRun()}}
+function rxProg(step,p){const rows=[[T('Video lesen','Reading video'),'read'],[T('Würfel finden und Züge verfolgen','Finding cube and tracking moves'),'beam'],[T('Schritte erkennen','Detecting steps'),'steps']];const order=rows.map(r=>r[1]);const cur=order.indexOf(step);
+ const el=q('#rxpl');if(!el)return;el.innerHTML=rows.map(([n,k],i)=>`<div class="rxpr"><i class="${i<cur?'ok':i===cur?'run':'w'}">${i<cur?'&#10003;':''}</i><span>${n}</span><small>${i===cur?Math.round(p*100)+' %':''}</small></div>`).join('');
+ const tot=(cur+(p||0))/rows.length;const b=q('#rxbar');if(b)b.style.width=Math.round(tot*100)+'%'}
+async function rxFrames(file,onp){const url=URL.createObjectURL(file);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.src=url;
+ await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error('video'));setTimeout(res,8000)});
+ const vw=v.videoWidth,vh=v.videoHeight;if(!vw)throw new Error('video');const sc=240/Math.min(vw,vh),w=Math.round(vw*sc),h=Math.round(vh*sc);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});const dur=v.duration;const FPS=10;const frames=[];let thumb=null;
+ const seek=t=>new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=t;setTimeout(f,1500)});
+ for(let t=0;t<dur-0.02;t+=1/FPS){await seek(t);g.drawImage(v,0,0,w,h);frames.push({t,px:g.getImageData(0,0,w,h).data});onp(t/dur);if(!RX.busy)throw new Error('abort')}
+ await seek(Math.min(dur-0.05,dur*0.92));const tc=document.createElement('canvas');tc.width=tc.height=160;const m=Math.min(vw,vh);tc.getContext('2d').drawImage(v,(vw-m)/2,(vh-m)/2,m,m,0,0,160,160);thumb=tc.toDataURL('image/jpeg',0.7);
+ URL.revokeObjectURL(url);return {frames,w,h,vw,vh,dur,thumb}}
+function rxBuild(r,M){const F=t=>Math.round(t*30)+1;const sx=M.vw/M.w;const ms=r.moves||[];let lead=0;while(lead<ms.length&&/^[xyz]/.test(ms[lead].m))lead++;
+ const segs=[{de:'Inspektion',en:'Inspection',a:lead?F(ms[0].t0):F(r.start||0),b:lead?F(ms[lead-1].t1)+1:F(r.start||0)+1}];const segOf=new Array(ms.length).fill(0);
+ for(const sg of (r.segs||[])){const from=Math.max(sg.from,lead),to=sg.to;if(to<=from)continue;segs.push({de:sg.de,en:sg.en,a:F(ms[from].t0),b:Math.max(F(ms[to-1].t1),F(ms[to-1].t0)+1)});for(let i=from;i<to;i++)segOf[i]=segs.length-1}
+ const moves=ms.map((x,i)=>({m:x.m,a:F(x.t0),b:Math.max(F(x.t1),F(x.t0)+1),seg:segOf[i]}));
+ const nf=Math.ceil(M.dur*30)+1;const tr=r.track||[];const track=[];
+ for(let i=0;i<nf;i++){const j=Math.round(i/30*10);const g=tr[Math.min(tr.length-1,j)];track.push(g&&g.cx!=null?[g.cx*sx,g.cy*sx,g.ux*sx,g.uy*sx,g.vx*sx,g.vy*sx,g.ok?0.75:0.35].map(v=>Math.round(v*10)/10):[0,0,0,0,0,0,0])}
+ const stm=ms.filter(x=>!/^[xyz]/.test(x.m)).length;const time=M.time||Math.max(0,(r.end||0)-(r.start||0));
+ const sure=segs.map((_,i)=>i===0?null:(r.solvedOk?'mittel':'niedrig'));
+ const notes=r.error==='noscramble'?{de:'Ohne Scramble: nur Start, Ende und Zeit. Züge brauchen im Moment einen Scramble.',en:'Without a scramble: only start, end and time. Moves need a scramble for now.'}
+  :{de:'Beta, automatisch erkannt. '+(r.solvedOk?'Die Züge führen zum gelösten Würfel, einzelne Züge können trotzdem falsch sein.':'Die Erkennung hat den gelösten Würfel nicht sicher erreicht, die Züge sind unsicher.')+' Rechenzeit '+Math.round((r.ms||0)/1000)+' s.',
+   en:'Beta, detected automatically. '+(r.solvedOk?'The moves lead to the solved cube, single moves can still be wrong.':'Recognition did not reliably reach the solved cube, moves are uncertain.')+' Compute time '+Math.round((r.ms||0)/1000)+' s.'};
+ return {D:{title:'Rekonstruktion',status:'beta',vw:M.vw,vh:M.vh,time,f0:F(r.start||0),k:1/30,nframes:nf,scramble:M.scr||'',scrNet:r.scrNet||(r.states||[])[0],states:r.states&&r.states.length?r.states:['wwwwwwwwwrrrrrrrrrgggggggggyyyyyyyyyooooooooobbbbbbbbb'],moves,segs,track,sure,notes},stm,time}}
+async function rxRun(){if(!RX.file)return;RX.busy=true;rxShell(`<h2>${T('Rekonstruktion läuft','Reconstructing')}<span class="rxbeta">BETA</span></h2><div class="rxc" style="margin-top:0"><div id="rxpl"></div><div class="rxbar"><div id="rxbar"></div></div><div class="rxh">${T('Bitte die App offen lassen. Das kann bei langen Videos ein paar Minuten dauern.','Please keep the app open. Long videos can take a few minutes.')}</div></div>`);rxProg('read',0);
+ let M;try{M=await rxFrames(RX.file,p=>rxProg('read',p))}catch(e){if(!RX.busy)return;rxFail(T('Das Video konnte nicht gelesen werden.','The video could not be read.'));return}
+ M.scr=RX.scr;M.time=RX.time;rxProg('beam',0);
+ const wk=new Worker('/recon-engine.js');RX.wk=wk;
+ const r=await new Promise(res=>{wk.onmessage=e=>{const d=e.data;if(d.type==='progress')rxProg(d.ph==='steps'?'steps':'beam',d.p);else{res(d)}};wk.onerror=e=>res({type:'error',msg:String(e.message||e)});
+  wk.postMessage({frames:M.frames,w:M.w,h:M.h,scramble:M.scr||'',opt:{}},M.frames.map(f=>f.px.buffer))});
+ wk.terminate();RX.wk=null;if(!RX.busy)return;
+ if(r.type!=='done'){rxFail(T('Bei der Erkennung ist ein Fehler passiert.','Recognition failed.')+' '+esc(r.msg||''));return}
+ rxProg('steps',1);const B=rxBuild(r.r,M);const id=Date.now().toString(36);const d=new Date();
+ const item={id,created:Date.now(),title:T('Solve vom','Solve from')+' '+d.toLocaleDateString(),time:B.time,stm:B.stm,scramble:M.scr||'',solvedOk:!!r.r.solvedOk,thumb:M.thumb,D:B.D,video:RX.file};
+ try{await rxPut(item)}catch(e){try{delete item.video;await rxPut(item)}catch(e2){}}
+ RX.busy=false;await rxLoad();rxOpen(id,item)}
+function rxFail(msg){RX.busy=false;rxShell(`<h2>${T('Rekonstruktion','Reconstruction')}<span class="rxbeta">BETA</span></h2><div class="rxc" style="margin-top:0"><div class="rxh" style="margin:0">${msg}</div></div><button class="rxgo" data-rxadd="1">${T('Nochmal versuchen','Try again')}</button>`)}
+async function rxOpen(id,it){const item=it||await rxGet(id);if(!item)return;let ov=q('#rcov');if(!ov){ov=document.createElement('div');ov.id='rcov';document.body.appendChild(ov)}
+ ov.innerHTML=`<div class="rcld">${T('Lade ...','Loading ...')}</div><button class="rcx" aria-label="close">&#215;</button>`;ov.querySelector('.rcx').onclick=rxClose;
+ try{const h=await fetch('/recon-view.html',{cache:'no-store'}).then(r=>r.text());if(RX.url)URL.revokeObjectURL(RX.url);RX.url=item.video?URL.createObjectURL(item.video):'';
+  const f=document.createElement('iframe');f.srcdoc=h.replace('/*DATA*/null',()=>JSON.stringify(item.D).replace(/<\//g,'<\\/')).replace('__SRC__',RX.url);const l=ov.querySelector('.rcld');if(l)l.remove();ov.appendChild(f)}catch(e){const l=ov.querySelector('.rcld');if(l)l.textContent=T('Konnte nicht laden.','Could not load.')}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rxadd]')){rxAdd();return}const d=e.target.closest('[data-rxd]');if(d){e.stopPropagation();if(confirm(T('Rekonstruktion löschen?','Delete reconstruction?')))rxDel(d.dataset.rxd).then(rxLoad);return}const o=e.target.closest('[data-rxo]');if(o){rxOpen(o.dataset.rxo)}},true);
 /* v279: Rekonstruktionen (nur Admin, Entwürfe) */
 const RC={list:null,th:{}};
 async function rcBlob(n){if(window.__rcMock)return window.__rcMock(n);const r=await fetch(apiBase()+'/api/admin/recon/f?n='+encodeURIComponent(n),{headers:TK?{Authorization:'Bearer '+TK}:{}});if(!r.ok)throw new Error('http'+r.status);return r}
-function rcHtml(){const L=RC.list;if(!L)return'<div class="cmm">...</div>';if(!L.length)return`<div class="cmm">${T('Noch keine Rekonstruktionen.','No reconstructions yet.')}</div>`;const SU={hoch:'h',mittel:'m',niedrig:'n'},SN={hoch:T('sicher','sure'),mittel:T('mittel','medium'),niedrig:T('unsicher','unsure')};
+function rcHtml(){return rxHtml()+rcHtml0()}
+function rcHtml0(){const L=RC.list;if(!L)return'<div class="cmm">...</div>';if(!L.length)return`<div class="cmm">${T('Noch keine Rekonstruktionen.','No reconstructions yet.')}</div>`;const SU={hoch:'h',mittel:'m',niedrig:'n'},SN={hoch:T('sicher','sure'),mittel:T('mittel','medium'),niedrig:T('unsicher','unsure')};
  return`<div class="cmm" style="text-align:left">${T('Entwürfe sind nur für Admins sichtbar. Veröffentlicht wird erst, wenn du es Claude sagst.','Drafts are only visible to admins. Nothing is published until you tell Claude.')}</div><div class="rcl">${L.map(x=>`<button class="rci" data-rco="${esc(x.id)}">${RC.th[x.id]?`<img src="${RC.th[x.id]}" alt="">`:'<i class="ph"></i>'}<div style="min-width:0;flex:1"><b>${esc(x.title)}<span class="rcst${x.status=='pub'?' pub':''}">${x.status=='pub'?T('Veröffentlicht','Published'):T('Entwurf','Draft')}</span></b><span class="rct">${x.time.toFixed(3)}</span> <small>${x.stm} STM · ${esc(x.scramble)}</small><div class="rcsg">${x.segs.filter(g=>g.sure).map(g=>`<em class="${SU[g.sure]||'m'}">${esc(cfg.lang=='en'?g.en:g.de).replace(/ \(.*\)/,'')}: ${SN[g.sure]||g.sure}</em>`).join('')}</div></div></button>`).join('')}</div>`}
 window.rcLoad=()=>rcLoad();window.rcOpen=i=>rcOpen(i);
 function rcPaint(){const w=q('#adrc');if(w)w.innerHTML=rcHtml()}
@@ -7005,7 +7095,7 @@ async function rcOpen(id){if(q('#rcov'))return;const ov=document.createElement('
  ov.querySelector('.rcx').onclick=()=>{ov.remove();if(url)URL.revokeObjectURL(url)};
  try{const[d,v,h]=await Promise.all([rcBlob(id+'.json').then(r=>r.text()),rcBlob(id+'.mp4').then(r=>r.blob()),fetch('/recon-view.html',{cache:'no-store'}).then(r=>r.text())]);if(!q('#rcov'))return;url=URL.createObjectURL(v);
   const f=document.createElement('iframe');f.srcdoc=h.replace('/*DATA*/null',()=>d.replace(/<\//g,'<\\/')).replace('__SRC__',url);ov.querySelector('.rcld').remove();ov.appendChild(f)}catch(e){const l=ov.querySelector('.rcld');if(l)l.textContent=T('Konnte nicht laden.','Could not load.')}}
-document.addEventListener('click',e=>{const o=e.target.closest('[data-rco]');if(o){rcOpen(o.dataset.rco);return}const tb=e.target.closest('[data-adt="rc"]');if(tb)setTimeout(rcLoad,0)});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-rco]');if(o){rcOpen(o.dataset.rco);return}const tb=e.target.closest('[data-adt="rc"]');if(tb){setTimeout(rcLoad,0);setTimeout(rxLoad,0)}});
 if(typeof cmAdmin=='function'){const o2=cmAdmin;cmAdmin=function(){const H=o2.apply(this,arguments);const i=H.lastIndexOf('</div>');return i<0?H:H.slice(0,i)+`<div class="adsec" data-s="rc"><div class="cmk">${T('Solve-Rekonstruktionen','Solve reconstructions')}</div><div id="adrc">${rcHtml()}</div></div>`+H.slice(i)}}
 if(typeof adLoad=='function'){const o=adLoad;adLoad=function(){adExtra();annLoad().then(paintAd);return o.apply(this,arguments)}}
 let AK='info';
