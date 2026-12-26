@@ -3893,7 +3893,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v277';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v278';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -6865,7 +6865,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v277'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v278'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -6894,6 +6894,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Solve-Rekonstruktion','Solve reconstruction'),T('Erste Rekonstruktion direkt aus einem Video: Scramble, Kreuz, jedes F2L-Paar, OLL und PLL mit Zeiten, dazu ein Live-Tracking der Oberseite im Video. <a href="/recon/" style="color:var(--ac2)">Hier ansehen</a>','First reconstruction straight from a video: scramble, cross, every F2L pair, OLL and PLL with timings, plus live tracking of the top face in the video. <a href="/recon/" style="color:var(--ac2)">Take a look</a>')],
  [T('Scrambles wie bei der WCA','Scrambles like the WCA'),T('3x3, 2x2, Pyraminx und Skewb bekommen jetzt Random-State-Scrambles wie bei offiziellen Turnieren: Erst wird ein zufälliger Zustand gewählt, dann wird der Weg dorthin berechnet. 2x2 und Skewb haben immer 11 Züge, zu leichte Zustände werden aussortiert. Clock nutzt die aktuelle WCA-Schreibweise ohne Pins am Ende, 6x6 nur noch 3Rw, 3Uw und 3Fw. Die Berechnung läuft im Hintergrund, die App wird dadurch nicht langsamer.','3x3, 2x2, Pyraminx and Skewb now get random-state scrambles like at official competitions: a random state is picked first, then the way there is computed. 2x2 and Skewb always have 11 moves, states that are too easy are skipped. Clock uses the current WCA notation without pins at the end, 6x6 only 3Rw, 3Uw and 3Fw. It is computed in the background, so the app does not get slower.')],
  [T('Tastenfeld abschaltbar','Keypad can be turned off'),T('Beim Eintippen von Zeiten kannst du unter dem Tastenfeld auf „Handy-Tastatur nutzen“ tippen. Dann kommt wieder die normale Tastatur, und mit „Tastenfeld anzeigen“ holst du das Tastenfeld zurück.','When typing in times, tap “Use phone keyboard” below the keypad to get your normal keyboard back. “Show keypad” brings the keypad back.')],
  [T('4x4-Scrambles wie bei der WCA','4x4 scrambles like the WCA'),T('Weite Züge gibt es im 4x4-Scramble nur noch als Rw, Uw und Fw. Kein Lw, Dw oder Bw mehr, das macht lange Sessions angenehmer.','Wide moves in 4x4 scrambles are now only Rw, Uw and Fw. No more Lw, Dw or Bw, which makes long sessions more comfortable.')],
