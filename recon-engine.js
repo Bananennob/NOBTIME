@@ -1,3 +1,56 @@
+/* NOBTIME Reconstruct KI v1 – Merkmale exakt wie in feat.py (Training), plus Modell-Auswertung.
+   Bild: RGBA (Uint8ClampedArray), Breite w, Höhe h. */
+(function(root){
+'use strict';
+const N=48,EXT=1.8;
+function warp(px,w,h,cx,cy,ux,uy,vx,vy,out){ // liefert Float32Array N*N*3 (RGB)
+ const P=out||new Float32Array(N*N*3);const k=2*EXT/N;let o=0;
+ for(let r=0;r<N;r++){const B=(r+0.5)*k-EXT;for(let c=0;c<N;c++){const A=(c+0.5)*k-EXT;
+  let X=cx+A*ux+B*vx-0.5,Y=cy+A*uy+B*vy-0.5;if(X<0)X=0;if(Y<0)Y=0;if(X>w-1.001)X=w-1.001;if(Y>h-1.001)Y=h-1.001;
+  const x0=X|0,y0=Y|0,fx=X-x0,fy=Y-y0;const i00=(y0*w+x0)*4,i01=i00+4,i10=i00+w*4,i11=i10+4;
+  const a=(1-fx)*(1-fy),b=fx*(1-fy),cc=(1-fx)*fy,d=fx*fy;
+  P[o++]=px[i00]*a+px[i01]*b+px[i10]*cc+px[i11]*d;P[o++]=px[i00+1]*a+px[i01+1]*b+px[i10+1]*cc+px[i11+1]*d;P[o++]=px[i00+2]*a+px[i01+2]*b+px[i10+2]*cc+px[i11+2]*d}}
+ return P}
+const G=new Float32Array(N*N),MAG=new Float32Array(N*N),BIN=new Uint8Array(N*N),CELL=new Float32Array(6*6*9);
+function feat(P,out){ // 900 HOG + 36 Farbe
+ const F=out||new Float32Array(936);
+ for(let i=0;i<N*N;i++)G[i]=P[i*3]*0.299+P[i*3+1]*0.587+P[i*3+2]*0.114;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;const gx=(x>0&&x<N-1)?G[i+1]-G[i-1]:0,gy=(y>0&&y<N-1)?G[i+N]-G[i-N]:0;MAG[i]=Math.sqrt(gx*gx+gy*gy);
+  let a=Math.atan2(gy,gx)*180/Math.PI;a=((a+180)%180+180)%180;let b=(a/20)|0;if(b>8)b=8;BIN[i]=b}
+ CELL.fill(0);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;CELL[((y>>3)*6+(x>>3))*9+BIN[i]]+=MAG[i]}
+ let o=0;const v=new Float32Array(36);
+ for(let i=0;i<5;i++)for(let j=0;j<5;j++){let n=0;for(let di=0;di<2;di++)for(let dj=0;dj<2;dj++)for(let b=0;b<9;b++)v[n++]=CELL[((i+di)*6+(j+dj))*9+b];
+  let s=0;for(let t=0;t<36;t++)s+=v[t]*v[t];s=Math.sqrt(s+1e-3);for(let t=0;t<36;t++){v[t]=Math.min(v[t]/s,0.2)}s=0;for(let t=0;t<36;t++)s+=v[t]*v[t];s=Math.sqrt(s+1e-3);for(let t=0;t<36;t++)F[o++]=v[t]/s}
+ for(let a=0;a<3;a++)for(let b=0;b<3;b++){let sS=0,sV=0,n=0,mR=0,mG=0,mB=0;const Sv=[];
+  for(let y=10+a*9;y<19+a*9;y++)for(let x=10+b*9;x<19+b*9;x++){const i=(y*N+x)*3;const r=P[i],g=P[i+1],bb=P[i+2];const mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);const s=mx>0?(mx-mn)/Math.max(mx,1):0;Sv.push(s);sS+=s;sV+=mx/255;mR+=r;mG+=g;mB+=bb;n++}
+  mR/=n;mG/=n;mB/=n;let vv=0,ss=0;const ms=sS/n;
+  for(let y=10+a*9;y<19+a*9;y++)for(let x=10+b*9;x<19+b*9;x++){const i=(y*N+x)*3;vv+=(P[i]-mR)**2+(P[i+1]-mG)**2+(P[i+2]-mB)**2}
+  for(const s of Sv)ss+=(s-ms)**2;
+  F[o++]=ms;F[o++]=sV/n;F[o++]=Math.sqrt(vv/n)/128;F[o++]=Math.sqrt(ss/n)}
+ return F}
+function median(a){const s=Array.from(a).sort((x,y)=>x-y);return s[s.length>>1]}
+function stickFeat(px,w,h,cx,cy,ux,uy,vx,vy,i,j){
+ const R=[],Gg=[],B=[],S=[],MX=[],MN=[],H=[];
+ for(const a of [-0.25,0,0.25])for(const b of [-0.25,0,0.25]){const x=Math.min(w-1,Math.max(0,Math.round(cx+(j-1+b)*ux+(i-1+a)*vx))),y=Math.min(h-1,Math.max(0,Math.round(cy+(j-1+b)*uy+(i-1+a)*vy)));const k=(y*w+x)*4;
+  const r=px[k]/255,g=px[k+1]/255,bl=px[k+2]/255;const mx=Math.max(r,g,bl),mn=Math.min(r,g,bl);const s=mx>0?(mx-mn)/Math.max(mx,1e-3):0;const d=Math.max(mx-mn,1e-6);
+  let hh;if(mx===r)hh=(((g-bl)/d)%6+6)%6;else if(mx===g)hh=(bl-r)/d+2;else hh=(r-g)/d+4;hh*=60;
+  R.push(r);Gg.push(g);B.push(bl);S.push(s);MX.push(mx);MN.push(mn);H.push(hh)}
+ let hc=0,hs=0;for(let t=0;t<9;t++){const hr=H[t]*Math.PI/180;hc+=Math.cos(hr)*S[t];hs+=Math.sin(hr)*S[t]}
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ return [median(R),median(Gg),median(B),median(S),median(MX),hc/9,hs/9,mean(S),mean(MX),mean(MN)]}
+let M=null;
+function setModel(m){M=m;API.ready=!!(m&&m.det)}
+function detScore(F){const w=M.det.w;let s=M.det.b;for(let i=0;i<w.length;i++)s+=F[i]*w[i];return s}
+function stickProbs(f){ // kleines Netz: Standardisierung -> versteckte Schicht (ReLU) -> 6 Klassen
+ const S=M.st;const x=f.map((v,i)=>(v-S.mu[i])/S.sd[i]);const hdn=S.b1.map((b,j)=>{let s=b;for(let i=0;i<x.length;i++)s+=x[i]*S.W1[i][j];return s>0?s:0});
+ const z=S.b2.map((b,k)=>{let s=b;for(let j=0;j<hdn.length;j++)s+=hdn[j]*S.W2[j][k];return s});const mx=Math.max(...z);const e=z.map(v=>Math.exp(v-mx));const t=e.reduce((a,b)=>a+b,0);
+ const p=new Array(6).fill(0);S.cls.forEach((c,k)=>p[c]=e[k]/t);return p}
+var API={warp,feat,stickFeat,setModel,detScore,stickProbs,N,EXT};
+if(typeof module!=='undefined')module.exports=API;else root.KI=API;
+})(typeof self!=='undefined'?self:this);
+
+/* Trainiertes Modell v1: Würfelseiten-Erkenner, gelernt aus 2 echten Solves + 2160 schweren Gegenbeispielen */
+(function(g){g.KI.setModel({det:{"w":[1.06363,0.22691,-0.76295,0.49786,0.16299,0.53157,0.09353,-0.545,-0.32336,-1.52358,-0.51959,-0.29766,1.03211,0.05018,-0.30219,1.30441,-0.71775,0.27437,-2.29582,0.73682,-0.13874,-1.41757,-1.66419,-0.32528,1.94388,1.10104,-0.66585,0.08934,-1.40617,-1.19282,-0.78718,-0.02224,0.68275,-0.42173,0.29897,0.62156,2.03788,0.33175,0.7363,-0.35401,-0.7496,0.61742,-1.40746,-0.00339,0.3859,-0.13849,-0.94414,-0.24347,0.38657,-1.06794,-0.03664,2.36963,4.64753,-1.8138,-1.24296,-0.55528,0.02555,-0.90883,1.01142,0.81637,-1.01482,-0.00643,2.74542,-1.88769,-1.05298,-0.07407,-0.55077,0.03373,1.00714,1.25182,0.88997,0.71313,1.51157,-0.45869,0.01978,0.4987,1.13209,-0.79015,-3.03263,-4.7205,0.32844,0.33034,-0.16415,-1.87523,0.79997,0.14413,0.18277,-2.02428,1.44301,-0.23744,0.52444,-0.03591,-0.36351,-1.36833,-0.30957,0.0779,0.47616,-0.18715,1.84785,0.35776,-1.57414,0.62937,0.68848,-1.20354,-0.14406,-0.69434,-0.33987,1.8378,-0.64816,-0.09866,1.58036,-0.13631,-0.20837,0.30983,1.68215,-2.48394,-0.31908,-0.34258,-1.6163,0.30482,-0.12918,1.79999,0.31191,0.65608,1.40806,-0.65818,1.48375,1.08226,-0.63619,-1.5215,-0.63392,-0.35737,-1.33768,-0.32582,0.28708,-2.9837,-1.52812,-1.82643,0.32161,0.03306,1.06157,0.66701,1.07492,1.48617,1.36141,2.06863,-0.99587,-0.25043,-1.57019,-0.50531,-0.85575,-0.50168,-0.42848,1.51269,-0.99298,0.14534,-1.27841,1.56419,0.60511,0.53448,0.69562,0.30667,0.03928,1.12416,0.10651,-0.16031,-1.3775,0.23258,-2.0395,0.3369,0.60513,0.98555,-0.70883,-0.4619,-0.11282,0.5904,-0.45006,1.25801,-0.57235,-0.61776,0.68455,1.28271,-0.90882,0.44044,1.26761,1.13649,-2.93099,0.19388,0.60222,-0.55096,-0.84042,-0.81938,1.79751,-1.56834,-1.51778,-0.53296,0.2279,-0.98826,0.70128,-0.72642,-0.98682,0.28826,-0.69773,0.69282,0.60568,-2.00886,-0.40892,0.23893,-1.1229,-1.16643,0.36052,2.80056,-1.10793,0.86592,1.71751,0.52191,1.2719,0.94175,3.64697,0.01192,-0.21854,0.41177,1.07302,0.44897,-1.87351,2.324,-0.353,-0.0196,1.08647,0.1484,1.28759,-0.17095,-0.22899,-0.57905,2.0869,-0.11482,-1.31834,-0.37135,-0.03074,1.25962,-1.15874,0.18454,0.40182,-0.62662,0.163,1.74536,1.62968,1.28238,2.04818,3.15921,0.77602,0.63043,0.48459,1.49688,0.74574,1.73593,-0.07724,-2.18376,-1.63373,-0.5954,-1.32414,-0.95943,-0.19653,-0.67655,0.7873,-0.4791,0.71829,2.48995,1.13364,-1.56842,-1.74767,-0.0099,-0.266,1.72311,-1.18702,3.58002,-1.52195,-2.04203,-2.38471,1.53795,-0.70197,1.15902,-0.69778,1.5247,0.41921,0.68451,-3.2537,-0.00326,-0.43936,0.63715,-0.37467,0.56852,0.70389,0.6061,-1.34984,0.80657,-0.69211,-0.06495,-0.0571,1.20164,0.7226,0.40748,0.15972,2.45219,-0.60041,-2.18737,0.41918,1.81912,1.5651,0.52317,0.97226,-0.65304,0.73063,1.30496,3.63781,2.71532,0.44992,0.43059,1.75797,2.60094,2.1563,-1.69189,-0.13401,-1.71365,1.07909,-0.00847,0.74022,-0.09041,0.36444,-1.32923,-0.35746,-1.049,1.78002,-1.22423,-0.30829,0.11148,-1.15617,1.62482,-0.63288,-1.39409,1.89705,0.85952,-1.68482,2.8756,-0.54761,-2.46106,-2.70917,-1.10935,-0.15972,-0.41657,1.20316,-1.46138,1.31121,1.26782,0.38147,-1.04997,0.35688,-0.51217,-1.21974,0.3377,0.00355,-0.13749,0.62112,0.48277,-1.60201,-0.6913,-0.78919,2.25269,0.03882,-0.46362,-0.33929,-0.20691,-0.28483,0.52654,0.20515,0.41187,-0.01209,-0.364,1.11806,-0.88096,-2.33558,-0.29364,0.05457,0.19109,0.13554,-1.57037,0.53104,-2.28725,-1.69341,-0.38268,-0.79303,0.55227,-1.49733,1.58001,0.99019,-0.82926,-1.85741,0.14809,2.89273,0.34496,-3.34021,0.43759,-1.21385,-1.10615,-1.91241,2.54634,2.2331,-0.97271,-1.13158,-0.49702,-2.26838,0.6199,1.49667,1.2558,0.1857,0.22132,0.00229,0.74685,-0.63239,-1.52347,1.07947,-0.02521,1.40938,0.77375,-1.71093,0.90541,-0.02516,-1.1736,-0.70576,0.42088,2.03078,-2.69874,1.5688,-0.0125,0.98465,0.04153,2.08949,-2.48717,-2.34852,0.59522,1.4891,0.55849,2.28053,-1.90269,-0.35169,0.93607,0.66827,-0.22815,2.80906,-1.58273,1.4474,0.28626,-1.27268,-0.75321,2.10381,1.11846,0.19152,-0.68966,-1.43134,2.87193,0.04245,1.85143,-0.65178,-0.05571,2.72657,-1.21921,1.27452,-1.80787,-1.83891,-0.59496,-0.65427,0.11376,-3.0312,1.13678,1.25473,0.87268,-1.72765,-0.94854,-1.32634,-0.30788,0.3834,0.53888,1.68604,-0.18128,-0.03517,1.65603,0.23303,1.75374,-1.14045,-1.15908,-0.31331,-5.04618,-0.77281,0.92101,2.28557,2.62277,0.39297,2.86601,0.76516,-1.04464,1.13945,-0.72155,0.54834,-0.09467,-1.14498,-1.40902,0.1042,0.94431,-0.5575,-1.17108,2.02187,-0.05894,-0.69218,-0.67333,-0.44523,-1.92585,-1.33479,1.2073,-1.0898,-0.48631,-0.24116,0.32071,0.68778,0.5822,-1.53089,-1.8608,1.09115,0.31307,-0.23888,0.95027,-1.45195,0.26465,-0.09373,0.15663,-0.91528,-0.78426,-0.03855,-0.83817,-0.47085,1.27708,-1.39281,1.78194,0.59183,-0.61066,0.26153,-0.10337,-0.20524,0.33295,-0.25723,2.39105,0.58955,-1.00392,-0.89797,-0.41313,2.55527,-0.82225,0.42117,0.70923,-0.74142,1.6292,0.49987,0.37848,0.98571,-0.77095,-0.51899,0.95552,0.05694,0.35142,-0.86468,-0.04765,-0.54817,0.29862,-1.31119,0.34831,-1.15147,-0.88231,-0.25283,2.04771,0.54425,2.00376,0.03903,0.93206,-1.14775,-2.36634,-1.40106,2.24064,0.537,0.40249,1.74666,0.18127,1.04298,-0.19643,1.26354,3.91167,0.55298,1.20192,1.37881,2.42952,-0.4801,-0.35819,2.47879,2.07946,0.13683,1.2499,0.32723,0.14515,-1.29161,1.23281,0.10353,-0.40365,-0.16906,-1.14287,-2.13169,2.11191,-0.30319,-0.74646,0.36918,0.08323,0.50352,-0.63764,0.44961,-1.87648,0.61952,1.81212,1.5168,-2.21911,1.05905,-0.30315,-0.13529,-1.50352,-2.8621,1.05509,-0.69146,-1.71198,1.28362,-0.63886,0.74816,2.77482,-2.06274,-1.13825,-0.09059,-0.14712,0.77262,-0.25613,-1.94111,-1.04433,-1.09873,2.09356,0.6335,-0.16088,-0.23018,2.03413,3.35125,1.72149,3.0616,-1.29536,0.67628,-0.63823,-2.24429,0.65364,0.40377,-0.65033,-1.62813,-0.10838,-2.30997,0.94624,1.78499,-1.61371,-0.41751,0.28503,0.02319,0.27719,-0.14399,1.08033,1.35187,0.12423,-0.23343,1.77913,1.4221,-2.9669,0.34014,0.75982,0.74169,-0.29734,-0.02979,-0.281,-1.03614,0.43126,0.94834,0.27173,0.79228,-0.03849,-0.60255,-0.9816,0.38988,-1.44568,1.09221,-0.60425,-0.21357,1.005,-1.22254,0.1418,0.08575,0.96257,-0.88828,-1.13431,-0.56061,-2.06836,-1.49199,0.75651,-0.42001,0.43274,-0.41367,0.96711,-0.33198,2.4799,0.17287,-0.74171,0.36196,1.01128,0.67431,-1.51543,-1.86733,-0.37737,1.01528,0.65423,0.82174,-0.26187,0.77665,0.35972,1.39664,-1.97605,-0.35132,0.77517,0.80167,-1.50346,-0.53823,1.36487,1.04931,-0.41015,0.31044,-0.54701,1.61179,-0.90083,1.34989,-0.06026,0.85078,0.16792,-2.03981,1.3717,-1.23398,-0.82797,-0.03897,-0.22629,0.07098,-0.77595,-1.45258,-0.10613,-0.73809,0.05823,-0.86574,0.85206,-0.71188,1.13827,-0.27616,1.90539,-1.68189,0.15775,2.21769,-0.94345,0.56465,0.14202,-0.02846,1.2177,1.03199,0.89706,-1.19955,1.49492,1.29245,0.29138,-0.63335,-0.19946,0.70397,1.09412,0.05737,-1.42415,-1.92075,0.53565,0.54916,-0.05609,-0.42392,-0.52284,-0.49921,0.80078,0.58091,1.85889,-1.75596,-0.21144,-0.18135,-1.40601,2.02274,-0.80709,1.10484,0.8155,-1.79169,-0.29967,-0.71639,-0.56816,-0.14389,-1.10072,0.06988,-0.79874,1.13566,1.24377,-0.2184,-1.16996,0.04107,0.04976,-0.46491,0.42187,-1.21622,0.5767,-0.047,0.49122,-0.01917,-1.65026,-1.02434,0.20459,-0.10686,0.65444,-1.14085,1.11104,-0.00589,2.28594,1.06159,1.53524,-2.27282,-0.7098,-1.8474,-0.62324,-0.15013,-0.00428,0.44541,0.14009,-0.71152,0.15234,-0.61527,0.75265,-0.28661,0.82132,-0.74629,0.06923,0.82337,0.70698,-0.27365,1.60493,0.03695,0.05417,0.28319,0.50955,0.0714,0.99676,-1.62866,0.07267,-0.62213,1.03685,0.36189,1.03972,1.86826,2.48005,-1.06319,0.17497,-0.00857,1.29011,0.38364,-1.31478,0.26965,-2.25591,0.43208,0.86735,0.00215,-1.64081,-1.0092,-0.09044,-0.16967,0.18442,-0.52338,-0.48769,0.00625,1.57124,0.1045,0.69419,-0.05385,-0.11939,0.89667,1.0022,0.04537,0.2383,-1.36916,0.93054,-0.16165,3.29876,2.25312,-0.95282,-1.42696,1.12802,0.0447,-1.14621,0.2783,2.51588,2.16723,-1.83978,-0.76546,1.11599,0.70875,-2.22027,0.3247,0.81895,-0.40881,4.26932,-0.73173,1.01434,-0.09989,-0.57275,0.43998,3.32933,1.99052,-1.31494,-0.50579,0.92725,-0.01655,-1.77858,-0.95185,3.7079,1.20999,0.21847],"b":-25.19779713634893}})})(typeof self!=='undefined'?self:this);
 /* NOBTIME Reconstruct Engine v1
    Laeuft im Web Worker und in Node. Keine Abhaengigkeiten.
    Eingabe: Frames (RGBA, klein skaliert), Scramble. Ausgabe: Zuege, Zeiten, Schritte, Tracking. */
@@ -291,6 +344,7 @@ function makeTemplates(G,cx,cy,r){ // Logo-Vorlagen (gedreht) aus Graubild
  return T}
 function ncc(G,T,cx,cy){let s=0,s1=0,s2=0;const n=T.pts.length;for(const [x,y,t] of T.pts){const xi=cx+x,yi=cy+y;if(xi<0||yi<0||xi>=G.W||yi>=G.H)return -1;const v=G.g[yi*G.W+xi];s+=v*t;s1+=v;s2+=v*v}
  const mu=s1/n,var_=s2-n*mu*mu;if(var_<1e-3||T.sd<1e-3)return -1;return s/(Math.sqrt(var_)*T.sd)}
+function KIref(){const g=typeof self!=='undefined'?self:(typeof globalThis!=='undefined'?globalThis:null);if(g&&g.KI)return g.KI;return null}
 class Tracker{
  constructor(w,h,opt={}){this.w=w;this.h=h;this.opt=opt;this.cands=[];this.f=2}
  prepare(samples,endPx){const {w,h}=this;const mid=samples.slice(Math.floor(samples.length*0.25),Math.ceil(samples.length*0.8));this.act=activityT(mid.length>4?mid:samples,w,h);
@@ -329,6 +383,20 @@ class Tracker{
   // Fortsetzung: um jede vorherige Lage weitersuchen, auch ohne Logo-Treffer
   if(this.cands.length)for(const pr of this.cands[this.cands.length-1].slice(0,4)){if(!pr)continue;let b=null;for(const [dx,dy] of [[0,0],[this.sp*.35,0],[-this.sp*.35,0],[0,this.sp*.35],[0,-this.sp*.35]]){const c=fitAt(pr.cx+dx,pr.cy+dy,pr.a,0);if(!b||c.sc>b.sc)b=c}if(!out.some(o=>Math.hypot(o.cx-b.cx,o.cy-b.cy)<this.sp*0.5))out.push(b)}
   else if(this.end)out.push(fitAt(this.end.cx,this.end.cy,this.end.a,0));
+  // Eigene KI: erkennt Würfelseiten (gelernt aus echten Solves) und bewertet jede Lage
+  const K=KIref();if(K&&K.ready){this.fi=(this.fi||0)+1;if(!this._P){this._P=new Float32Array(48*48*3);this._F=new Float32Array(936)}
+   const det=(cx,cy,ux,uy)=>{K.warp(px,w,h,cx,cy,ux,uy,-uy,ux,this._P);K.feat(this._P,this._F);return K.detScore(this._F)};
+   const kc=[];const prev=this.kiPrev;const sp0=this.sp;
+   const scan=(x0,y0,x1,y1,st,angs,scales)=>{for(const k of scales){const s2=sp0*k;for(const a of angs){const ux=Math.cos(a)*s2,uy=Math.sin(a)*s2;
+     for(let cy=Math.max(s2*1.5,y0);cy<=Math.min(h-s2*1.5,y1);cy+=st)for(let cx=Math.max(s2*1.5,x0);cx<=Math.min(w-s2*1.5,x1);cx+=st){const d=det(cx,cy,ux,uy);kc.push([d,cx,cy,a,s2])}}}};
+   const A6=[0,1,2,3,4,5].map(i=>i*Math.PI/12);
+   if(!prev||prev.d<0||this.fi%8===1)scan(0,0,w,h,sp0*0.6,[0,Math.PI/8,Math.PI/4,3*Math.PI/8],[1]);
+   if(prev){const R=sp0*1.3;scan(prev.cx-R,prev.cy-R,prev.cx+R,prev.cy+R,sp0/3,[prev.a-0.2,prev.a,prev.a+0.2],[prev.sp/sp0*0.9,prev.sp/sp0,prev.sp/sp0*1.1])}
+   kc.sort((a,b)=>b[0]-a[0]);const pick=[];for(const c of kc){if(pick.length>=3||c[0]<-2)break;if(pick.some(p=>Math.hypot(p[1]-c[1],p[2]-c[2])<sp0*0.8))continue;pick.push(c)}
+   for(const c of pick){// Feinlage über Stickerfarben, dann KI-Wert
+    const g=fitAt(c[1],c[2],c[3],0);if(!out.some(o=>Math.hypot(o.cx-g.cx,o.cy-g.cy)<sp0*0.5))out.push(g)}
+   for(const o of out){o.d=det(o.cx,o.cy,o.ux,o.uy);o.sc+=0.15*Math.max(-5,Math.min(5,o.d))}
+   out.sort((a,b)=>b.sc-a.sc);this.kiPrev=out.length?{cx:out[0].cx,cy:out[0].cy,a:out[0].a,sp:out[0].sp||sp0,d:out[0].d}:null}
   this.lostN=(out.length&&out[0].lv>0.3)?0:(this.lostN||0)+1;
   out.sort((a,b)=>b.sc-a.sc);out.forEach(o=>o.t=t);this.cands.push(out);return out}
  finish(){ // Viterbi
@@ -339,17 +407,21 @@ class Tracker{
   return L.map((c,i)=>c[path[i]])}}
 
 function beamReadings(reads,start,opt,progress){ // reads: [{cells,q}] pro Frame
- const B=opt.beam||1500,LAM=opt.lam||1.0,WT=opt.wt||0.55,QMIN=opt.qmin||0.55;
+ const B=opt.beam||3000,LAM=opt.lam||1.0,WT=opt.wt||0.55,QMIN=opt.qmin||0.55;
  const ROTS=['y','y2',"y'",'x','x2',"x'",'z',"z'"];
- const singles=MOVE_NAMES.map(n=>({n,P:MOVES[n],c:1})).concat(ROTS.map(n=>({n,P:MOVES[n],c:0.5})));
+ const WIDE=[];for(const f of ['r','l','u','d','f','b','M'])for(const x of ['',"'",'2'])WIDE.push(f+x);
+ const singles=MOVE_NAMES.map(n=>({n,P:MOVES[n],c:1})).concat(ROTS.map(n=>({n,P:MOVES[n],c:0.5}))).concat(WIDE.map(n=>({n,P:permOf(n),c:1.15})));
  const ORI=['','y','y2',"y'",'x','x y','x y2',"x y'",'x2','x2 y','x2 y2',"x2 y'","x'","x' y","x' y2","x' y'",'z','z y','z y2',"z y'","z'","z' y","z' y2","z' y'"];
- let hyps=ORI.map(o=>({s:o?applySeq(start,o):start,ll:0,mv:[]}));const keyOf=s=>String.fromCharCode.apply(null,s);
+ let hyps=ORI.map(o=>({s:o?applySeq(start,o):start,ll:0,mv:[],o}));let G=opt.gt?{s:applySeq(start,opt.gtOri||''),ll:0}:null;const keyOf=s=>String.fromCharCode.apply(null,s);
  for(let k=0;k<reads.length;k++){const rd=reads[k];const use=rd&&rd.q>=QMIN&&rd.cells.filter(c=>c>=0).length>=6;const ob=use?{cells:rd.cells}:null;
-  const map=new Map();const push=(s,ll,mv)=>{const key=keyOf(s);const o=map.get(key);if(!o||o.ll<ll)map.set(key,{s,ll,mv})};
+  const map=new Map();let curO='';const push=(s,ll,mv)=>{const key=keyOf(s);const o=map.get(key);if(!o||o.ll<ll)map.set(key,{s,ll,mv,o:curO})};
   const sc=s=>use?WT*Math.max(-6,obsScoreU(s,ob)):0;
-  hyps.forEach((hp,idx)=>{push(hp.s,hp.ll+sc(hp.s),hp.mv);for(const m of singles){const s=apply(hp.s,m.P);push(s,hp.ll-LAM*m.c+sc(s),hp.mv.concat([{m:m.n,k}]))}
-   if(idx<120)for(const a of MOVE_NAMES){const s1=apply(hp.s,a);for(const b of MOVE_NAMES){if(a[0]===b[0])continue;const s=apply(s1,b);push(s,hp.ll-2.2*LAM+sc(s),hp.mv.concat([{m:a,k},{m:b,k}]))}}});
-  hyps=[...map.values()].sort((a,b)=>b.ll-a.ll).slice(0,B);if(progress&&k%2===0)progress('moves',k/reads.length)}
+  const frozen=(opt.k0!=null&&k<opt.k0)||(opt.k1!=null&&k>opt.k1);
+  hyps.forEach((hp,idx)=>{curO=hp.o;push(hp.s,hp.ll+sc(hp.s),hp.mv);for(const m of singles){if(frozen&&!/^[xyz]/.test(m.n))continue;const s=apply(hp.s,m.P);push(s,hp.ll-LAM*m.c+sc(s),hp.mv.concat([{m:m.n,k}]))}
+   if(!frozen&&idx<(opt.dbl||400))for(const a of MOVE_NAMES){const s1=apply(hp.s,a);for(const b of MOVE_NAMES){if(a[0]===b[0])continue;const s=apply(s1,b);push(s,hp.ll-2.2*LAM+sc(s),hp.mv.concat([{m:a,k},{m:b,k}]))}}});
+  const all=[...map.values()].sort((a,b)=>b.ll-a.ll);
+  if(G){for(const x of opt.gt)if(x.k===k){G.s=apply(G.s,permOf(x.m));G.ll-=LAM*(/^[xyz]/.test(x.m)?0.5:(/^[rludfbM]/.test(x.m)?1.15:1))}G.ll+=sc(G.s);const key=keyOf(G.s);const rank=all.findIndex(h=>keyOf(h.s)===key);if(k%5===0||rank<0||rank>=B)console.error('k',k,'gt ll',G.ll.toFixed(1),'rank',rank,'best',all[0].ll.toFixed(1))}
+  hyps=all.slice(0,B);if(progress&&k%2===0)progress('moves',k/reads.length)}
  let fin=hyps.filter(h=>isSolved(h.s));
  if(!fin.length){for(const hp of hyps.slice(0,80)){const r=finish(hp.s,3);if(r)fin.push({s:solved(),ll:hp.ll-LAM*r.length-2,mv:hp.mv.concat(r.map(m=>({m,k:reads.length-1}))),fixed:r.length})}fin.sort((a,b)=>b.ll-a.ll)}
  return {best:fin[0]||hyps[0],solvedOk:!!fin.length}}
@@ -376,7 +448,78 @@ function finishRun(TR,times,scramble,opt,progress){
  return {...base,moves:mv.map(x=>({m:x.m,t0:T(x.k),t1:T(x.k2)})),segs:sg.segs.map(s=>({de:s.de,en:s.en,from:s.from,to:s.to,kind:s.kind,case:s.case||null})),
   states,scrNet:facelets2(start),solvedOk:res.solvedOk,fixed:res.best.fixed||0,start:mv.length?T(mv[0].k-1):base.start,end:mv.length?T(mv[mv.length-1].k2+1):base.end}}
 
-const API={Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
+// ---------- Runde 2+: Tracking mit erwarteten Farben aus der besten Lösung
+function statesAtFrames(start,ori,mv,nFrames){ // Zustand (oben liegende Seite) je Frame
+ let s=ori?applySeq(start,ori):start;const out=[];let j=0;
+ for(let k=0;k<nFrames;k++){while(j<mv.length&&mv[j].k<=k){s=apply(s,mv[j].m);j++}out.push(s)}return out}
+function expectedFit(cm,w,h,prev,pat,sp){ // beste Lage, an der die erwarteten Farben sitzen
+ const P=[0,1,2,3].map(r=>rotPat(pat,r));let best=null;
+ const cx0=prev?prev.cx:w/2,cy0=prev?prev.cy:h/2,R=prev?sp*1.6:Math.max(w,h),st=prev?Math.max(2,sp/5):Math.max(4,sp/3);
+ const a0=prev?Math.atan2(prev.uy,prev.ux):0;const angs=prev?[-0.3,-0.15,0,0.15,0.3].map(d=>a0+d):[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(i=>i*5*Math.PI/180);
+ for(const k of [0.85,1,1.15])for(const a of angs){const s2=sp*k,ux=Math.cos(a)*s2,uy=Math.sin(a)*s2;
+  for(let cy=Math.max(s2*1.5,cy0-R);cy<=Math.min(h-s2*1.5,cy0+R);cy+=st)for(let cx=Math.max(s2*1.5,cx0-R);cx<=Math.min(w-s2*1.5,cx0+R);cx+=st){const g={cx,cy,ux,uy,vx:-uy,vy:ux};
+   for(const p of P){const v=patScore(cm,w,h,g,p);if(!best||v>best.v)best={g,v,p}}}}
+ if(!best)return null;const r=refine(cm,w,h,best.g,best.p,sp);return {g:r.g,v:r.s}}
+function roundTrack(cmOf,w,h,nFrames,expPats,prevTrack,sp,progress){ // liefert neue Lesungen
+ const out=[];for(let k=0;k<nFrames;k++){const cm=cmOf(k);const prev=prevTrack[k]&&prevTrack[k].cx!=null?prevTrack[k]:(out[k-1]&&out[k-1].cx!=null?out[k-1]:null);
+  const f=expectedFit(cm,w,h,prev,expPats[k],sp);
+  if(!f){out.push({});continue}const r=cellRead(cm,w,h,f.g.cx,f.g.cy,f.g.ux,f.g.uy,f.g.vx,f.g.vy);
+  out.push({cx:f.g.cx,cy:f.g.cy,ux:f.g.ux,uy:f.g.uy,vx:f.g.vx,vy:f.g.vy,cells:r.cells,q:r.score,fit:f.v});if(progress&&k%5===0)progress(k/nFrames)}
+ return out}
+function agreement(statesK,reads){ // Anteil gut sichtbarer Frames, deren Lesung zum Zustand passt
+ let ok=0,n=0;const per=[];for(let k=0;k<reads.length;k++){const r=reads[k];if(!r||!r.cells||r.q<0.6){per.push(-1);continue}let best=0,c=0;
+  for(let q=0;q<4;q++){let m=0,cc=0;for(let i=0;i<9;i++){const o=r.cells[i];if(o<0)continue;cc++;if(FACECLS[statesK[k][ROTG[q][i]]]===o)m++}if(m>best){best=m;c=cc}}
+  const fr=c?best/c:0;per.push(fr);n++;if(fr>=0.89)ok++}return {frac:n?ok/n:0,per}}
+function solveReads(reads,scramble,opt,progress){ // Züge aus Lesungen, mit Orientierung und Zustand je Frame
+ const start=applySeq(solved(),scramble);const res=beamReadings(reads,start,opt,progress);const raw=res.best.mv;
+ const ORI2=['','y','y2',"y'",'x','x y','x y2',"x y'",'x2','x2 y','x2 y2',"x2 y'","x'","x' y","x' y2","x' y'",'z','z y','z y2',"z y'","z'","z' y","z' y2","z' y'"];
+ let ori='';for(const o of ORI2){let t=o?applySeq(start,o):start;for(const x of raw)t=apply(t,x.m);if(isSolved(t)){ori=o;break}}
+ const SK=statesAtFrames(start,ori,raw,reads.length);return {raw,ori,SK,solvedOk:res.solvedOk,start}}
+
+// ---------- Rückwärts-Suche vom gelösten Ende + Verbindung zum Scramble (Treffen in der Mitte)
+function backBeam(reads,kEnd,kJoin,opt,progress){ // von kEnd rückwärts bis kJoin; Hypothese = Zustand bei Frame k
+ const B=opt.beam||2500,LAM=opt.lam||1.0,WT=opt.wt||0.55,QMIN=opt.qmin||0.55;
+ const ROTS=['y','y2',"y'",'x','x2',"x'",'z',"z'"];const WIDE=[];for(const f of ['r','l','u','d','f','b','M'])for(const x of ['',"'",'2'])WIDE.push(f+x);
+ const singles=MOVE_NAMES.map(n=>({n,c:1})).concat(ROTS.map(n=>({n,c:0.5}))).concat(WIDE.map(n=>({n,c:1.15})));for(const m of singles){m.P=permOf(inv(m.n))}
+ const ORI=['','y','y2',"y'",'x','x y','x y2',"x y'",'x2','x2 y','x2 y2',"x2 y'","x'","x' y","x' y2","x' y'",'z','z y','z y2',"z y'","z'","z' y","z' y2","z' y'"];
+ const keyOf=s=>String.fromCharCode.apply(null,s);
+ const ok=k=>{const rd=reads[k];return rd&&rd.cells&&rd.q>=QMIN&&rd.cells.filter(c=>c>=0).length>=6};
+ const sc=(s,k)=>ok(k)?WT*Math.max(-6,obsScoreU(s,{cells:reads[k].cells})):0;
+ let hyps=ORI.map(o=>{const s=o?applySeq(solved(),o):solved();return {s,ll:sc(s,kEnd),mv:null}});
+ for(let k=kEnd;k>kJoin;k--){ // Zug zwischen k-1 und k: Zustand(k-1) = Zustand(k) mit inversem Zug
+  const frozen=opt.k1!=null&&k>opt.k1;const map=new Map();const push=(s,ll,mv)=>{const key=keyOf(s);const o=map.get(key);if(!o||o.ll<ll)map.set(key,{s,ll,mv})};
+  hyps.forEach((hp,idx)=>{push(hp.s,hp.ll+sc(hp.s,k-1),hp.mv);for(const m of singles){if(frozen&&!/^[xyz]/.test(m.n))continue;const s=apply(hp.s,m.P);push(s,hp.ll-LAM*m.c+sc(s,k-1),{m:m.n,k,next:hp.mv})}
+   if(!frozen&&idx<(opt.dbl||300))for(const a of MOVE_NAMES)for(const b of MOVE_NAMES){if(a[0]===b[0])continue;const s=apply(apply(hp.s,inv(b)),inv(a));push(s,hp.ll-2.2*LAM+sc(s,k-1),{m:a,k,next:{m:b,k,next:hp.mv}})}});
+  hyps=[...map.values()].sort((a,b)=>b.ll-a.ll).slice(0,B);if(progress&&k%2===0)progress('moves',(kEnd-k)/(kEnd-kJoin)*0.8)}
+ for(const h of hyps){const a=[];let p=h.mv;while(p){a.push({m:p.m,k:p.k});p=p.next}h.mv=a}
+ return hyps}
+function joinToStart(starts,cands,depth,progress){ // starts: [{s,pre}] Zustände am Anfang; cands: Rückwärts-Hypothesen bei kJoin
+ const keyOf=s=>String.fromCharCode.apply(null,s);const half=Math.ceil(depth/2);const T=new Map();
+ let layer=starts.map(x=>({s:x.s,p:[],pre:x.pre}));for(const x of layer)T.set(keyOf(x.s),x);
+ for(let d=1;d<=half;d++){const nl=[];for(const x of layer)for(const m of MOVE_NAMES){if(x.p.length&&x.p[x.p.length-1][0]===m[0])continue;const s=apply(x.s,m);const key=keyOf(s);if(T.has(key))continue;const y={s,p:x.p.concat([m]),pre:x.pre};T.set(key,y);nl.push(y)}layer=nl}
+ let best=null;const lim=depth-half;
+ cands.forEach((c,ci)=>{ // von c rückwärts bis lim Züge, Treffer in T
+  const dfs=(s,path,d)=>{const hit=T.get(keyOf(s));if(hit){const tot=hit.p.length+path.length;const v=c.ll-1.1*tot;if(!best||v>best.v)best={v,first:hit.p,second:path.slice().reverse().map(inv).reverse(),c,pre:hit.pre}}
+   if(d===lim)return;for(const m of MOVE_NAMES){if(path.length&&path[path.length-1][0]===m[0])continue;path.push(m);dfs(apply(s,inv(m)),path,d+1);path.pop()}};
+  dfs(c.s,[],0);if(progress&&ci%20===0)progress('moves',0.8+0.2*ci/cands.length)});
+ return best}
+function solveBidirectional(reads,scramble,opt,progress){
+ const n=reads.length;const QMIN=opt.qmin||0.55;const ok=k=>{const rd=reads[k];return rd&&rd.cells&&rd.q>=QMIN&&rd.cells.filter(c=>c>=0).length>=6};
+ const k0=opt.k0!=null?opt.k0:0;
+ // Verbindungsstelle: Ende der ersten großen Lücke nach k0 (Kreuz ist meist verdeckt)
+ let kJoin=k0,run=0,gapEnd=-1;for(let k=k0;k<n;k++){if(!ok(k))run++;else{if(run>=4&&gapEnd<0)gapEnd=k;run=0}}if(gapEnd>0)kJoin=gapEnd;kJoin=Math.min(kJoin,n-2);
+ const cands=backBeam(reads,n-1,kJoin,opt,progress);
+ const start=applySeq(solved(),scramble);const ORI=['','y','y2',"y'",'x','x y','x y2',"x y'",'x2','x2 y','x2 y2',"x2 y'","x'","x' y","x' y2","x' y'",'z','z y','z y2',"z y'","z'","z' y","z' y2","z' y'"];
+ const WT=opt.wt||0.55;const oscore=o=>{const st=o?applySeq(start,o):start;let v=0;for(let k=0;k<=Math.min(k0,n-1);k++)if(ok(k))v+=Math.max(-6,obsScoreU(st,{cells:reads[k].cells}));return v};
+ const starts=ORI.map(o=>({s:o?applySeq(start,o):start,pre:o,v:oscore(o)})).sort((a,b)=>b.v-a.v).slice(0,opt.nOri||4);
+ let J=null;for(const d of [6,8,9]){J=joinToStart(starts,cands.slice(0,d>8?40:(d>6?150:400)),d,progress);if(J)break}
+ if(!J)return {ok:false,kJoin,cands};
+ // Zeiten: Verbindungszüge gleichmäßig zwischen k0 und kJoin verteilen
+ const mid=J.first.concat(J.second);const span=Math.max(1,kJoin-k0);
+ const mv=mid.map((m,i)=>({m,k:Math.min(kJoin,k0+Math.floor((i+1)*span/(mid.length+1)))})).concat(J.c.mv);
+ return {ok:true,mv,ori:J.pre,kJoin,start}}
+
+const API={solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
 if(typeof module!=='undefined')module.exports=API;else root.ReconEngine=API;
 if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof importScripts==='function'){
  let TR=null,times=[],t0=0;
