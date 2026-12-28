@@ -19,9 +19,16 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Künstliche Solves (8 Stück, 30–79 Grad): mit echter Lage 6/8 exakt ohne Scramble; mit selbst verfolgter Lage (Start vorgegeben) 4/8 exakt; voll automatisch 0/8 (Startsuche).
 - Echte Videos, App v286: Übereinstimmung der Züge mit dem Video 29–41 % -> "nicht erkannt".
 
+## Erkenntnisse 29.12. 00:00-01:30
+- End-Seiten-Finder der App (nur Quadrat von oben) trifft bei t1 und t2 weiße Hintergrundflächen (t1: (95,480), t2: (363,250)); bei t3 richtig.
+- t1 Endlage von Hand gesetzt (ki/labels/end_poses.json). Rückwärts verfolgen mit pose.refine_track: die letzten ~15 Frames richtig, dann verloren (Würfel springt/dreht stark zwischen Frames bei 10 fps).
+- Mit weiter Neu-Suche (pose.refine_wide, real_track.py) werden die Kantenwerte höher, aber die Lage ist FALSCH (Bildschirm, Mattendruck, Finger haben auch starke Kanten). Kantenwert allein reicht auf echten Videos nicht.
+- Folgerung: Es braucht einen gelernten Würfel-Lage-Bewerter auf ECHTEN Bildern. Dafür Lagen von Hand auf Schlüsselbildern ablesen (Bild vergrößern mit Gitter, Ecken ablesen) -> Positive; falsche Lagen aus refine_wide -> harte Negative.
+
 ## Offene Aufgaben (oben = als Nächstes)
-1. t1: Lage des gelösten Würfels im letzten Frame finden (frontal, groß). Kontrollbild speichern.
-2. t1: Lage rückwärts über alle Frames verfolgen (pose.refine_track), Kontrollbilder; Neu-Suche wenn verloren.
+1. Echte Lage-Labels: in t1, t2, t3 je ~15 Frames die Würfel-Lage (Ecke P + 3 Kantenenden) von Hand ablesen (Bild mit Gitter vergrößern, siehe real_track.py/sheet), in ki/labels/poses_tX.json speichern. t3: Oberseite steht schon in gt_t3.json.
+2. Gelernten Lage-Bewerter trainieren (wie train_init.py feat3, aber mit echten Labels + künstlichen), harte Negative aus refine_wide; in pose.refine_track/refine_wide als Zusatzwert nutzen. Messen: Lagefehler auf zurückgehaltenen gelabelten Frames.
+2b. Gelösten Würfel am Ende automatisch finden: Kandidaten (Quadrat-Finder + refine_wide) mit dem Lage-Bewerter ranken; Ziel: t1/t2/t3 Endlage automatisch richtig.
 3. Farbkalibrierung pro Video am gelösten Ende (Prototypen je Farbe), mit col.json mischen.
 4. t1: Rückwärtssuche (recon3.beam2 backward) + Vorwärts-Gegenprobe; Übereinstimmung messen.
 5. Gleiches für t3 und mit gt_t3.json vergleichen (Züge richtig?).
@@ -31,4 +38,5 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 9. Slices/Wide-Moves/Ganzwürfel-Drehungen in beam2.
 
 ## Log
+- 2026-12-29 01:30: t1 Endlage von Hand, Rückwärts-Tracking getestet (s. Erkenntnisse). pose.refine_wide + real_track.py ergänzt.
 - 2026-12-28 23:45: Trainingspaket ins Repo gelegt (ki/), Aufgabenliste erstellt.

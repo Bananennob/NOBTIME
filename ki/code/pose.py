@@ -155,3 +155,26 @@ def refine_solved(img,G,X,rng,steps=(0.5,0.25,0.12,0.06,0.03),n=60):
 WS=0.0;WH=0.0
 def init_obj(img,G,Y):
     return pose_score_edge(G,Y)-LAM*rigid_pen(Y)+WS*solved_term(img,Y)+WH*pose_score(img,Y)
+
+
+def refine_wide(G,X,rng,n=900,keep=8):
+    """Weite Neu-Suche um die letzte Lage: Verschieben (bis 4 Sticker), Drehen in der Bildebene, Skalieren, Ecke wechseln."""
+    sp=np.mean([np.linalg.norm(X[2*k+2:2*k+4]-X[0:2])/3 for k in range(3)])
+    P=X[0:2];E=[X[2+2*k:4+2*k]-P for k in range(3)];c0=P+0.5*sum(E)
+    H,W=G.shape;cands=[]
+    for _ in range(n):
+        a=rng.uniform(-np.pi/3,np.pi/3);k=np.exp(rng.normal(0,0.2));R=np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]])*k
+        c=c0+rng.normal(0,1.6*sp,2)
+        Es=[R@e for e in E]
+        # andere sichtbare Ecke: eine Kante umdrehen
+        if rng.random()<0.3:
+            j=rng.integers(3);Ps=c-0.5*sum(Es)+Es[j];Es[j]=-Es[j]
+        else:Ps=c-0.5*sum(Es)
+        Y=np.concatenate([Ps]+[Ps+e for e in Es])
+        if Y[0::2].min()<0 or Y[0::2].max()>W or Y[1::2].min()<0 or Y[1::2].max()>H:continue
+        cands.append((pose_score_edge(G,Y)-LAM*rigid_pen(Y),Y))
+    cands.sort(key=lambda t:-t[0]);best=None
+    for s,Y in cands[:keep]:
+        Z,sz=refine_track(G,Y,Y.copy(),rng)
+        if best is None or sz>best[1]:best=(Z,sz)
+    return best
