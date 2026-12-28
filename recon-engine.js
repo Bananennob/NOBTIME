@@ -321,7 +321,7 @@ function seam(G,w,g){ // Fugen zwischen Stickern dunkler als Stickermitten?
  for(const a of [-1,0,1])for(const b of [-1,0,1]){const v=at(a,b);if(v!==undefined){c+=v;nc++}}
  for(const s of [-0.5,0.5])for(const t of [-1,0,1]){const v1=at(s,t),v2=at(t,s);if(v1!==undefined){sm+=v1;ns++}if(v2!==undefined){sm+=v2;ns++}}
  return nc&&ns?c/nc-sm/ns:0}
-function findSolvedFace(cm,act,w,h,G){ // gleichfarbige 3x3-Seite (gelöster Würfel am Ende)
+function findSolvedFace(cm,act,w,h,G,rej){ // gleichfarbige 3x3-Seite (gelöster Würfel am Ende)
  let best=null;
  for(let sp=Math.min(w,h)/30;sp<Math.min(w,h)/5;sp*=1.12)for(let ad=0;ad<90;ad+=6){const a=ad*Math.PI/180;const st=Math.max(2,sp/4);
   for(let cy=sp*1.6;cy<h-sp*1.6;cy+=st)for(let cx=sp*1.6;cx<w-sp*1.6;cx+=st){if(act&&!act[Math.round(cy)*w+Math.round(cx)])continue;const g=gridAt(cx,cy,a,sp);const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);
@@ -329,7 +329,7 @@ function findSolvedFace(cm,act,w,h,G){ // gleichfarbige 3x3-Seite (gelöster Wü
    const sc=u/8*0.6+r.score*0.4+sp/Math.min(w,h)*0.4+Math.min(1,(G?seam(G,w,g):0)/40)*0.5; // größere bevorzugen (ganze Seite statt Teilfläche)
    if(u<7)continue;const fc=+Object.keys(cnt).find(k=>cnt[k]===u);let same=0,rn=0;
    for(let k=0;k<16;k++){const ang=k/16*Math.PI*2;const rx=Math.round(cx+Math.cos(ang)*sp*2.05),ry=Math.round(cy+Math.sin(ang)*sp*2.05);if(rx<0||ry<0||rx>=w||ry>=h)continue;rn++;if(cm[ry*w+rx]===fc)same++}
-   if(rn&&same/rn>0.65)continue;const sm=G?seam(G,w,g):20;if(sm<10)continue;
+   if(rn&&same/rn>0.65)continue;const sm=G?seam(G,w,g):20;if(sm<10)continue;if(rej&&(!best||sc>best.sc)&&rej(g))continue;
    if(!best||sc>best.sc)best={...g,sc,cells:r.cells,cls:+Object.keys(cnt).find(k=>cnt[k]===u)}}}
  if(best&&G){ // Feinlage
   const ev=g=>{const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);let u=0;for(let k=0;k<9;k++)if(k!==4&&r.cells[k]===best.cls)u++;return u/8*0.6+r.score*0.4+Math.min(1,seam(G,w,g)/40)*0.5+g.sp/Math.min(w,h)*0.4};
@@ -351,7 +351,18 @@ class Tracker{
   // Pixel, deren Farbklasse fast immer gleich ist (Timer, Matten-Logo, Schrift), sind kein Würfel
   const cnt=new Uint16Array(w*h*7);for(const px of samples){const c=classify(px,w,h,this.opt.th);for(let p=0;p<w*h;p++)cnt[p*7+c[p]+1]++}
   this.stat=new Uint8Array(w*h);for(let p=0;p<w*h;p++){let mx=0;for(let k=1;k<7;k++)mx=Math.max(mx,cnt[p*7+k]);if(mx>samples.length*0.6)this.stat[p]=1}
-  const cm=classify(endPx,w,h,this.opt.th);const GG=new Float32Array(w*h);for(let p=0;p<w*h;p++)GG[p]=endPx[p*4]*0.3+endPx[p*4+1]*0.59+endPx[p*4+2]*0.11;let face=findSolvedFace(cm,this.act,w,h,GG)||findSolvedFace(cm,null,w,h,GG);this.end=face;if(!face){this.sp=Math.min(w,h)/12;return null}
+  const cm=classify(endPx,w,h,this.opt.th);const GG=new Float32Array(w*h);for(let p=0;p<w*h;p++)GG[p]=endPx[p*4]*0.3+endPx[p*4+1]*0.59+endPx[p*4+2]*0.11;const clsFrac=new Array(8).fill(0);for(let p=0;p<w*h;p+=3){const c=cm[p];if(c>=0&&c<8)clsFrac[c]++}for(let k=0;k<8;k++)clsFrac[k]/=(w*h/3);
+  if(this.opt.dbg)console.log("clsFrac",clsFrac.map(x=>+x.toFixed(3)).join(" "));
+  const rejStatic=g=>{const pts=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const x=Math.round(g.cx+j*g.ux+i*g.vx),y=Math.round(g.cy+j*g.uy+i*g.vy);if(x<0||y<0||x>=w||y>=h)return true;pts.push((y*w+x)*4)}
+   let same=0,n=0;for(let k=0;k<samples.length-1;k++){const px=samples[k];let d=0;for(const q of pts)d+=Math.abs(px[q]-endPx[q])+Math.abs(px[q+1]-endPx[q+1])+Math.abs(px[q+2]-endPx[q+2]);d/=pts.length*3;n++;if(d<22)same++}
+   if(n>2&&same/n>0.6)return true;
+   // Farbe der Seite bedeckt viel vom Bild (Matte, Wand) -> Hintergrund
+   let fc=-1;{const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);const c={};for(const x of r.cells)if(x>=0)c[x]=(c[x]||0)+1;let mx=0;for(const k in c)if(c[k]>mx){mx=c[k];fc=+k}}
+   if(fc>=0){let same=0,nn=0;for(let rr=2.1;rr<=3.6;rr+=0.5)for(let k=0;k<24;k++){const an=k/24*Math.PI*2;const x=Math.round(g.cx+Math.cos(an)*g.sp*rr),y=Math.round(g.cy+Math.sin(an)*g.sp*rr);if(x<0||y<0||x>=w||y>=h)continue;nn++;if(cm[y*w+x]===fc)same++}
+    if(nn&&same/nn>0.45)return true;
+    if(fc!==0&&clsFrac[fc]>0.12)return true}
+   return false};
+  let face=findSolvedFace(cm,this.act,w,h,GG,rejStatic)||findSolvedFace(cm,null,w,h,GG);this.end=face;if(!face){this.sp=Math.min(w,h)/12;return null}
   this.sp=face.sp;const G=gray(endPx,w,h,this.f);const r=face.sp*0.42/this.f;this.T=makeTemplates(G,face.cx/this.f,face.cy/this.f,r);
   // Hat die Mitte ein Logo? (Kontrast in der Mitte)
   this.logo=this.T[0].sd/Math.sqrt(this.T[0].pts.length)>9;return face}
@@ -438,9 +449,9 @@ function finishRun(TR,times,scramble,opt,progress){
  const base={track,start:times[s0],end:times[e0],coverage:path.filter(p=>p&&p.q>=0.55).length/path.length,endFace:!!TR.end,logo:!!TR.logo};
  const T=i=>times[Math.max(0,Math.min(times.length-1,i))];
  const build=(st0,mv,extra)=>{const states=[facelets2(st0)];{let t=st0;for(const x of mv){t=apply(t,x.m);states.push(facelets2(t))}}
-  const sg=segment(st0,mv);progress&&progress('steps',1);
+  const sg=segment(st0,mv);progress&&progress('steps',1);let fit=0;try{fit=agreement(statesAtFrames(st0,'',mv,reads.length),reads).frac}catch(e){fit=0}
   return {...base,...extra,moves:mv.map(x=>({m:x.m,t0:T(x.k),t1:T(x.k2)})),segs:sg.segs.map(s=>({de:s.de,en:s.en,from:s.from,to:s.to,kind:s.kind,case:s.case||null})),
-   states,start:mv.length?T(mv[0].k-1):base.start,end:mv.length?T(mv[mv.length-1].k2+1):base.end}};
+   states,fit,start:mv.length?T(mv[0].k-1):base.start,end:mv.length?T(mv[mv.length-1].k2+1):base.end}};
  if(!scramble){ // Rückwärts-System: vom gelösten Würfel am Ende rückwärts durch alle gelesenen Frames bis zum Start
   progress&&progress('moves',0);const hy=backBeam(reads,e0,Math.max(0,s0-1),opt,progress);const h=hy[0];
   if(!h||!h.mv.length)return {...base,error:'noscramble',moves:[],segs:[],states:[facelets2(solved())]};
