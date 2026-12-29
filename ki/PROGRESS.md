@@ -91,7 +91,7 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 13. Tempo: Engine in node 4-7 min pro Video (KI-Ganzbild-Scan je Frame, beamReadings). Speicher: höchstens 4 node-Läufe parallel (6 parallel -> Prozess vom Kernel beendet).
 
 ## Log
-- 2026-12-29 05:00: Fairer Farbtest über Videos mit s1 (_recon/solve-01, neu in setup.sh): gelernter Klassifikator nicht besser als Schwellen (t3->s1 0.54/0.070 vs 0.57/0.082). Nicht übernommen. s1-Gitter muss erst verfeinert werden. App unverändert (v287).
+- 2026-12-29 04:47: Fairer Farbtest über Videos mit s1 (_recon/solve-01, neu in setup.sh): gelernter Klassifikator nicht besser als Schwellen (t3->s1 0.54/0.070 vs 0.57/0.082). Nicht übernommen. s1-Gitter muss erst verfeinert werden. App unverändert (v287).
 - 2026-12-29 04:45: Farben: gelernter Sticker-Klassifikator in t3 richtig 0.63 -> 0.74 bei gleicher Fehlerquote (nur innerhalb t3 gemessen, nicht fair). Viertes Video mit Zügen gefunden (_recon/solve-01) als fairer Test -> nächste Aufgabe. App unverändert.
 - 2026-12-29 04:40: Aufgabe 0 diagnostiziert: echte Züge t3 aus _recon/solve-02.json (gt_moves_t3.json). Echter Weg erklärt nur 41 % der Frames, Strahl verliert ihn ab Frame 52; Suche-Parameter bringen nichts (beste 0.463 vs 0.455). Engpass = Farben an richtiger Lage (6.56/9) + 26 Frames Lage daneben. App unverändert (v287).
 - 2026-12-29 04:10: Engpass Farben gefunden (t3 nur 72 % Sticker richtig an wahrer Lage). Klasse Weiß-oder-Blau unsicher + Fix Feinlage Endlage. t3 oben_exakt 0.187 (v286) -> 0.350 ohne / 0.504 mit Scramble. App v287 (admin-only Reconstruct, Engine + det_real_v1).
