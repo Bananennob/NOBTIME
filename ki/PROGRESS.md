@@ -6,6 +6,7 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 ## Trainingsvideos (ki/videos, 10 fps, 432x768 nach setup.sh in /home/claude/nv)
 - t1_front.mov (t1.raw, 132 Frames): Kamera von vorne, Würfel groß in den Händen, Timer am Bildschirm oben (Ziffern groß), am Ende gelöst auf der Matte.
 - t2_side.mp4 (t2.raw, 97 Frames): seitlich-schräg, Würfel klein (~10 px Sticker), viel Bewegungsunschärfe.
+- s1 = _recon/solve-01.mp4 (s1.raw, 173 Frames, von oben, 55 Züge): Prüfvideo mit Hand-Rekonstruktion; Labels gt_s1.json (Zustände), gt_s1r.json (eingerastetes Gitter, 69 Frames ok).
 - t3_top.mp4 (t3.raw, 123 Frames): von oben (= altes Video 2). Lösung bekannt: `ki/gt_t3.json` (Oberseite + Farben je Frame, Scramble, Zeit 9.786).
 
 ## Was schon da ist (Code in ki/code, nach setup.sh in /home/claude/ml2)
@@ -14,11 +15,24 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - `pose.py`: Lage = Ecke P + 3 Kantenenden (8 Zahlen); `refine_track` (Kanten + Steifheit + Glätte) verfolgt sehr genau (0.05–0.26 Sticker).
 - `auto.py`: vollautomatisch (Start suchen am Ende, Ausrichtung aus Mittelfarben, rückwärts verfolgen, Suche). Startsuche ist die Schwachstelle.
 - `recon-engine3.js` + `kimodel.js`: App-Engine (nur Oberseite). Seit v287 mit Detektor `models/det_real_v1.json`, gebündelt mit `python3 code/bundle.py models/det_real_v1.json ../recon-engine.js` (Worker-URL in index.html `?v=` hochzählen).
-- Messwerkzeuge: `tfull.js` (ganzer Lauf; Env `SCR`=Scramble, `TH`=Farbschwellen JSON; bei t3 zusätzlich `oben_exakt` = Anteil Frames mit exakt richtiger Oberseite gegen gt), `ttrack.js` (Lage je Frame gegen gt t3: Kandidat nahe / Viterbi nahe / Sticker richtig), `tcolor.js` (Farb-Lesung an der wahren Lage), `tend.js` (Endlage; `FAIR=1` nimmt *_ohne_tX-Modelle).
+- Messwerkzeuge: `tcolgt.js` (Farben an wahrer Lage, t3 und s1), `tposgt.js` (Lage gegen gt_s1r), `tfull.js` (ganzer Lauf; Env `SCR`=Scramble, `TH`=Farbschwellen JSON, `CAL=1` Farbkalibrierung; bei t3 und s1 zusätzlich `oben_exakt` = Anteil Frames mit exakt richtiger Oberseite gegen gt), `ttrack.js` (Lage je Frame gegen gt t3: Kandidat nahe / Viterbi nahe / Sticker richtig), `tcolor.js` (Farb-Lesung an der wahren Lage), `tend.js` (Endlage; `FAIR=1` nimmt *_ohne_tX-Modelle).
 
 ## Messwerte bisher
 - Künstliche Solves (8 Stück, 30–79 Grad): mit echter Lage 6/8 exakt ohne Scramble; mit selbst verfolgter Lage (Start vorgegeben) 4/8 exakt; voll automatisch 0/8 (Startsuche).
 - Echte Videos, App v286: Übereinstimmung der Züge mit dem Video 29–41 % -> "nicht erkannt".
+
+## Messwerte Lauf 29.12. 05:23 (s1-Gitter eingerastet, Farbkalibrierung je Video)
+- s1-Gitter (Aufgabe 0): `code/refine_s1.js` rastet das Hand-Gitter je Frame ein, OHNE Farbschwellen der Engine: Farbmittel je Farbe per EM aus s1 selbst gelernt (erwartete Farben aus der Hand-Rekonstruktion), Suche Versatz +-1.25 Sticker, Größe 0.45-1.15, Winkel +-0.4, 4 Drehungen, dann Feinsuche. Aufruf: `SC='[0.45,0.55,0.65,0.75,0.85,1,1.15]' MODE=cent node code/refine_s1.js` -> `gt_s1r.json` (top dort in Gitterreihenfolge).
+  - Befund: Das Hand-Gitter in solve-01 ist oft 1.5-1.7x zu groß und bis 2 Sticker versetzt (Frames 0-38 Inspektion: statisch, conf 0). Erster Versuch nur mit Gleich/Ungleich-Ähnlichkeit rastete auf Händen/Timer ein (verworfen).
+  - 76 Frames automatisch "good" (s>=55, Abstand zum verschobenen Gitter >=12), per Augenschein geprüft (labels/s1r_check_1.png, _2.png): 7 falsch (59,61,74,76,104,120,146) -> 69 Frames `ok` = saubere Prüf-Labels (Frames 12-14, 39-58, 68-127). Frames davor/danach (Inspektion, Ende) bleiben ohne sauberes Gitter.
+  - Engine-Basis s1 (v287-Engine, `cachereads.js` + `code/tposgt.js`): Lage nahe (<0.5 Sticker) nur in 21/69 ok-Frames, dort 4.33/9 Sticker richtig. Ganzer Lauf s1 (tfull.js, jetzt mit oben_exakt gegen gt_s1.json): fit 0.37, 65 Züge, oben_exakt 0.139, nicht gelöst.
+- Farben an der WAHREN Lage (`code/tcolgt.js engine video gt`): s1 richtig 0.512 / unbekannt 0.097 / unsicher 0.187 / falsch 0.205 (r->o 51, o->y 43); t3 0.713 / 0.131 / 0.085 / 0.071.
+  - Ursache (code/huestat.py): Farbtöne je Video verschoben. s1 Rot 21, Orange 42, Gelb 59, Grün 88, Blau 217; t3 Rot 355, Orange 26, Gelb 65, Grün 122. Feste Grenzen ro 12 / oy 38 passen für s1 nicht.
+  - Feste Grenzen probiert: oy 46 -> s1 0.580, t3 unverändert 0.713; ro 24 + oy 46 -> s1 0.651 (falsch 0.055), t3 0.706 (falsch 0.081). Eine feste Grenze passt nicht für alle.
+  - Kalibrierung je Video ohne Labels (`hueCal` in recon-engine3.js, Prototyp code/huecal.py): Farbton-Histogramm der gesättigten Pixel (S>140, V>120) im bewegten Bereich (oberste 15 % Helligkeits-Streuung über die Beispielbilder), 4 stärkste Gipfel in -40..140 Grad = Rot/Orange/Gelb/Grün (Plausibilitätsprüfung der Lage), Grenzen = Mitte zwischen den Gipfeln. Gefunden: s1 Gipfel 15/41/55/89 -> ro 28 oy 48 yg 72; t3 -3/21/65/119 -> 9/43/92; t1 -11/17/63/123 -> 3/40/93; t2 keine 4 Gipfel -> Standard. Dauer ca. 40 ms.
+  - An wahrer Lage: s1 0.512 -> 0.659 richtig, falsch 0.205 -> 0.053; t3 0.713 -> 0.708 (gleich). s1 Engine-Lesungen an naher Lage 4.33 -> 5.12/9 (Lage nahe 21 -> 17/69).
+  - Ganze Läufe (tfull.js, CAL=1 schaltet ein), alt | neu: t3 ohne Scramble oben_exakt 0.350 | 0.382 (7v9 0.659 | 0.610), t3 mit Scramble 0.504 | 0.496, t1 fit 0.44 | 0.40, s1 oben_exakt 0.139 | 0.098 (7v9 0.139 | 0.150). Kein Video gelöst. => Nicht messbar besser im Ganzen, App unverändert (v287). hueCal ist in der Engine nur mit opt.cal aktiv (Standard aus = altes Verhalten).
+  - Folgerung: Bei s1 ist die Lage der Engpass (nur 17-21 von 69 Frames nahe), bessere Farben allein helfen dort nicht. Blau ist in s1 blass (Sättigung median 119) und fällt in die Klasse -2 (unsicher 0.187).
 
 ## Messwerte Lauf 29.12. 04:23 (Aufgabe 0: Diagnose mit echten Zügen)
 - Echte Züge t3 gefunden: Hand-Rekonstruktion `_recon/solve-02.json` (30 fps, 43 Züge, Start = Scramble + y'). Umgerechnet auf 10-fps-Frames (Zugmitte/3): `ki/labels/gt_moves_t3.json`, passt in 118/123 Frames zu gt_t3.json (Rest = Frames mitten im Zug). Erzeugen/Prüfen: `node code/gtmoves.js` (OUT=pfad schreibt die Datei).
@@ -75,22 +89,23 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Folgerung: Es braucht einen gelernten Würfel-Lage-Bewerter auf ECHTEN Bildern. Dafür Lagen von Hand auf Schlüsselbildern ablesen (Bild vergrößern mit Gitter, Ecken ablesen) -> Positive; falsche Lagen aus refine_wide -> harte Negative.
 
 ## Offene Aufgaben (oben = als Nächstes)
-0. s1-Gitter verfeinern, damit s1 ein sauberes Prüfvideo wird: je Frame das Hand-Gitter als Start, mit der Engine-Feinlage (refine/expectedFit mit erwartetem Muster aus gt_s1 top) einrasten, nur Frames mit gutem Musterwert behalten; Prüfbild wie labels/s1_gitter_check.png. Danach Engine-Basis auf s1 (cachereads.js + diag.js verallgemeinern: Video, gt-Datei, Startlage aus gt_s1.ori).
-1. Farben an der richtigen Lage (Engpass laut Diagnose 04:23): nur 6.56/9 richtig, farbig -> Weiß häufig. Gelernter Klassifikator allein reicht über Videos nicht (s. 04:23). Nächste Ideen: Kalibrierung je Video aus der Inspektion (Scramble bekannt -> erwartete Farben der sichtbaren Oberseite in den ersten Frames = Labels aus DEMSELBEN Video, ohne Hand-Labels; das ist erlaubt und fair) und damit LogReg/Schwellen je Video nachjustieren; Glanzlichter (sehr hell, wenig Sättigung, nur in 1-2 der 5 Proben) nicht als Weiß zählen (Labels: gt_t3 grid + top je Frame, nur Frames mit Gitter nahe) mit Rest-Training wie resid.py, fair geprüft auf t1-Endlage; Unsicherheit als Wahrscheinlichkeit in obsScoreU. Ziel messen: tconf3.js (richtig/9 an naher Lage), diag.js (gt-fit, Rang), danach tfull.js t3 mit Scramble.
-2. Gitterlage in 26 t3-Frames daneben (24-35, 62-105): ttrack/tpos3 zeigen wo; Viterbi mit Farb-Erwartung aus dem Zustand (roundTrack als Runde 2, Lesungen neu am erwarteten Muster) – erst sinnvoll, wenn 1 besser ist.
-3. Mit Scramble gelöst bekommen (t3): diag.js zeigt Rang des echten Zustands; Ziel: Rang bleibt im Strahl bis zum Ende. Idee: Zusatzzüge, die sich innerhalb weniger Frames aufheben (X X'), stärker bestrafen.
-4. Endlage t3 Stickergröße 37 statt 32 (Größenbonus in der Feinlage von findSolvedFace) -> Bonus kleiner oder KI-Wert für Größe nutzen; Endlage-Test (tend.js) muss 3/3 bleiben.
-5. Mehr echte Labels: Seiten (4 Ecken) in t1/t2 während des Solves (labels/faces_t1.json, faces_t2.json; Format mit "static"). Gibt es in _recon/ weitere Hand-Rekonstruktionen zu t1/t2? (solve-02 war t3) -> dann wie gt_moves_t3 umrechnen.
-6. Lage-Bewerter für 3 Seiten (feat3) mit Rest-Training wie resid.py; harte Negative aus refine_wide; in pose.refine_track/refine_wide nutzen.
-7. Endlage-Raster als Parallelogramm (u,v frei) statt Quadrat (t2 gelb oben stark verkürzt).
-8. t1: Rückwärtssuche (recon3.beam2 backward) + Vorwärts-Gegenprobe; Übereinstimmung messen.
-9. Port nach JS (Lage-Tracking 3 Seiten + beam2 + Gegenprobe) in recon-engine3.js, wenn besser.
-10. Timer-Ziffern lesen (t1: großer Bildschirm-Timer, t3/t2: Stackmat).
-11. t2 (klein, unscharf).
-12. Slices/Wide-Moves/Ganzwürfel-Drehungen in beam2.
-13. Tempo: Engine in node 4-7 min pro Video (KI-Ganzbild-Scan je Frame, beamReadings). Speicher: höchstens 4 node-Läufe parallel (6 parallel -> Prozess vom Kernel beendet).
+1. Lage auf s1 (Engpass dort: Engine nahe nur 21/69 ok-Frames): mit gt_s1r.json messen, wo die Engine stattdessen landet (Prüfbild mit code/cropgrid.py auf Engine-Lage), Ursache finden (Logo-Mitte? Gitter zu groß? Hände). Messgröße: `node tposgt.js reads_s1.json ../gt_s1r.json` (lage_nahe, richtig9_nahe), danach tfull s1 oben_exakt. Erst dann Kalibrierung (CAL=1) erneut im ganzen Lauf messen.
+2. Farben weiter: hueCal auch für Blau/Weiß (Sättigungsgipfel von Blau je Video -> Grenze amb/smin, s1 Blau ist blass und landet in -2); Kalibrierung zusätzlich aus der Inspektion (Scramble bekannt -> erwartete Farben). Messen mit tcolgt.js auf s1 (69 ok-Frames) UND t3, beide dürfen nicht schlechter werden. Glanzlichter (farbig -> Weiß in t3: o->w 12, g->w 11, r->w 10) nicht als Weiß zählen.
+3. Gitterlage in 26 t3-Frames daneben (24-35, 62-105): Viterbi mit Farb-Erwartung aus dem Zustand (roundTrack als Runde 2).
+4. Mit Scramble gelöst bekommen (t3): diag.js zeigt Rang des echten Zustands; Zusatzzüge, die sich innerhalb weniger Frames aufheben (X X'), stärker bestrafen. diag.js auf s1 verallgemeinern (gt-Datei, Startlage aus gt_s1.ori, labels/gt_moves_s1.json).
+5. Endlage t3 Stickergröße 37 statt 32 (Größenbonus in findSolvedFace); tend.js muss 3/3 bleiben.
+6. Mehr echte Labels: s1-Inspektion (Frames 0-38) und t1/t2 während des Solves; refine_s1.js lässt sich mit anderem gt-Gitter als Start wiederverwenden.
+7. Lage-Bewerter für 3 Seiten (feat3) mit Rest-Training wie resid.py; harte Negative aus refine_wide.
+8. Endlage-Raster als Parallelogramm (t2 gelb oben stark verkürzt).
+9. t1: Rückwärtssuche (recon3.beam2 backward) + Vorwärts-Gegenprobe.
+10. Port nach JS (Lage-Tracking 3 Seiten + beam2 + Gegenprobe), wenn besser.
+11. Timer-Ziffern lesen (t1 Bildschirm-Timer, t3/s1/t2 Stackmat).
+12. t2 (klein, unscharf).
+13. Slices/Wide-Moves/Ganzwürfel-Drehungen in beam2.
+14. Tempo: Engine in node 3-7 min pro Video. Speicher: höchstens 4 node-Läufe parallel.
 
 ## Log
+- 2026-12-29 05:50: Aufgabe 0 erledigt: s1-Gitter eingerastet (refine_s1.js, farbklassen-unabhängig), 69 geprüfte Frames (gt_s1r.json). Engine an wahrer Lage s1 nur 51 % Sticker richtig (Farbtöne verschoben). Farbkalibrierung je Video (hueCal) hebt s1 auf 66 %, t3 gleich, ganze Läufe aber nicht messbar besser (t3 0.350->0.382 ohne / 0.504->0.496 mit Scramble, s1 0.139->0.098). Nur als Option (opt.cal) übernommen, App unverändert (v287).
 - 2026-12-29 04:47: Fairer Farbtest über Videos mit s1 (_recon/solve-01, neu in setup.sh): gelernter Klassifikator nicht besser als Schwellen (t3->s1 0.54/0.070 vs 0.57/0.082). Nicht übernommen. s1-Gitter muss erst verfeinert werden. App unverändert (v287).
 - 2026-12-29 04:45: Farben: gelernter Sticker-Klassifikator in t3 richtig 0.63 -> 0.74 bei gleicher Fehlerquote (nur innerhalb t3 gemessen, nicht fair). Viertes Video mit Zügen gefunden (_recon/solve-01) als fairer Test -> nächste Aufgabe. App unverändert.
 - 2026-12-29 04:40: Aufgabe 0 diagnostiziert: echte Züge t3 aus _recon/solve-02.json (gt_moves_t3.json). Echter Weg erklärt nur 41 % der Frames, Strahl verliert ihn ab Frame 52; Suche-Parameter bringen nichts (beste 0.463 vs 0.455). Engpass = Farben an richtiger Lage (6.56/9) + 26 Frames Lage daneben. App unverändert (v287).

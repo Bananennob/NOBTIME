@@ -308,9 +308,24 @@ function makeTemplates(G,cx,cy,r){ // Logo-Vorlagen (gedreht) aus Graubild
 function ncc(G,T,cx,cy){let s=0,s1=0,s2=0;const n=T.pts.length;for(const [x,y,t] of T.pts){const xi=cx+x,yi=cy+y;if(xi<0||yi<0||xi>=G.W||yi>=G.H)return -1;const v=G.g[yi*G.W+xi];s+=v*t;s1+=v;s2+=v*v}
  const mu=s1/n,var_=s2-n*mu*mu;if(var_<1e-3||T.sd<1e-3)return -1;return s/(Math.sqrt(var_)*T.sd)}
 function KIref(){const g=typeof self!=='undefined'?self:(typeof globalThis!=='undefined'?globalThis:null);if(g&&g.KI)return g.KI;try{return require('/home/claude/ml2/kimodel.js')}catch(e){return null}}
+function hueCal(samples,w,h){ // Farbtongrenzen Rot/Orange/Gelb/Grün je Video ohne Labels: Gipfel im Farbton-Histogramm der bewegten, gesättigten Pixel
+ const n=samples.length;if(n<4)return null;const idx=[];for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)idx.push(y*w+x);
+ const sd=new Float32Array(idx.length);for(let q=0;q<idx.length;q++){const o=idx[q]*4;let s=0,s2=0;for(const px of samples){const v=(px[o]+px[o+1]+px[o+2])/3;s+=v;s2+=v*v}sd[q]=Math.sqrt(Math.max(0,s2/n-(s/n)*(s/n)))}
+ const srt=Float32Array.from(sd).sort();const thr=srt[Math.floor(srt.length*0.85)];const hist=new Float64Array(120);
+ for(let q=0;q<idx.length;q++){if(sd[q]<=thr)continue;const o=idx[q]*4;for(const px of samples){const r=px[o],g=px[o+1],b=px[o+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<=120||255*(mx-mn)/mx<=140)continue;const d=mx-mn;
+  let hh=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(hh<0)hh+=360;if(hh>300)hh-=360;const bi=Math.floor((hh+60)/2);if(bi>=0&&bi<120)hist[bi]++}}
+ const hs=new Float64Array(120);for(let i=0;i<120;i++){let t=0;for(let j=i-1;j<=i+1;j++)if(j>=0&&j<120)t+=hist[j];hs[i]=t/3}
+ let mxh=0;for(const v of hs)mxh=Math.max(mxh,v);if(!mxh)return null;const X=i=>-59+2*i;
+ const pk=[];for(let i=1;i<119;i++)if(hs[i]>=hs[i-1]&&hs[i]>hs[i+1]&&hs[i]>0.01*mxh)pk.push(i);pk.sort((a,b)=>hs[b]-hs[a]);
+ const ch=[];for(const i of pk){if(X(i)>=-40&&X(i)<=140&&ch.every(j=>Math.abs(X(i)-X(j))>=10))ch.push(i);if(ch.length===4)break}
+ ch.sort((a,b)=>a-b);const P=ch.map(X);if(typeof process!=="undefined"&&process.env.HCDBG)console.log("peaks",P.join(","));if(ch.length<4)return null;
+ if(!(P[0]>=-30&&P[0]<=30&&P[1]>=10&&P[1]<=50&&P[2]>=45&&P[2]<=75&&P[3]>=75&&P[3]<=140))return null;
+ let ro=Math.round((P[0]+P[1])/2);if(ro<0)ro+=360; // Grenze = Mitte zwischen den Gipfeln (stabiler als das Tal)
+ return {ro,oy:Math.round((P[1]+P[2])/2),yg:Math.round((P[2]+P[3])/2),peaks:P}}
 class Tracker{
  constructor(w,h,opt={}){this.w=w;this.h=h;this.opt=opt;this.cands=[];this.f=2}
- prepare(samples,endPx){const {w,h}=this;const mid=samples.slice(Math.floor(samples.length*0.25),Math.ceil(samples.length*0.8));this.act=activityT(mid.length>4?mid:samples,w,h);
+ prepare(samples,endPx){const {w,h}=this;
+  if(this.opt.cal){const c=hueCal(samples,w,h);this.cal=c;if(c)this.opt.th=Object.assign({},this.opt.th||{},{ro:c.ro,oy:c.oy,yg:c.yg});if(this.opt.dbg)console.log('hueCal',JSON.stringify(c))}const mid=samples.slice(Math.floor(samples.length*0.25),Math.ceil(samples.length*0.8));this.act=activityT(mid.length>4?mid:samples,w,h);
   // Pixel, deren Farbklasse fast immer gleich ist (Timer, Matten-Logo, Schrift), sind kein Würfel
   const cnt=new Uint16Array(w*h*7);for(const px of samples){const c=classify(px,w,h,this.opt.th);for(let p=0;p<w*h;p++)cnt[p*7+(c[p]<0?0:c[p]+1)]++}
   this.stat=new Uint8Array(w*h);for(let p=0;p<w*h;p++){let mx=0;for(let k=1;k<7;k++)mx=Math.max(mx,cnt[p*7+k]);if(mx>samples.length*0.6)this.stat[p]=1}
@@ -505,7 +520,7 @@ function solveBidirectional(reads,scramble,opt,progress){
  const mv=mid.map((m,i)=>({m,k:Math.min(kJoin,k0+Math.floor((i+1)*span/(mid.length+1)))})).concat(J.c.mv);
  return {ok:true,mv,ori:J.pre,kJoin,start}}
 
-const API={cellRead,gridAt,solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
+const API={hueCal,cellRead,gridAt,solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
 if(typeof module!=='undefined')module.exports=API;else root.ReconEngine=API;
 if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof importScripts==='function'){
  let TR=null,times=[],t0=0;

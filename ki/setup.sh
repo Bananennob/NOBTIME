@@ -4,7 +4,7 @@ set -e
 K=$(cd "$(dirname "$0")" && pwd)
 mkdir -p /home/claude/ml2 /home/claude/rec /home/claude/eng /home/claude/nv
 cp "$K"/code/*.py "$K"/code/kimodel.js /home/claude/ml2/
-cp "$K"/code/tend.js "$K"/code/tfull.js /home/claude/ml2/; mkdir -p /home/claude/ml2/real
+cp "$K"/code/*.js /home/claude/ml2/; mkdir -p /home/claude/ml2/real
 cp "$K"/code/cube.py /home/claude/rec/
 cp "$K"/code/recon-engine3.js "$K"/code/t12.js "$K"/code/t20.js /home/claude/eng/
 cp "$K"/models/*.json /home/claude/ml2/

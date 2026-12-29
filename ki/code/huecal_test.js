@@ -1,0 +1,2 @@
+const fs=require('fs');const E=require('/home/claude/ml2/recon-engine3.js');for(const v of ['s1','t3','t1','t2']){const buf=fs.readFileSync(`/home/claude/nv/${v}.raw`);const w=buf.readUInt32LE(0),h=buf.readUInt32LE(4),n=buf.readUInt32LE(8);
+const F=i=>new Uint8ClampedArray(buf.buffer,buf.byteOffset+12+i*w*h*4,w*h*4);const s=[];for(let i=0;i<n;i+=4)s.push(F(i));const t=Date.now();console.log(v,JSON.stringify(E.hueCal(s,w,h)),Date.now()-t,'ms')}
