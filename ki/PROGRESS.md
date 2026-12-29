@@ -10,7 +10,7 @@ Echte Messwerte je Video (App-Engine v287, `oben_exakt` = Anteil Frames mit exak
 - t1 (von vorne, 132 Frames): fit 0.44 (gemessen 03:23, heute nicht neu gemessen), nicht gelöst, Scramble nicht gefunden, Züge nicht prüfbar (keine Hand-Züge). Zeit: Timer wird noch nicht gelesen.
 - t2 (seitlich, klein, 97 Frames): fit 0.40 (gemessen 03:23), nicht gelöst, Scramble nicht gefunden. Zeit: nicht gelesen.
 - t3 (von oben, 123 Frames, Lösung bekannt): mit vorgegebenem Scramble oben_exakt 0.504 (heute reproduziert), fit 0.48, 37 Züge statt 43, Endzustand nicht gelöst; ohne Scramble 0.350, Scramble nicht gefunden. Echte Zeit 9.786 s, Engine liest keine Zeit.
-- s1 (von oben, Prüfvideo mit Hand-Rekonstruktion, 55 Züge): oben_exakt 0.139 (heute reproduziert), fit 0.37, nicht gelöst, Scramble nicht gefunden.
+- s1 (von oben, Prüfvideo mit Hand-Rekonstruktion, 55 Züge): oben_exakt 0.139, fit 0.37 (gemessen 05:23), nicht gelöst, Scramble nicht gefunden.
 - Künstliche Solves (Stand 28.12.): 4/8 exakt mit selbst verfolgter Lage und vorgegebenem Start, 0/8 voll automatisch.
 
 Was heute Nacht verbessert wurde (alle Läufe 00:00-07:35):
