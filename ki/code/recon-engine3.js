@@ -528,7 +528,7 @@ if(typeof module!=='undefined')module.exports=API;else root.ReconEngine=API;
 if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof importScripts==='function'){
  let TR=null,times=[],t0=0;
  self.onmessage=e=>{const d=e.data;try{
-  if(d.cmd==='prepare'){TR=new Tracker(d.w,d.h,d.opt||{});times=[];t0=Date.now();const f=TR.prepare(d.samples.map(b=>new Uint8ClampedArray(b)),new Uint8ClampedArray(d.end));self.postMessage({type:'prepared',face:!!f,logo:!!TR.logo,sp:TR.sp})}
+  if(d.cmd==='prepare'){TR=new Tracker(d.w,d.h,d.opt||{});times=[];t0=Date.now();const f=TR.prepare(d.samples.map(b=>new Uint8ClampedArray(b)),new Uint8ClampedArray(d.end));self.postMessage({type:'prepared',face:!!f,logo:!!TR.logo,sp:TR.sp,cal:TR.cal||null})}
   else if(d.cmd==='frame'){const out=TR.frame(new Uint8ClampedArray(d.px),d.t);times.push(d.t);const b=out[0];self.postMessage({type:'frame',i:d.i,q:b?b.q:0})}
   else if(d.cmd==='finish'){const r=finishRun(TR,times,d.scramble,d.opt||{},(ph,p)=>self.postMessage({type:'progress',ph,p}));r.ms=Date.now()-t0;self.postMessage({type:'done',r})}
  }catch(err){self.postMessage({type:'error',msg:String(err&&err.stack||err)})}}}

@@ -144,6 +144,7 @@ Nächste Schritte: (1) Gittergröße an die Logo-Größe binden (fitAt mit engem
 14. Tempo: Engine in node 3-7 min pro Video. Speicher: höchstens 4 node-Läufe parallel.
 
 ## Log
+- 2026-12-29: Auf Wunsch des Nutzers Farbkalibrierung (hueCal, opt.cal) in die App übernommen: v288, Worker recon-engine.js?v=4, prepare mit opt {cal:true}, Antwort 'prepared' enthält cal. Browser-Test google-chrome t3: cal ro 9 / oy 43 / yg 92, fit 0.46, 37 Züge (wie Node). Achtung: im ganzen Lauf nicht eindeutig besser gemessen (s. Lauf 05:23).
 - 2026-12-29 07:35: Aufgabe 1 (s1-Lage): Ursache = Gittergröße aus der Endlage zu klein (28 statt 37 px), Gitter rastet auf Stickerecken ein. Option logoK (Logo in 4 Größen): s1 Lage nahe 21 -> 37/69, t3 97 -> 100/123; ganze Läufe gemischt (s1+cal 0.139 -> 0.249, t3 mit Scramble 0.504 -> 0.187/0.407). Nicht in die App, App bleibt v287. Morgen-Bericht oben.
 - 2026-12-29 05:56: s1-Lage diagnostiziert: im Solve meist 0.5-1 Sticker versetzt (Logo-Mitte?), in der Inspektion verloren. Nächste Aufgabe: Logo-Mitte als Anker.
 - 2026-12-29 05:50: Aufgabe 0 erledigt: s1-Gitter eingerastet (refine_s1.js, farbklassen-unabhängig), 69 geprüfte Frames (gt_s1r.json). Engine an wahrer Lage s1 nur 51 % Sticker richtig (Farbtöne verschoben). Farbkalibrierung je Video (hueCal) hebt s1 auf 66 %, t3 gleich, ganze Läufe aber nicht messbar besser (t3 0.350->0.382 ohne / 0.504->0.496 mit Scramble, s1 0.139->0.098). Nur als Option (opt.cal) übernommen, App unverändert (v287).

@@ -351,18 +351,33 @@ function findSolvedFace(cm,act,w,h,G,rej,px){ // gleichfarbige 3x3-Seite (gelös
   let cur=best,cv=ev(best);for(let it=0;it<40;it++){let imp=false;for(const [dx,dy,ds,da] of [[2,0,1,0],[-2,0,1,0],[0,2,1,0],[0,-2,1,0],[0,0,1.04,0],[0,0,0.96,0],[0,0,1,0.03],[0,0,1,-0.03]]){const g=gridAt(cur.cx+dx,cur.cy+dy,cur.a+da,cur.sp*ds);const v=ev(g);if(v>cv+1e-6){cv=v;cur={...best,...g};imp=true}}if(!imp)break}
   best=cur}
  return best}
-function makeTemplates(G,cx,cy,r){ // Logo-Vorlagen (gedreht) aus Graubild
- const T=[];const R=Math.ceil(r);
+function makeTemplates(G,cx,cy,r,ks){ // Logo-Vorlagen (gedreht) aus Graubild; ks = Größenfaktor (Würfel näher an der Kamera als am Ende)
+ ks=ks||1;r=r*ks;const T=[];const R=Math.ceil(r);
  for(let ad=0;ad<360;ad+=15){const a=ad*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);const pts=[];let mu=0;
-  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>r*r)continue;const sx=cx+ca*x-sa*y,sy=cy+sa*x+ca*y;const xi=Math.round(sx),yi=Math.round(sy);if(xi<0||yi<0||xi>=G.W||yi>=G.H)continue;const v=G.g[yi*G.W+xi];pts.push([x,y,v]);mu+=v}
-  mu/=pts.length;let sd=0;for(const p of pts){p[2]-=mu;sd+=p[2]*p[2]}sd=Math.sqrt(sd);T.push({a,pts,sd})}
+  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){if(x*x+y*y>r*r)continue;const sx=cx+(ca*x-sa*y)/ks,sy=cy+(sa*x+ca*y)/ks;const xi=Math.round(sx),yi=Math.round(sy);if(xi<0||yi<0||xi>=G.W||yi>=G.H)continue;const v=G.g[yi*G.W+xi];pts.push([x,y,v]);mu+=v}
+  mu/=pts.length;let sd=0;for(const p of pts){p[2]-=mu;sd+=p[2]*p[2]}sd=Math.sqrt(sd);T.push({a,pts,sd,k:ks})}
  return T}
 function ncc(G,T,cx,cy){let s=0,s1=0,s2=0;const n=T.pts.length;for(const [x,y,t] of T.pts){const xi=cx+x,yi=cy+y;if(xi<0||yi<0||xi>=G.W||yi>=G.H)return -1;const v=G.g[yi*G.W+xi];s+=v*t;s1+=v;s2+=v*v}
  const mu=s1/n,var_=s2-n*mu*mu;if(var_<1e-3||T.sd<1e-3)return -1;return s/(Math.sqrt(var_)*T.sd)}
 function KIref(){const g=typeof self!=='undefined'?self:(typeof globalThis!=='undefined'?globalThis:null);if(g&&g.KI)return g.KI;try{return require('/home/claude/ml2/kimodel.js')}catch(e){return null}}
+function hueCal(samples,w,h){ // Farbtongrenzen Rot/Orange/Gelb/Grün je Video ohne Labels: Gipfel im Farbton-Histogramm der bewegten, gesättigten Pixel
+ const n=samples.length;if(n<4)return null;const idx=[];for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)idx.push(y*w+x);
+ const sd=new Float32Array(idx.length);for(let q=0;q<idx.length;q++){const o=idx[q]*4;let s=0,s2=0;for(const px of samples){const v=(px[o]+px[o+1]+px[o+2])/3;s+=v;s2+=v*v}sd[q]=Math.sqrt(Math.max(0,s2/n-(s/n)*(s/n)))}
+ const srt=Float32Array.from(sd).sort();const thr=srt[Math.floor(srt.length*0.85)];const hist=new Float64Array(120);
+ for(let q=0;q<idx.length;q++){if(sd[q]<=thr)continue;const o=idx[q]*4;for(const px of samples){const r=px[o],g=px[o+1],b=px[o+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx<=120||255*(mx-mn)/mx<=140)continue;const d=mx-mn;
+  let hh=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);if(hh<0)hh+=360;if(hh>300)hh-=360;const bi=Math.floor((hh+60)/2);if(bi>=0&&bi<120)hist[bi]++}}
+ const hs=new Float64Array(120);for(let i=0;i<120;i++){let t=0;for(let j=i-1;j<=i+1;j++)if(j>=0&&j<120)t+=hist[j];hs[i]=t/3}
+ let mxh=0;for(const v of hs)mxh=Math.max(mxh,v);if(!mxh)return null;const X=i=>-59+2*i;
+ const pk=[];for(let i=1;i<119;i++)if(hs[i]>=hs[i-1]&&hs[i]>hs[i+1]&&hs[i]>0.01*mxh)pk.push(i);pk.sort((a,b)=>hs[b]-hs[a]);
+ const ch=[];for(const i of pk){if(X(i)>=-40&&X(i)<=140&&ch.every(j=>Math.abs(X(i)-X(j))>=10))ch.push(i);if(ch.length===4)break}
+ ch.sort((a,b)=>a-b);const P=ch.map(X);if(typeof process!=="undefined"&&process.env.HCDBG)console.log("peaks",P.join(","));if(ch.length<4)return null;
+ if(!(P[0]>=-30&&P[0]<=30&&P[1]>=10&&P[1]<=50&&P[2]>=45&&P[2]<=75&&P[3]>=75&&P[3]<=140))return null;
+ let ro=Math.round((P[0]+P[1])/2);if(ro<0)ro+=360; // Grenze = Mitte zwischen den Gipfeln (stabiler als das Tal)
+ return {ro,oy:Math.round((P[1]+P[2])/2),yg:Math.round((P[2]+P[3])/2),peaks:P}}
 class Tracker{
  constructor(w,h,opt={}){this.w=w;this.h=h;this.opt=opt;this.cands=[];this.f=2}
- prepare(samples,endPx){const {w,h}=this;const mid=samples.slice(Math.floor(samples.length*0.25),Math.ceil(samples.length*0.8));this.act=activityT(mid.length>4?mid:samples,w,h);
+ prepare(samples,endPx){const {w,h}=this;
+  if(this.opt.cal){const c=hueCal(samples,w,h);this.cal=c;if(c)this.opt.th=Object.assign({},this.opt.th||{},{ro:c.ro,oy:c.oy,yg:c.yg});if(this.opt.dbg)console.log('hueCal',JSON.stringify(c))}const mid=samples.slice(Math.floor(samples.length*0.25),Math.ceil(samples.length*0.8));this.act=activityT(mid.length>4?mid:samples,w,h);
   // Pixel, deren Farbklasse fast immer gleich ist (Timer, Matten-Logo, Schrift), sind kein Würfel
   const cnt=new Uint16Array(w*h*7);for(const px of samples){const c=classify(px,w,h,this.opt.th);for(let p=0;p<w*h;p++)cnt[p*7+(c[p]<0?0:c[p]+1)]++}
   this.stat=new Uint8Array(w*h);for(let p=0;p<w*h;p++){let mx=0;for(let k=1;k<7;k++)mx=Math.max(mx,cnt[p*7+k]);if(mx>samples.length*0.6)this.stat[p]=1}
@@ -378,7 +393,7 @@ class Tracker{
     if(fc!==0&&clsFrac[fc]>0.12)return true}
    return false};
   let face=findSolvedFace(cm,this.act,w,h,GG,rejStatic,endPx)||findSolvedFace(cm,null,w,h,GG,null,endPx);this.end=face;if(!face){this.sp=Math.min(w,h)/12;return null}
-  this.sp=face.sp;const G=gray(endPx,w,h,this.f);const r=face.sp*0.42/this.f;this.T=makeTemplates(G,face.cx/this.f,face.cy/this.f,r);
+  this.sp=face.sp;const G=gray(endPx,w,h,this.f);const r=face.sp*0.42/this.f;this.T=makeTemplates(G,face.cx/this.f,face.cy/this.f,r);if(this.opt.logoK){this.TK=this.opt.logoK.map(k=>makeTemplates(G,face.cx/this.f,face.cy/this.f,r,k));this.kRun=1}
   // Hat die Mitte ein Logo? (Kontrast in der Mitte)
   this.logo=this.T[0].sd/Math.sqrt(this.T[0].pts.length)>9;return face}
  frame(px,t){const {w,h,f}=this;const cm=classify(px,w,h,this.opt.th);if(this.act)for(let p=0;p<w*h;p++)if(!this.act[p]||this.stat[p])cm[p]=-1;
@@ -389,18 +404,21 @@ class Tracker{
    if(!wins.length||this.lostN>3)wins.push([G.W/2,G.H/2,Math.max(G.W,G.H)]);
    const seen=new Map();
    for(const [wx,wy,R] of wins){const st=R>this.sp*3/f?2:1;for(let y=Math.max(0,Math.round(wy-R));y<Math.min(G.H,wy+R);y+=st)for(let x=Math.max(0,Math.round(wx-R));x<Math.min(G.W,wx+R);x+=st){
-    if(this.act&&!this.act[(y*f)*w+x*f])continue;const key=y*G.W+x;if(seen.has(key))continue;let b=-1,ba=0;for(let k=0;k<this.T.length;k+=2){const v=ncc(G,this.T[k],x,y);if(v>b){b=v;ba=k}}seen.set(key,[b,ba])}}
+    if(this.act&&!this.act[(y*f)*w+x*f])continue;const key=y*G.W+x;if(seen.has(key))continue;let b=-1,ba=0,bs=-1;if(this.TK){for(let si=0;si<this.TK.length;si++){const TT=this.TK[si];for(let k=0;k<TT.length;k+=2){const v=ncc(G,TT[k],x,y);if(v>b){b=v;ba=k;bs=si}}}}else for(let k=0;k<this.T.length;k+=2){const v=ncc(G,this.T[k],x,y);if(v>b){b=v;ba=k}}seen.set(key,[b,ba,bs])}}
    const arr=[...seen.entries()].sort((a,b)=>b[1][0]-a[1][0]);
-   for(const [key,[v,k0]] of arr){if(peaks.length>=4||v<0.25)break;const x=key%G.W,y=(key/G.W)|0;if(peaks.some(p=>Math.hypot(p.x-x,p.y-y)<this.sp*0.8/f))continue;
-    let b=v,bk=k0,bx=x,by=y;for(const kk of [k0-1,k0,k0+1])for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=(kk+24)%24;const vv=ncc(G,this.T[k],x+dx,y+dy);if(vv>b){b=vv;bk=k;bx=x+dx;by=y+dy}}
-    peaks.push({x:bx,y:by,v:b,a:this.T[bk].a})}}
+   for(const [key,[v,k0,s0]] of arr){if(peaks.length>=4||v<0.25)break;const x=key%G.W,y=(key/G.W)|0;if(peaks.some(p=>Math.hypot(p.x-x,p.y-y)<this.sp*0.8/f))continue;
+    const TT=s0>=0?this.TK[s0]:this.T;let b=v,bk=k0,bx=x,by=y;for(const kk of [k0-1,k0,k0+1])for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=(kk+24)%24;const vv=ncc(G,TT[k],x+dx,y+dy);if(vv>b){b=vv;bk=k;bx=x+dx;by=y+dy}}
+    peaks.push({x:bx,y:by,v:b,a:TT[bk].a,k:TT[bk].k||1})}
+   if(this.TK&&peaks.length&&peaks[0].v>0.5)this.kRun=this.kRun*0.7+peaks[0].k*0.3}
   // Kandidaten: an jedem Peak Gitter (Winkel, Größe) über Zellkonsistenz einpassen
   const out=[];
-  const fitAt=(cx,cy,a0,lv)=>{let best=null;for(const k of [0.8,0.9,1,1.1,1.22])for(let da=-12;da<=12;da+=4){const a=a0+da*Math.PI/180;const g=gridAt(cx,cy,a,this.sp*k);const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);const sc=r.score+lv;if(!best||sc>best.sc)best={...g,sc,cells:r.cells,cons:r.cons,q:r.score,lv}}
+  const FK=this.opt.fitK||[0.8,0.9,1,1.1,1.22],SB=this.opt.sizeBonus||0,SW=this.opt.seamW||0;let GF=null;if(SW){GF=new Float32Array(w*h);for(let p=0;p<w*h;p++)GF[p]=px[p*4]*0.3+px[p*4+1]*0.59+px[p*4+2]*0.11}const sb2=g=>SW?SW*Math.max(-1,Math.min(1,seam(GF,w,g)/30)):0; // Fugen-Bonus: echte Stickerkanten an den Zellgrenzen
+  const fitAt=(cx,cy,a0,lv,km)=>{km=km||this.kRun||1;let best=null;for(const k0 of FK){const k=k0*km;for(let da=-12;da<=12;da+=4){const a=a0+da*Math.PI/180;const g=gridAt(cx,cy,a,this.sp*k);const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);const sc=r.score+lv+SB*Math.log(k)+sb2(g);if(!best||sc>best.sc)best={...g,sc,cells:r.cells,cons:r.cons,q:r.score,lv}}}
    // Feinlage
-   for(const d of [[2,0],[-2,0],[0,2],[0,-2],[1,0],[-1,0],[0,1],[0,-1]]){const g=gridAt(best.cx+d[0],best.cy+d[1],best.a,best.sp);const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);if(r.score+lv>best.sc)best={...g,sc:r.score+lv,cells:r.cells,cons:r.cons,q:r.score,lv}}
+   for(const d of [[2,0],[-2,0],[0,2],[0,-2],[1,0],[-1,0],[0,1],[0,-1]]){const g=gridAt(best.cx+d[0],best.cy+d[1],best.a,best.sp);const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);const sb=SB*Math.log(best.sp/this.sp)+sb2(g);if(r.score+lv+sb>best.sc)best={...g,sc:r.score+lv+sb,cells:r.cells,cons:r.cons,q:r.score,lv}}
+   if(this.opt.shrink&&SB){const b0=best;for(const k of [0.86,0.93]){const g=gridAt(b0.cx,b0.cy,b0.a,b0.sp*k);const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);if(r.score>best.q+0.02)best={...g,sc:b0.sc+(r.score-b0.q),cells:r.cells,cons:r.cons,q:r.score,lv}}} // Größe ohne Bonus nachziehen (nur kleiner, Mitte bleibt)
    return best};
-  for(const p of peaks)out.push(fitAt(p.x*f,p.y*f,p.a,p.v*0.8));
+  for(const p of peaks)out.push(fitAt(p.x*f,p.y*f,p.a,p.v*0.8,p.k));
   // Allgemeine Suche: beste Stickergitter im Bild (unabhängig vom Logo)
   {const gen=[];const st=Math.max(4,this.sp/3.5);for(const k of [0.85,1,1.15])for(let ad=0;ad<90;ad+=15){const a=ad*Math.PI/180,sp=this.sp*k,ux=Math.cos(a)*sp,uy=Math.sin(a)*sp;
     for(let cy=sp*1.5;cy<h-sp*1.5;cy+=st)for(let cx=sp*1.5;cx<w-sp*1.5;cx+=st){if(this.act&&!this.act[Math.round(cy)*w+Math.round(cx)])continue;const r=cellRead(cm,w,h,cx,cy,ux,uy,-uy,ux);if(r.score>0.6)gen.push([r.score,cx,cy,a])}}
@@ -441,7 +459,7 @@ function beamReadings(reads,start,opt,progress){ // reads: [{cells,q}] pro Frame
  let hyps=ORI.map(o=>({s:o?applySeq(start,o):start,ll:0,mv:[],o}));let G=opt.gt?{s:applySeq(start,opt.gtOri||''),ll:0}:null;const keyOf=s=>String.fromCharCode.apply(null,s);
  for(let k=0;k<reads.length;k++){const rd=reads[k];const use=rd&&rd.q>=QMIN&&rd.cells.filter(c=>c>=0).length>=6;const ob=use?{cells:rd.cells}:null;
   const map=new Map();let curO='';const push=(s,ll,mv)=>{const key=keyOf(s);const o=map.get(key);if(!o||o.ll<ll)map.set(key,{s,ll,mv,o:curO})};
-  const sc=s=>use?WT*Math.max(-6,obsScoreU(s,ob)):0;
+  const CAP=opt.cap||6,XP=opt.xpen||1.6;const sc=s=>use?WT*Math.max(-CAP,obsScoreU(s,ob,XP)):0;
   const frozen=(opt.k0!=null&&k<opt.k0)||(opt.k1!=null&&k>opt.k1);
   hyps.forEach((hp,idx)=>{curO=hp.o;push(hp.s,hp.ll+sc(hp.s),hp.mv);for(const m of singles){if(frozen&&!/^[xyz]/.test(m.n))continue;const s=apply(hp.s,m.P);push(s,hp.ll-LAM*m.c+sc(s),hp.mv.concat([{m:m.n,k}]))}
    if(!frozen&&idx<(opt.dbl||400))for(const a of MOVE_NAMES){const s1=apply(hp.s,a);for(const b of MOVE_NAMES){if(a[0]===b[0])continue;const s=apply(s1,b);push(s,hp.ll-2.2*LAM+sc(s),hp.mv.concat([{m:a,k},{m:b,k}]))}}});
@@ -451,8 +469,8 @@ function beamReadings(reads,start,opt,progress){ // reads: [{cells,q}] pro Frame
  let fin=hyps.filter(h=>isSolved(h.s));
  if(!fin.length){for(const hp of hyps.slice(0,80)){const r=finish(hp.s,3);if(r)fin.push({s:solved(),ll:hp.ll-LAM*r.length-2,mv:hp.mv.concat(r.map(m=>({m,k:reads.length-1}))),fixed:r.length})}fin.sort((a,b)=>b.ll-a.ll)}
  return {best:fin[0]||hyps[0],solvedOk:!!fin.length}}
-function obsScoreU(s,ob){ // oben liegende Seite (Position U), 4 Drehungen
- let best=-1e9;for(let r=0;r<4;r++){let m=0,x=0;const R=ROTG[r];for(let i=0;i<9;i++){const o=ob.cells[i];if(o===-2){const f=FACECLS[s[R[i]]];if(f===0||f===5)m+=0.4;else x+=0.6;continue}if(o<0)continue;if(FACECLS[s[R[i]]]===o)m++;else x++}const v=m-1.6*x;if(v>best)best=v}return best}
+function obsScoreU(s,ob,XP){XP=XP||1.6; // oben liegende Seite (Position U), 4 Drehungen
+ let best=-1e9;for(let r=0;r<4;r++){let m=0,x=0;const R=ROTG[r];for(let i=0;i<9;i++){const o=ob.cells[i];if(o===-2){const f=FACECLS[s[R[i]]];if(f===0||f===5)m+=0.4;else x+=0.6;continue}if(o<0)continue;if(FACECLS[s[R[i]]]===o)m++;else x++}const v=m-XP*x;if(v>best)best=v}return best}
 const facelets2=s=>[...s].map(v=>COLS[v]).join('');
 function finishRun(TR,times,scramble,opt,progress){
  const path=TR.finish();const reads=path.map(p=>p?{cells:p.cells,q:p.q}:null);
@@ -557,12 +575,12 @@ function solveBidirectional(reads,scramble,opt,progress){
  const mv=mid.map((m,i)=>({m,k:Math.min(kJoin,k0+Math.floor((i+1)*span/(mid.length+1)))})).concat(J.c.mv);
  return {ok:true,mv,ori:J.pre,kJoin,start}}
 
-const API={cellRead,gridAt,solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
+const API={hueCal,cellRead,gridAt,solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
 if(typeof module!=='undefined')module.exports=API;else root.ReconEngine=API;
 if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof importScripts==='function'){
  let TR=null,times=[],t0=0;
  self.onmessage=e=>{const d=e.data;try{
-  if(d.cmd==='prepare'){TR=new Tracker(d.w,d.h,d.opt||{});times=[];t0=Date.now();const f=TR.prepare(d.samples.map(b=>new Uint8ClampedArray(b)),new Uint8ClampedArray(d.end));self.postMessage({type:'prepared',face:!!f,logo:!!TR.logo,sp:TR.sp})}
+  if(d.cmd==='prepare'){TR=new Tracker(d.w,d.h,d.opt||{});times=[];t0=Date.now();const f=TR.prepare(d.samples.map(b=>new Uint8ClampedArray(b)),new Uint8ClampedArray(d.end));self.postMessage({type:'prepared',face:!!f,logo:!!TR.logo,sp:TR.sp,cal:TR.cal||null})}
   else if(d.cmd==='frame'){const out=TR.frame(new Uint8ClampedArray(d.px),d.t);times.push(d.t);const b=out[0];self.postMessage({type:'frame',i:d.i,q:b?b.q:0})}
   else if(d.cmd==='finish'){const r=finishRun(TR,times,d.scramble,d.opt||{},(ph,p)=>self.postMessage({type:'progress',ph,p}));r.ms=Date.now()-t0;self.postMessage({type:'done',r})}
  }catch(err){self.postMessage({type:'error',msg:String(err&&err.stack||err)})}}}
