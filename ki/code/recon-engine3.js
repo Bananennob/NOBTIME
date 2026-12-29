@@ -325,6 +325,7 @@ function hueCal(samples,w,h){ // Farbtongrenzen Rot/Orange/Gelb/Grün je Video o
 class Tracker{
  constructor(w,h,opt={}){this.w=w;this.h=h;this.opt=opt;this.cands=[];this.f=2}
  prepare(samples,endPx){const {w,h}=this;
+  /* Stunde 4 Plan Tracking: Punkte je Sticker (grid3.js, G3) */if(this.opt.dots!==false&&typeof G3!=='undefined'){try{this.g3C=G3.palette(samples,w,h);this.g3B=[]}catch(e){this.g3B=null}}
   if(this.opt.cal){const c=hueCal(samples,w,h);this.cal=c;if(c)this.opt.th=Object.assign({},this.opt.th||{},{ro:c.ro,oy:c.oy,yg:c.yg});if(this.opt.dbg)console.log('hueCal',JSON.stringify(c))}const mid=samples.slice(Math.floor(samples.length*0.25),Math.ceil(samples.length*0.8));this.act=activityT(mid.length>4?mid:samples,w,h);
   // Pixel, deren Farbklasse fast immer gleich ist (Timer, Matten-Logo, Schrift), sind kein Würfel
   const cnt=new Uint16Array(w*h*7);for(const px of samples){const c=classify(px,w,h,this.opt.th);for(let p=0;p<w*h;p++)cnt[p*7+(c[p]<0?0:c[p]+1)]++}
@@ -344,7 +345,7 @@ class Tracker{
   this.sp=face.sp;const G=gray(endPx,w,h,this.f);const r=face.sp*0.42/this.f;this.T=makeTemplates(G,face.cx/this.f,face.cy/this.f,r);if(this.opt.logoK){this.TK=this.opt.logoK.map(k=>makeTemplates(G,face.cx/this.f,face.cy/this.f,r,k));this.kRun=1}
   // Hat die Mitte ein Logo? (Kontrast in der Mitte)
   this.logo=this.T[0].sd/Math.sqrt(this.T[0].pts.length)>9;return face}
- frame(px,t){const {w,h,f}=this;const cm=classify(px,w,h,this.opt.th);if(this.act)for(let p=0;p<w*h;p++)if(!this.act[p]||this.stat[p])cm[p]=-1;
+ frame(px,t){const {w,h,f}=this;if(this.g3B){let B=null;try{B=G3.blobs(px,w,h,this.g3C)}catch(e){}this.g3B.push(B)}const cm=classify(px,w,h,this.opt.th);if(this.act)for(let p=0;p<w*h;p++)if(!this.act[p]||this.stat[p])cm[p]=-1;
   const G=gray(px,w,h,f);const peaks=[];
   if(this.logo){ // Logo-Suche: im Fenster um die letzten Kandidaten, sonst im aktiven Bereich
    const prev=this.cands.length?this.cands[this.cands.length-1]:[];const wins=[];
@@ -423,6 +424,7 @@ const facelets2=s=>[...s].map(v=>COLS[v]).join('');
 function finishRun(TR,times,scramble,opt,progress){
  const path=TR.finish();const reads=path.map(p=>p?{cells:p.cells,q:p.q}:null);
  const track=path.map((p,i)=>p?{t:times[i],cx:p.cx,cy:p.cy,ux:p.ux,uy:p.uy,vx:p.vx,vy:p.vy,q:p.q,cells:p.cells}:{t:times[i]});
+ if(TR.g3B){try{const D=G3.track(TR.g3B);for(const f in D){const e=track[+f];if(e)e.pts=D[f].pts.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.f==='U'?1:0,p.c||''])}}catch(e){}}
  // Start/Ende: erste und letzte Bewegung des Gitters bzw. der Lesung
  let s0=0,e0=reads.length-1;const chg=k=>reads[k]&&reads[k-1]&&reads[k].cells.some((c,i)=>c>=0&&reads[k-1].cells[i]>=0&&c!==reads[k-1].cells[i]);
  for(let k=1;k<reads.length-2;k++)if(chg(k)&&chg(k+1)){s0=Math.max(0,k-1);break}
