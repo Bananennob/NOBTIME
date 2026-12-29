@@ -44,7 +44,10 @@ function classify(px,w,h,th){ // px RGBA -> Int8Array Klassen
  th=th||{};const out=new Int8Array(w*h);const ro=th.ro||12,oy=th.oy||38,yg=th.yg||75,gb=th.gb||170,bp=th.bp||262;
  for(let i=0,j=0;i<w*h;i++,j+=4){const r=px[j],g=px[j+1],b=px[j+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);const v=mx,s=mx?255*(mx-mn)/mx:0;
   let c=-1;
-  if(s<(th.wsmax||70)&&v>(th.wv||150))c=0;
+  let hw=-1;if(mx>mn){const d=mx-mn;if(mx===r)hw=60*(((g-b)/d)%6);else if(mx===g)hw=60*((b-r)/d+2);else hw=60*((r-g)/d+4);if(hw<0)hw+=360}
+  const wsm=(hw>=(th.wbh0||165)&&hw<=(th.wbh1||250))?(th.wsb!=null?th.wsb:(th.wsmax||70)):(th.wsmax||70);
+  if(s<wsm&&v>(th.wv||150))c=0;
+  else if(th.amb!==0&&hw>=(th.wbh0||165)&&hw<=(th.wbh1||250)&&v>(th.wv||150)&&s<(th.amb||200))c=-2; // hell und bläulich: Weiß im Schatten oder Blau, unsicher
   else if(s>(th.smin||95)&&v>70){let hh;const d=mx-mn;if(mx===r)hh=60*(((g-b)/d)%6);else if(mx===g)hh=60*((b-r)/d+2);else hh=60*((r-g)/d+4);if(hh<0)hh+=360;
    if((hh<ro||hh>330)&&s>(th.rs||120))c=2;else if(hh>=ro&&hh<oy&&s>(th.rs||120))c=3;else if(hh<oy||hh>330)c=-1;else if(hh<yg)c=1;else if(hh<gb)c=4;else if(hh<bp)c=5}
   out[i]=c}
@@ -256,8 +259,8 @@ function activityT(samples,w,h){const n=samples.length;const C=new Uint16Array(w
 const SM=[[0,0],[.26,.26],[.26,-.26],[-.26,.26],[-.26,-.26],[0,.3],[0,-.3],[.3,0],[-.3,0]];
 function cellRead(cm,w,h,cx,cy,ux,uy,vx,vy){const cells=new Array(9),cons=new Array(9);let tot=0;
  for(let i=0;i<3;i++)for(let j=0;j<3;j++){const cnt=[0,0,0,0,0,0];let n=0;
-  for(const [a,b] of SM){const x=Math.round(cx+(j-1+b)*ux+(i-1+a)*vx),y=Math.round(cy+(j-1+b)*uy+(i-1+a)*vy);if(x<0||y<0||x>=w||y>=h){continue}const c=cm[y*w+x];n++;if(c>=0)cnt[c]++}
-  let best=-1,bc=0;for(let k=0;k<6;k++)if(cnt[k]>bc){bc=cnt[k];best=k}const q=bc/SM.length;cells[i*3+j]=q>=0.6?best:-1;cons[i*3+j]=q;tot+=q}
+  let amb=0;for(const [a,b] of SM){const x=Math.round(cx+(j-1+b)*ux+(i-1+a)*vx),y=Math.round(cy+(j-1+b)*uy+(i-1+a)*vy);if(x<0||y<0||x>=w||y>=h){continue}const c=cm[y*w+x];n++;if(c>=0)cnt[c]++;else if(c===-2)amb++}
+  let best=-1,bc=0;for(let k=0;k<6;k++)if(cnt[k]>bc){bc=cnt[k];best=k}const q=bc/SM.length;cells[i*3+j]=q>=0.6?best:((amb+cnt[0]+cnt[5])/SM.length>=0.7&&amb>0?-2:-1);cons[i*3+j]=q;tot+=q}
  // Fläche, die sich gleichfarbig nach außen fortsetzt (Matte, Hand), ist keine Würfelseite
  const cnt={};for(const c of cells)if(c>=0)cnt[c]=(cnt[c]||0)+1;let mc=-1,mn=0;for(const k in cnt)if(cnt[k]>mn){mn=cnt[k];mc=+k}
  let pen=0;if(mn>=6){let same=0,n=0;for(let k=0;k<12;k++){const an=k/12*Math.PI*2;const a=Math.cos(an)*2.1,b=Math.sin(an)*2.1;const x=Math.round(cx+a*ux+b*vx),y=Math.round(cy+a*uy+b*vy);if(x<0||y<0||x>=w||y>=h)continue;n++;if(cm[y*w+x]===mc)same++}if(n&&same/n>0.5)pen=0.35*(same/n)}
@@ -293,7 +296,7 @@ function findSolvedFace(cm,act,w,h,G,rej,px){ // gleichfarbige 3x3-Seite (gelös
  best=pick[0]||null;
  if(best&&G){ // Feinlage
   const ev=g=>{const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);let u=0;for(let k=0;k<9;k++)if(k!==4&&r.cells[k]===best.cls)u++;return u/8*0.6+r.score*0.4+Math.min(1,seam(G,w,g)/40)*0.5+g.sp/Math.min(w,h)*0.4};
-  let cur=best,cv=ev(best);for(let it=0;it<40;it++){let imp=false;for(const [dx,dy,ds,da] of [[2,0,0,0],[-2,0,0,0],[0,2,0,0],[0,-2,0,0],[0,0,1.04,0],[0,0,0.96,0],[0,0,1,0.03],[0,0,1,-0.03]]){const g=gridAt(cur.cx+dx,cur.cy+dy,cur.a+da,cur.sp*ds);const v=ev(g);if(v>cv+1e-6){cv=v;cur={...best,...g};imp=true}}if(!imp)break}
+  let cur=best,cv=ev(best);for(let it=0;it<40;it++){let imp=false;for(const [dx,dy,ds,da] of [[2,0,1,0],[-2,0,1,0],[0,2,1,0],[0,-2,1,0],[0,0,1.04,0],[0,0,0.96,0],[0,0,1,0.03],[0,0,1,-0.03]]){const g=gridAt(cur.cx+dx,cur.cy+dy,cur.a+da,cur.sp*ds);const v=ev(g);if(v>cv+1e-6){cv=v;cur={...best,...g};imp=true}}if(!imp)break}
   best=cur}
  return best}
 function makeTemplates(G,cx,cy,r){ // Logo-Vorlagen (gedreht) aus Graubild
@@ -309,7 +312,7 @@ class Tracker{
  constructor(w,h,opt={}){this.w=w;this.h=h;this.opt=opt;this.cands=[];this.f=2}
  prepare(samples,endPx){const {w,h}=this;const mid=samples.slice(Math.floor(samples.length*0.25),Math.ceil(samples.length*0.8));this.act=activityT(mid.length>4?mid:samples,w,h);
   // Pixel, deren Farbklasse fast immer gleich ist (Timer, Matten-Logo, Schrift), sind kein Würfel
-  const cnt=new Uint16Array(w*h*7);for(const px of samples){const c=classify(px,w,h,this.opt.th);for(let p=0;p<w*h;p++)cnt[p*7+c[p]+1]++}
+  const cnt=new Uint16Array(w*h*7);for(const px of samples){const c=classify(px,w,h,this.opt.th);for(let p=0;p<w*h;p++)cnt[p*7+(c[p]<0?0:c[p]+1)]++}
   this.stat=new Uint8Array(w*h);for(let p=0;p<w*h;p++){let mx=0;for(let k=1;k<7;k++)mx=Math.max(mx,cnt[p*7+k]);if(mx>samples.length*0.6)this.stat[p]=1}
   const cm=classify(endPx,w,h,this.opt.th);const GG=new Float32Array(w*h);for(let p=0;p<w*h;p++)GG[p]=endPx[p*4]*0.3+endPx[p*4+1]*0.59+endPx[p*4+2]*0.11;const clsFrac=new Array(8).fill(0);for(let p=0;p<w*h;p+=3){const c=cm[p];if(c>=0&&c<8)clsFrac[c]++}for(let k=0;k<8;k++)clsFrac[k]/=(w*h/3);
   if(this.opt.dbg)console.log("clsFrac",clsFrac.map(x=>+x.toFixed(3)).join(" "));
@@ -397,7 +400,7 @@ function beamReadings(reads,start,opt,progress){ // reads: [{cells,q}] pro Frame
  if(!fin.length){for(const hp of hyps.slice(0,80)){const r=finish(hp.s,3);if(r)fin.push({s:solved(),ll:hp.ll-LAM*r.length-2,mv:hp.mv.concat(r.map(m=>({m,k:reads.length-1}))),fixed:r.length})}fin.sort((a,b)=>b.ll-a.ll)}
  return {best:fin[0]||hyps[0],solvedOk:!!fin.length}}
 function obsScoreU(s,ob){ // oben liegende Seite (Position U), 4 Drehungen
- let best=-1e9;for(let r=0;r<4;r++){let m=0,x=0;const R=ROTG[r];for(let i=0;i<9;i++){const o=ob.cells[i];if(o<0)continue;if(FACECLS[s[R[i]]]===o)m++;else x++}const v=m-1.6*x;if(v>best)best=v}return best}
+ let best=-1e9;for(let r=0;r<4;r++){let m=0,x=0;const R=ROTG[r];for(let i=0;i<9;i++){const o=ob.cells[i];if(o===-2){const f=FACECLS[s[R[i]]];if(f===0||f===5)m+=0.4;else x+=0.6;continue}if(o<0)continue;if(FACECLS[s[R[i]]]===o)m++;else x++}const v=m-1.6*x;if(v>best)best=v}return best}
 const facelets2=s=>[...s].map(v=>COLS[v]).join('');
 function finishRun(TR,times,scramble,opt,progress){
  const path=TR.finish();const reads=path.map(p=>p?{cells:p.cells,q:p.q}:null);
@@ -502,7 +505,7 @@ function solveBidirectional(reads,scramble,opt,progress){
  const mv=mid.map((m,i)=>({m,k:Math.min(kJoin,k0+Math.floor((i+1)*span/(mid.length+1)))})).concat(J.c.mv);
  return {ok:true,mv,ori:J.pre,kJoin,start}}
 
-const API={solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
+const API={cellRead,gridAt,solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
 if(typeof module!=='undefined')module.exports=API;else root.ReconEngine=API;
 if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof importScripts==='function'){
  let TR=null,times=[],t0=0;

@@ -13,11 +13,26 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - `recon3.py`: Lesen aller 3 sichtbaren Seiten (27 Sticker), `beam2` Strahlsuche (vorwärts / rückwärts vom gelösten Würfel), Farbmodell (`models/col.json`).
 - `pose.py`: Lage = Ecke P + 3 Kantenenden (8 Zahlen); `refine_track` (Kanten + Steifheit + Glätte) verfolgt sehr genau (0.05–0.26 Sticker).
 - `auto.py`: vollautomatisch (Start suchen am Ende, Ausrichtung aus Mittelfarben, rückwärts verfolgen, Suche). Startsuche ist die Schwachstelle.
-- `recon-engine3.js` + `kimodel.js`: App-Engine v286 (nur Oberseite, Detektor `models/dall.json`), gebündelt nach `recon-engine.js` im Repo-Root.
+- `recon-engine3.js` + `kimodel.js`: App-Engine (nur Oberseite). Seit v287 mit Detektor `models/det_real_v1.json`, gebündelt mit `python3 code/bundle.py models/det_real_v1.json ../recon-engine.js` (Worker-URL in index.html `?v=` hochzählen).
+- Messwerkzeuge: `tfull.js` (ganzer Lauf; Env `SCR`=Scramble, `TH`=Farbschwellen JSON; bei t3 zusätzlich `oben_exakt` = Anteil Frames mit exakt richtiger Oberseite gegen gt), `ttrack.js` (Lage je Frame gegen gt t3: Kandidat nahe / Viterbi nahe / Sticker richtig), `tcolor.js` (Farb-Lesung an der wahren Lage), `tend.js` (Endlage; `FAIR=1` nimmt *_ohne_tX-Modelle).
 
 ## Messwerte bisher
 - Künstliche Solves (8 Stück, 30–79 Grad): mit echter Lage 6/8 exakt ohne Scramble; mit selbst verfolgter Lage (Start vorgegeben) 4/8 exakt; voll automatisch 0/8 (Startsuche).
 - Echte Videos, App v286: Übereinstimmung der Züge mit dem Video 29–41 % -> "nicht erkannt".
+
+## Messwerte Lauf 29.12. 03:23 (Farben statt Lage ist der Engpass)
+- Diagnose t3 (`ttrack.js`, Engine vorher): wahre Lage unter den Kandidaten 116/123 Frames, Viterbi wählt sie 91/123; Sticker an der WAHREN Lage nur 72.0 % richtig (19.4 % unbekannt, 8.6 % falsch). => Engpass sind die Farben, nicht die Verfolgung.
+- Ursache: Weiß ist im Schatten der Hände bläulich (Farbton ~197, Sättigung median 120), echtes Blau hat Sättigung ~245. Feste Grenze (Weiß nur bis Sättigung 70) machte daraus "unbekannt" oder Blau.
+- Feste höhere Weißgrenze (wsb 175): t3 Sticker 79.1 % richtig, ABER t2 Endlage kippt auf Hintergrund (bläulicher Tisch, Sättigung 120-150). Verworfen. Kalibrierung am gelösten Ende hilft bei t3 nicht (dort Weiß neutral, anderes Licht). Verworfen.
+- Umgesetzt: Klasse -2 "Weiß-oder-Blau unsicher" (hell, bläulich, Sättigung < 200): stützt w/b schwach (+0.4), spricht gegen r/o/y/g (-0.6), Endlagensuche und alle c>=0-Stellen ignorieren sie. Sticker an wahrer Lage: falsch 8.6 -> 7.1 %, unbekannt 19.4 -> 13.1 %, unsicher-passend 7.7 %, unsicher-unpassend 0.8 %.
+- Fehler behoben: Feinlage in findSolvedFace hatte bei Verschiebungen Größenfaktor 0 (Gitter Größe 0 konnte gewinnen). Endlage fair weiter 3/3 (t1 190,479 sp30.6; t2 200,472 sp18.8; t3 207,366 sp37.3 - t3 Stickergröße jetzt zu groß, echt 32).
+- Ganzer Lauf t3, `oben_exakt` (Frames mit exakt richtiger Oberseite / 123), ohne Scramble | mit Scramble:
+  - App v286 (dall): 0.187 | 0.187
+  - Engine vorher (Lauf 02:23): 0.203 | 0.341
+  - nur Fix, ohne neue Klasse: 0.187 | 0.333
+  - Fix + Klasse -2 (= v287): 0.350 | 0.504 (fit 0.49 / 0.48, 39 / 37 Züge, nicht gelöst)
+- t1/t2 fit (schwaches Maß; -2-Zellen zählen in agreement nicht, macht es etwas leichter): t1 0.24 -> 0.44, t2 0.22 -> 0.40 (Lauf 02:23 hatte t2 0.47, t1 0.22). Kein Video gelöst.
+- App v287 gebaut (recon-engine.js = kimodel + det_real_v1 + recon-engine3), Browser-Test google-chrome: Worker auf t3 fit 0.48, 37 Züge, wie in Node.
 
 ## Messwerte Lauf 29.12. 02:23 (Endlage = gelöste Seite am Ende finden)
 - Test `node code/tend.js <engine> <modell>` (nach setup.sh aus /home/claude/ml2), Wahrheit: t1 rote Seite Mitte ca. (192,478) Sticker 34 px; t2 gelbe Oberseite Mitte ca. (193,470) Sticker ca. 19-25 px; t3 gt (211,355) Sticker 32.
@@ -40,19 +55,21 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Folgerung: Es braucht einen gelernten Würfel-Lage-Bewerter auf ECHTEN Bildern. Dafür Lagen von Hand auf Schlüsselbildern ablesen (Bild vergrößern mit Gitter, Ecken ablesen) -> Positive; falsche Lagen aus refine_wide -> harte Negative.
 
 ## Offene Aufgaben (oben = als Nächstes)
-0. Ganzen Lauf messen: `node tfull.js` alt (recon-engine3 v286 + dall) gegen neu (ki/code/recon-engine3.js + det_real_v1) für t1/t2/t3: Übereinstimmung (fit), gelöst?, Zahl der Züge. Wenn besser: in die App (v287), sonst Ursache (Verfolgung im Lauf) suchen. Engine ist langsam (5+ min/Video in node) -> Tempo prüfen.
-1. Mehr echte Labels: Seiten (4 Ecken) in t1/t2 während des Solves, nicht nur still liegend (labels/faces_t1.json, faces_t2.json; Format mit "static"). Bisher t1: 5 Frames + 2 Stillstand-Bereiche, t2: 2 Frames + Stillstand. Von Hand ganze Lagen (Ecke + 3 Kanten) war zu unsicher bei gehaltenem Würfel (Seiten im Bild schwer zuzuordnen) -> lieber Einzelseiten labeln.
-2. Lage-Bewerter für 3 Seiten (feat3) mit Rest-Training wie resid.py; harte Negative aus refine_wide; in pose.refine_track/refine_wide nutzen. Messen: Lagefehler auf gelabelten Frames.
-2b. (teilweise erledigt) Endlage automatisch: 3/3 Videos richtig, aber Sticker-Größe bei t2 (17) kleiner als echt (gelb oben stark verkürzt, Raster ist quadratisch) -> Parallelogramm-Raster (u,v frei) statt Quadrat.
-3. Farbkalibrierung pro Video am gelösten Ende (Prototypen je Farbe), mit col.json mischen.
-4. t1: Rückwärtssuche (recon3.beam2 backward) + Vorwärts-Gegenprobe; Übereinstimmung messen.
-5. Gleiches für t3 und mit gt_t3.json vergleichen (Züge richtig?).
-6. Port nach JS (Lage-Tracking + beam2 + Gegenprobe) in recon-engine3.js, Browser-Test, App v287 (admin-only), wenn besser.
-7. Timer-Ziffern lesen (t1: großer Bildschirm-Timer, t3/t2: Stackmat).
-8. t2 (klein, unscharf).
-9. Slices/Wide-Moves/Ganzwürfel-Drehungen in beam2.
+0. Mit Scramble gelöst bekommen (t3): oben_exakt 0.50, aber solveBidirectional/Vorwärts endet nicht gelöst. Prüfen, wo die Suche abbiegt: gt-Zustand je Frame ist bekannt (Oberseite) -> Rang des richtigen Zustands im Strahl je Frame (beamReadings hat opt.gt-Debug; dafür gt-Züge aus Hand-Rekonstruktion nötig, sonst Oberseiten-Vergleich je Frame). Ideen: Lesungen mit vielen -1/-2 schwächer gewichten, Viterbi-Pfad mit erwarteten Farben (roundTrack) als Runde 2.
+1. Farben weiter: 7.1 % falsche Sticker an der wahren Lage (verteilt über Frames 21-106, Hände/Drehunschärfe). Gelernter Sticker-Klassifikator (kimodel stickProbs?) statt HSV-Schwellen, Unsicherheit als Wahrscheinlichkeit in obsScoreU statt harter Klassen. Messen mit tcolor.js / ttrack.js.
+2. Endlage t3 Stickergröße 37 statt 32 (Größenbonus in der Feinlage von findSolvedFace) -> Bonus kleiner oder KI-Wert für Größe nutzen; Endlage-Test (tend.js) muss 3/3 bleiben.
+3. Mehr echte Labels: Seiten (4 Ecken) in t1/t2 während des Solves (labels/faces_t1.json, faces_t2.json; Format mit "static"). Damit auch für t1/t2 ein Lage-/Farbmaß wie ttrack.js.
+4. Lage-Bewerter für 3 Seiten (feat3) mit Rest-Training wie resid.py; harte Negative aus refine_wide; in pose.refine_track/refine_wide nutzen. Messen: Lagefehler auf gelabelten Frames.
+5. Endlage-Raster als Parallelogramm (u,v frei) statt Quadrat (t2 gelb oben stark verkürzt).
+6. t1: Rückwärtssuche (recon3.beam2 backward) + Vorwärts-Gegenprobe; Übereinstimmung messen.
+7. Port nach JS (Lage-Tracking 3 Seiten + beam2 + Gegenprobe) in recon-engine3.js, wenn besser.
+8. Timer-Ziffern lesen (t1: großer Bildschirm-Timer, t3/t2: Stackmat).
+9. t2 (klein, unscharf).
+10. Slices/Wide-Moves/Ganzwürfel-Drehungen in beam2.
+11. Tempo: Engine in node 4-7 min pro Video (KI-Ganzbild-Scan je Frame, beamReadings).
 
 ## Log
+- 2026-12-29 04:10: Engpass Farben gefunden (t3 nur 72 % Sticker richtig an wahrer Lage). Klasse Weiß-oder-Blau unsicher + Fix Feinlage Endlage. t3 oben_exakt 0.187 (v286) -> 0.350 ohne / 0.504 mit Scramble. App v287 (admin-only Reconstruct, Engine + det_real_v1).
 - 2026-12-29 03:05: Endlagen-Finder mit KI-Rangfolge + Rest-Training auf echten Daten (det_real_v1): gelöste Seite fair 3/3 statt 1/3. Labels t1/t2 ergänzt (faces_t1/2.json, end_poses t2). App noch nicht geändert (ganzer Lauf noch nicht gemessen).
 - 2026-12-29 01:30: t1 Endlage von Hand, Rückwärts-Tracking getestet (s. Erkenntnisse). pose.refine_wide + real_track.py ergänzt.
 - 2026-12-28 23:45: Trainingspaket ins Repo gelegt (ki/), Aufgabenliste erstellt.
