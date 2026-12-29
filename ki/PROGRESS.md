@@ -40,6 +40,22 @@ Nächste Schritte: (1) Gittergröße an die Logo-Größe binden (fitAt mit engem
 - Künstliche Solves (8 Stück, 30–79 Grad): mit echter Lage 6/8 exakt ohne Scramble; mit selbst verfolgter Lage (Start vorgegeben) 4/8 exakt; voll automatisch 0/8 (Startsuche).
 - Echte Videos, App v286: Übereinstimmung der Züge mit dem Video 29–41 % -> "nicht erkannt".
 
+## Messwerte Lauf 29.12. 12:46-13:10 (Plan Tracking, Stunde 3: Gitter aus Flecken + Verfolgung)
+- Neues Werkzeug `code/grid3.py video out.json` (Env `OPT` JSON), Ausgabe je Frame `pts:[{f,x,y}]` (9 Oberseite + Seiten) für `tstick.js`. Prüfbild `code/vis_grid3.py video out.json bild.jpg` (grün = Label, rot = grid3).
+  1. Flecken je Frame aus `blobs.seg_blobs` (Stunde 2, Palette fair), Hautfilter: Fleck mit Farbton < 45 Grad und Sättigung 0.2-0.62 fällt raus (entfernt 55 % der falschen Flecken, 4-8 % der richtigen).
+  2. RANSAC: Fleck + 2 von 6 Nachbarn -> Gitter (u,v); Treffer = Gitterrest < 0.25 Sticker UND < 8 px; jedes 3x3-Fenster mit >= 5 belegten Zellen wird Kandidat (Feinlage affin per kleinste Quadrate). Strafe für Flecken im Inneren der Seite, die zu keiner Zelle passen (0.5 je Fleck; trennt Riesengitter über Händen/Matte).
+  3. Viterbi über alle Frames (24 Kandidaten je Frame): Belohnung = belegte Zellen, Strafe Sprung 6/Sticker + Größenwechsel.
+  4. Seiten: Richtung w der dritten Kante gesucht (65-115 Grad, Länge 0.3-1.0 Sticker) nach Fleck-Unterstützung. Achtung: dieselbe Annahme steckt in den t3-Seitenlabels, also nicht unabhängig.
+- Labels geprüft (Prüfbild `labels/cube3_t3_verworfen_h3.jpg`): t3-Oberseite in 45, 66, 114, 120 war falsch (Gitter ca. 45 Grad gedreht und zu klein) -> top_ok/side_ok False (alt in *_h2). t3 hat jetzt 31 Oberseiten-Frames. s1-Labels im Prüfbild `labels/grid3_s1_h3.jpg` alle stimmig.
+- Ergebnisse tstick (alle_ok | Oberseite alle 9 < 0.3 | Punkte oben < 0.3 | mittl. Fehler oben):
+  - t3 (31 Frames): App v288 (neu gemessen gegen die bereinigten Labels) 0.065 | 0.065 | 0.341 | 0.44  ->  grid3 0.290 | 0.452 | 0.502 | 0.83. Seiten: v288 0, grid3 Punkte 0.204, alle Seiten ok 0.
+  - s1 (69 Frames): v288 0.000 | 0.043 | 0.150 | 1.21 (Stunde 1)  ->  grid3 0.507 | 0.507 | 0.617 | 0.60.
+  - t1 (15 Frames, meist ruhig): v288 0.467 | 0.467 | 0.585 | 0.38  ->  grid3 0.667 | 0.667 | 0.748 | 0.40.
+  - Ziel Stunde 3 (s1 und t3 >= 80 %) NICHT erreicht. Der mittlere Fehler oben ist in t3 höher als v288, weil grid3 bei Fehlschlag weit daneben liegt (ganzes Gitter falsch statt leicht versetzt).
+- Diagnose (Orakel: ist ein richtiger Kandidat unter den 24?): t3 nur 16/35, s1 39/69, t1 7/15 -> der Engpass ist das Finden, nicht die Auswahl. Fehlschläge: weiße Oberseite mit Logo (kaum Flecken, t3 36-105, s1 105-119), verwischte Drehungen.
+- Ausprobiert, nicht übernommen (gemessen): Kandidaten aus Nachbarframes kopieren und neu bewerten (s1 0.449 -> 0.333); optischer Fluss (LK) vom sicheren Frame aus in unsichere Frames (s1 0.507 -> 0.36-0.46, Fluss reißt bei schnellen Zügen, 10 fps); Fluss als Vorhersage im Viterbi (keine Änderung); Fluss-Kandidaten im Viterbi (s1 0.478). Code bleibt als Option (`flow`, `fprop`, `vflow`, `prop`).
+- App unverändert (v288): grid3 ist klar besser als v288 bei der Lage, aber Port in die App ist Stunde 4.
+
 ## Messwerte Lauf 29.12. 11:46-12:10 (Plan Tracking, Stunde 2: Sticker als Farbflecken ohne Gitter)
 - Neues Werkzeug `code/blobs.py video labels/cube3_<v>.json [out.json] [fair|label]` (Env `OPT` JSON), Prüfbild `code/vis_blobs.py video out.json labels/cube3_<v>.json bild.png [frames]` (links Bild mit Label-Kreisen 0.3 Sticker und Fleck-Kreuzen in Fleckfarbe, rechts Farbklassen-Karte).
   - Variante 1 `mode:pal`: Pixel -> nächste Würfelfarbe (Palette fair per k-Mittel im Bewegungsbereich), Komponenten je Farbe. Scheitert: Matten-Blau zieht die blaue Palette weg (helles Sticker-Blau fällt raus), gleichfarbige Nachbarn wachsen zusammen.
@@ -168,6 +184,7 @@ Nächste Schritte: (1) Gittergröße an die Logo-Größe binden (fitAt mit engem
 ## Offene Aufgaben (oben = als Nächstes)
 0. VORRANG (Nutzer 29.12. 09:10): Plan `ki/PLAN_TRACKING.md` abarbeiten, Stunde für Stunde: Würfel perfekt verfolgen, Punkt auf jedem sichtbaren Sticker, gemessen gegen Labels. Alle anderen Aufgaben danach.
    - Stunde 1 erledigt (Labels cube3_t3/s1/t1, tstick.js, Basis v288).
+   - Stunde 3 erledigt (code/grid3.py: Oberseite alle < 0.3 t3 0.45, s1 0.51, t1 0.67; Weiß fehlt). Als Nächstes Stunde 4: grid3 nach JS in recon-engine3.js (Punkte-Overlay, admin), nur wenn tstick besser als v288 (ist es: t3/s1/t1). Danach: Weiß-Kandidaten (Fugenkreuz/Logo-Anker für die weiße Seite), Fluss nur über kurze Lücken.
    - Stunde 2 erledigt (code/blobs.py Variante seg: Oberseiten-Sticker mit Fleck < 0.3: t3 0.49-0.56, s1 0.79, t1 0.70; Weiß ist der Engpass; s1/t1-Seitenlabels verworfen, t3-Oberseite in 12 Frames nachgezogen). Als Nächstes Stunde 3: aus den Flecken per RANSAC 3x3-Gitter je Seite, Würfel-Lage aus 2-3 Seiten, Viterbi-Verfolgung, messen mit tstick.js (Engine-Ausgabe pts je Sticker).
    - Offen aus Stunde 2: Seitenlabels für s1 (wo Seite wirklich sichtbar, z. B. schräge Drehungen 85, 98) und t1 neu; Weiß-Fugen; Hintergrund-Median als weicher Hinweis.
    - Offen aus Stunde 1: t1 mehr Solve-Labels (30-fps-Original, saubere Frames zwischen Zügen); t3-Seiten in Frames 0-18 (Streifen unter dem Würfel); Oberseiten-Labels t3/s1 einmal unabhängig neu ablesen (heute aus gt-Gittern übernommen).
@@ -188,6 +205,7 @@ Nächste Schritte: (1) Gittergröße an die Logo-Größe binden (fitAt mit engem
 14. Tempo: Engine in node 3-7 min pro Video. Speicher: höchstens 4 node-Läufe parallel.
 
 ## Log
+- 2026-12-29 13:10: Plan Tracking Stunde 3: code/grid3.py (RANSAC-Gitter aus Flecken + Hautfilter + Viterbi, Seitenrichtung gesucht). Oberseite alle 9 Punkte < 0.3: t3 0.065 -> 0.452, s1 0.043 -> 0.507, t1 0.467 -> 0.667 (gegen v288); alle_ok t3 0.29, s1 0.51, t1 0.67. Ziel 80 % nicht erreicht, Engpass weiße Seiten (Kandidat fehlt). 4 falsche t3-Labels verworfen. Optischer Fluss probiert, schlechter. App unverändert (v288).
 - 2026-12-29 12:10: Plan Tracking Stunde 2: Fleckfinder code/blobs.py (Farbtonfächer + Fugen + Abstandstransformation, ohne Gitter, ohne Labels). Oberseiten-Sticker mit Fleck < 0.3 Sticker: t3 0.49 (0.56 mit nachgezogenen Labels), s1 0.79, t1 0.70 (v288 Engine: 0.32 / 0.15 / 0.59); aber ~100 falsche Flecken je Frame und Weiß nur 0.39-0.52. Labels: s1/t1-Seiten verworfen (falsch, Prüfbild), t3-Oberseite in 12 Frames nachgezogen. App unverändert (v288).
 - 2026-12-29 11:00: Plan Tracking Stunde 1: Labels mit 3 Seiten (cube3_t3 41 Frames/21 mit Seiten, cube3_s1 69/57, cube3_t1 15/4), Messwerkzeug tstick.js + vis_stick.py. Basis v288: alle Punkte < 0.3 in t3 2.9 %, s1 0 %, t1 46.7 % der Frames (Oberseite allein t3 5.7 %, s1 4.3 %). Engine-Gitter zu klein und versetzt, Skalieren allein hilft nicht. t1 = "Slow turning sub-10" (Text im Bild). App unverändert (v288).
 - 2026-12-29: Auf Wunsch des Nutzers Farbkalibrierung (hueCal, opt.cal) in die App übernommen: v288, Worker recon-engine.js?v=4, prepare mit opt {cal:true}, Antwort 'prepared' enthält cal. Browser-Test google-chrome t3: cal ro 9 / oy 43 / yg 92, fit 0.46, 37 Züge (wie Node). Achtung: im ganzen Lauf nicht eindeutig besser gemessen (s. Lauf 05:23).
