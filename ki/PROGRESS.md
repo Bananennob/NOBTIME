@@ -20,6 +20,15 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Künstliche Solves (8 Stück, 30–79 Grad): mit echter Lage 6/8 exakt ohne Scramble; mit selbst verfolgter Lage (Start vorgegeben) 4/8 exakt; voll automatisch 0/8 (Startsuche).
 - Echte Videos, App v286: Übereinstimmung der Züge mit dem Video 29–41 % -> "nicht erkannt".
 
+## Messwerte Lauf 29.12. 04:23 (Aufgabe 0: Diagnose mit echten Zügen)
+- Echte Züge t3 gefunden: Hand-Rekonstruktion `_recon/solve-02.json` (30 fps, 43 Züge, Start = Scramble + y'). Umgerechnet auf 10-fps-Frames (Zugmitte/3): `ki/labels/gt_moves_t3.json`, passt in 118/123 Frames zu gt_t3.json (Rest = Frames mitten im Zug). Erzeugen/Prüfen: `node code/gtmoves.js` (OUT=pfad schreibt die Datei).
+- Neue Werkzeuge (aus /home/claude/ml2): `cachereads.js engine modell video out.json` (Lesungen der Engine je Frame speichern, ca. 3-4 min); `diag.js engine reads.json fwd|sum` (Rang des echten Zustands im Strahl je Frame; `sum` mit Env OPT='{"lam":..,"wt":..,"cap":..,"xpen":..}' gibt oben_exakt der Vorwärtssuche); `tconf3.js` (Farb-Verwechslungen gegen gt); `tpos3.js` (Gitterlage gegen gt).
+- Ausgangswert ganzer Lauf mit Scramble reproduziert: oben_exakt 0.504, fit 0.48, 37 Züge, nicht gelöst. Vorwärtssuche allein auf gespeicherten Lesungen: 0.455, 49 Züge.
+- Kernbefund: Der ECHTE Zugweg erklärt nur 41 % der gut sichtbaren Frames (agreement 0.413). Der Strahl hat den echten Zustand bis Frame ~50 auf Rang 3-50, ab Frame 52 fällt er raus (echter Weg ll 128 gegen bester 141): Zusatzzüge (z. B. "L' L L", "F' F' F'") erklären Lesefehler billiger als die Fehler kosten. => Die Suche ist nicht der Engpass, die Lesungen sind es.
+- Suche-Parameter getestet (oben_exakt Vorwärts, Basis 0.455): lam 1.5: 0.341, lam 2: 0.154, lam 3: 0.187, lam 2 + Strahl 6000: 0.154, wt 0.35: 0.341, Kappung 3 (statt 6): 0.463 (mit xpen 1), Kappung 2: 0.398, xpen 1: 0.463, Kappung 3 + lam 1.3: 0.163. Nichts davon messbar besser (+0.008 ist Rauschen) -> Standard bleibt, App unverändert (v287). Parameter `cap`/`xpen` sind jetzt in recon-engine3.js einstellbar (Standard = altes Verhalten).
+- Lesungen gegen gt (tpos3.js): 97 Frames Gitter nahe (< 0.5 Sticker): im Mittel nur 6.56/9 Sticker richtig, nur 39 Frames >= 8/9. 26 Frames Gitter daneben (0.5-3.9 Sticker; Frames 24-35, 62-105): 3.96/9.
+- Verwechslungen (tconf3.js, alle Frames): o->w 19, r->w 16, g->w 17, b->w 7, b->o 7, w unbekannt 70, w unsicher(-2) 44, g unbekannt 31, b unbekannt 28. Farbige Sticker werden zu oft als Weiß gelesen (Glanz/Überbelichtung?).
+
 ## Messwerte Lauf 29.12. 03:23 (Farben statt Lage ist der Engpass)
 - Diagnose t3 (`ttrack.js`, Engine vorher): wahre Lage unter den Kandidaten 116/123 Frames, Viterbi wählt sie 91/123; Sticker an der WAHREN Lage nur 72.0 % richtig (19.4 % unbekannt, 8.6 % falsch). => Engpass sind die Farben, nicht die Verfolgung.
 - Ursache: Weiß ist im Schatten der Hände bläulich (Farbton ~197, Sättigung median 120), echtes Blau hat Sättigung ~245. Feste Grenze (Weiß nur bis Sättigung 70) machte daraus "unbekannt" oder Blau.
@@ -55,20 +64,22 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Folgerung: Es braucht einen gelernten Würfel-Lage-Bewerter auf ECHTEN Bildern. Dafür Lagen von Hand auf Schlüsselbildern ablesen (Bild vergrößern mit Gitter, Ecken ablesen) -> Positive; falsche Lagen aus refine_wide -> harte Negative.
 
 ## Offene Aufgaben (oben = als Nächstes)
-0. Mit Scramble gelöst bekommen (t3): oben_exakt 0.50, aber solveBidirectional/Vorwärts endet nicht gelöst. Prüfen, wo die Suche abbiegt: gt-Zustand je Frame ist bekannt (Oberseite) -> Rang des richtigen Zustands im Strahl je Frame (beamReadings hat opt.gt-Debug; dafür gt-Züge aus Hand-Rekonstruktion nötig, sonst Oberseiten-Vergleich je Frame). Ideen: Lesungen mit vielen -1/-2 schwächer gewichten, Viterbi-Pfad mit erwarteten Farben (roundTrack) als Runde 2.
-1. Farben weiter: 7.1 % falsche Sticker an der wahren Lage (verteilt über Frames 21-106, Hände/Drehunschärfe). Gelernter Sticker-Klassifikator (kimodel stickProbs?) statt HSV-Schwellen, Unsicherheit als Wahrscheinlichkeit in obsScoreU statt harter Klassen. Messen mit tcolor.js / ttrack.js.
-2. Endlage t3 Stickergröße 37 statt 32 (Größenbonus in der Feinlage von findSolvedFace) -> Bonus kleiner oder KI-Wert für Größe nutzen; Endlage-Test (tend.js) muss 3/3 bleiben.
-3. Mehr echte Labels: Seiten (4 Ecken) in t1/t2 während des Solves (labels/faces_t1.json, faces_t2.json; Format mit "static"). Damit auch für t1/t2 ein Lage-/Farbmaß wie ttrack.js.
-4. Lage-Bewerter für 3 Seiten (feat3) mit Rest-Training wie resid.py; harte Negative aus refine_wide; in pose.refine_track/refine_wide nutzen. Messen: Lagefehler auf gelabelten Frames.
-5. Endlage-Raster als Parallelogramm (u,v frei) statt Quadrat (t2 gelb oben stark verkürzt).
-6. t1: Rückwärtssuche (recon3.beam2 backward) + Vorwärts-Gegenprobe; Übereinstimmung messen.
-7. Port nach JS (Lage-Tracking 3 Seiten + beam2 + Gegenprobe) in recon-engine3.js, wenn besser.
-8. Timer-Ziffern lesen (t1: großer Bildschirm-Timer, t3/t2: Stackmat).
-9. t2 (klein, unscharf).
-10. Slices/Wide-Moves/Ganzwürfel-Drehungen in beam2.
-11. Tempo: Engine in node 4-7 min pro Video (KI-Ganzbild-Scan je Frame, beamReadings).
+1. Farben an der richtigen Lage (Engpass laut Diagnose 04:23): nur 6.56/9 richtig, farbig -> Weiß häufig. Gelernter Sticker-Klassifikator auf echten t3-Stickern (Labels: gt_t3 grid + top je Frame, nur Frames mit Gitter nahe) mit Rest-Training wie resid.py, fair geprüft auf t1-Endlage; Unsicherheit als Wahrscheinlichkeit in obsScoreU. Ziel messen: tconf3.js (richtig/9 an naher Lage), diag.js (gt-fit, Rang), danach tfull.js t3 mit Scramble.
+2. Gitterlage in 26 t3-Frames daneben (24-35, 62-105): ttrack/tpos3 zeigen wo; Viterbi mit Farb-Erwartung aus dem Zustand (roundTrack als Runde 2, Lesungen neu am erwarteten Muster) – erst sinnvoll, wenn 1 besser ist.
+3. Mit Scramble gelöst bekommen (t3): diag.js zeigt Rang des echten Zustands; Ziel: Rang bleibt im Strahl bis zum Ende. Idee: Zusatzzüge, die sich innerhalb weniger Frames aufheben (X X'), stärker bestrafen.
+4. Endlage t3 Stickergröße 37 statt 32 (Größenbonus in der Feinlage von findSolvedFace) -> Bonus kleiner oder KI-Wert für Größe nutzen; Endlage-Test (tend.js) muss 3/3 bleiben.
+5. Mehr echte Labels: Seiten (4 Ecken) in t1/t2 während des Solves (labels/faces_t1.json, faces_t2.json; Format mit "static"). Gibt es in _recon/ weitere Hand-Rekonstruktionen zu t1/t2? (solve-02 war t3) -> dann wie gt_moves_t3 umrechnen.
+6. Lage-Bewerter für 3 Seiten (feat3) mit Rest-Training wie resid.py; harte Negative aus refine_wide; in pose.refine_track/refine_wide nutzen.
+7. Endlage-Raster als Parallelogramm (u,v frei) statt Quadrat (t2 gelb oben stark verkürzt).
+8. t1: Rückwärtssuche (recon3.beam2 backward) + Vorwärts-Gegenprobe; Übereinstimmung messen.
+9. Port nach JS (Lage-Tracking 3 Seiten + beam2 + Gegenprobe) in recon-engine3.js, wenn besser.
+10. Timer-Ziffern lesen (t1: großer Bildschirm-Timer, t3/t2: Stackmat).
+11. t2 (klein, unscharf).
+12. Slices/Wide-Moves/Ganzwürfel-Drehungen in beam2.
+13. Tempo: Engine in node 4-7 min pro Video (KI-Ganzbild-Scan je Frame, beamReadings). Speicher: höchstens 4 node-Läufe parallel (6 parallel -> Prozess vom Kernel beendet).
 
 ## Log
+- 2026-12-29 05:15: Aufgabe 0 diagnostiziert: echte Züge t3 aus _recon/solve-02.json (gt_moves_t3.json). Echter Weg erklärt nur 41 % der Frames, Strahl verliert ihn ab Frame 52; Suche-Parameter bringen nichts (beste 0.463 vs 0.455). Engpass = Farben an richtiger Lage (6.56/9) + 26 Frames Lage daneben. App unverändert (v287).
 - 2026-12-29 04:10: Engpass Farben gefunden (t3 nur 72 % Sticker richtig an wahrer Lage). Klasse Weiß-oder-Blau unsicher + Fix Feinlage Endlage. t3 oben_exakt 0.187 (v286) -> 0.350 ohne / 0.504 mit Scramble. App v287 (admin-only Reconstruct, Engine + det_real_v1).
 - 2026-12-29 03:05: Endlagen-Finder mit KI-Rangfolge + Rest-Training auf echten Daten (det_real_v1): gelöste Seite fair 3/3 statt 1/3. Labels t1/t2 ergänzt (faces_t1/2.json, end_poses t2). App noch nicht geändert (ganzer Lauf noch nicht gemessen).
 - 2026-12-29 01:30: t1 Endlage von Hand, Rückwärts-Tracking getestet (s. Erkenntnisse). pose.refine_wide + real_track.py ergänzt.

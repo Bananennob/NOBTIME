@@ -389,7 +389,7 @@ function beamReadings(reads,start,opt,progress){ // reads: [{cells,q}] pro Frame
  let hyps=ORI.map(o=>({s:o?applySeq(start,o):start,ll:0,mv:[],o}));let G=opt.gt?{s:applySeq(start,opt.gtOri||''),ll:0}:null;const keyOf=s=>String.fromCharCode.apply(null,s);
  for(let k=0;k<reads.length;k++){const rd=reads[k];const use=rd&&rd.q>=QMIN&&rd.cells.filter(c=>c>=0).length>=6;const ob=use?{cells:rd.cells}:null;
   const map=new Map();let curO='';const push=(s,ll,mv)=>{const key=keyOf(s);const o=map.get(key);if(!o||o.ll<ll)map.set(key,{s,ll,mv,o:curO})};
-  const sc=s=>use?WT*Math.max(-6,obsScoreU(s,ob)):0;
+  const CAP=opt.cap||6,XP=opt.xpen||1.6;const sc=s=>use?WT*Math.max(-CAP,obsScoreU(s,ob,XP)):0;
   const frozen=(opt.k0!=null&&k<opt.k0)||(opt.k1!=null&&k>opt.k1);
   hyps.forEach((hp,idx)=>{curO=hp.o;push(hp.s,hp.ll+sc(hp.s),hp.mv);for(const m of singles){if(frozen&&!/^[xyz]/.test(m.n))continue;const s=apply(hp.s,m.P);push(s,hp.ll-LAM*m.c+sc(s),hp.mv.concat([{m:m.n,k}]))}
    if(!frozen&&idx<(opt.dbl||400))for(const a of MOVE_NAMES){const s1=apply(hp.s,a);for(const b of MOVE_NAMES){if(a[0]===b[0])continue;const s=apply(s1,b);push(s,hp.ll-2.2*LAM+sc(s),hp.mv.concat([{m:a,k},{m:b,k}]))}}});
@@ -399,8 +399,8 @@ function beamReadings(reads,start,opt,progress){ // reads: [{cells,q}] pro Frame
  let fin=hyps.filter(h=>isSolved(h.s));
  if(!fin.length){for(const hp of hyps.slice(0,80)){const r=finish(hp.s,3);if(r)fin.push({s:solved(),ll:hp.ll-LAM*r.length-2,mv:hp.mv.concat(r.map(m=>({m,k:reads.length-1}))),fixed:r.length})}fin.sort((a,b)=>b.ll-a.ll)}
  return {best:fin[0]||hyps[0],solvedOk:!!fin.length}}
-function obsScoreU(s,ob){ // oben liegende Seite (Position U), 4 Drehungen
- let best=-1e9;for(let r=0;r<4;r++){let m=0,x=0;const R=ROTG[r];for(let i=0;i<9;i++){const o=ob.cells[i];if(o===-2){const f=FACECLS[s[R[i]]];if(f===0||f===5)m+=0.4;else x+=0.6;continue}if(o<0)continue;if(FACECLS[s[R[i]]]===o)m++;else x++}const v=m-1.6*x;if(v>best)best=v}return best}
+function obsScoreU(s,ob,XP){XP=XP||1.6; // oben liegende Seite (Position U), 4 Drehungen
+ let best=-1e9;for(let r=0;r<4;r++){let m=0,x=0;const R=ROTG[r];for(let i=0;i<9;i++){const o=ob.cells[i];if(o===-2){const f=FACECLS[s[R[i]]];if(f===0||f===5)m+=0.4;else x+=0.6;continue}if(o<0)continue;if(FACECLS[s[R[i]]]===o)m++;else x++}const v=m-XP*x;if(v>best)best=v}return best}
 const facelets2=s=>[...s].map(v=>COLS[v]).join('');
 function finishRun(TR,times,scramble,opt,progress){
  const path=TR.finish();const reads=path.map(p=>p?{cells:p.cells,q:p.q}:null);
