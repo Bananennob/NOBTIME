@@ -37,7 +37,8 @@ Auftrag: ERST den Würfel richtig tracken (wo er ist, perfekt), DANN auf jeden s
 ## Regeln
 - Jede Stunde: messen, ehrliche Zahlen in PROGRESS.md (Abschnitt + Log-Zeile mit Uhrzeit), committen, pushen. App nur wenn messbar besser.
 - Läuft eine Stunde schief: Ursache notieren, nächster Ansatz, weiter.
-- Zähler (nach jedem Lauf hochzählen): Läufe erledigt = 1 von 5
+- Zähler (nach jedem Lauf hochzählen): Läufe erledigt = 2 von 5
 
 ## Ergebnisse je Stunde
 - Stunde 1 (29.12. 10:46-11:00): erledigt. Labels `labels/cube3_t3.json` (41 Frames, 35 Oberseite ok, 21 mit Seiten), `cube3_s1.json` (69/69/57), `cube3_t1.json` (15 Frames, Hand, davon nur 2 im Solve). Messwerkzeug `code/tstick.js` (+ Prüfbild `code/vis_stick.py`). Basis App v288: alle Punkte < 0.3 in t3 2.9 %, s1 0 %, t1 46.7 % der Frames; Oberseite allein t3 5.7 %, s1 4.3 %; Seiten 0 (Engine liefert keine). Die dritte Kante automatisch einzurasten klappt nur mit der Annahme "Tiefenachse fast senkrecht nach unten" (Kamera oben-vorne), Seitenlabels daher grob (ca. 0.2 Sticker). "Slow turning sub-10" steht im Bild von t1 -> Rohvideo ist vermutlich t1.
+- Stunde 2 (29.12. 11:46-12:10): erledigt. Fleckfinder `code/blobs.py` (Standard mode seg) + Prüfbild `code/vis_blobs.py` (Bilder `labels/blobs_t3_h2.jpg`, `labels/blobs_s1_h2.jpg`). Oberseiten-Sticker mit Fleck < 0.3 Sticker: t3 0.489 (0.562 gegen nachgezogene Labels), s1 0.787, t1 0.704; alle 9 in einem Frame: t3 0, s1 0.275, t1 0.20; Seiten t3 0.32. Vorher (App v288, Gitter): t3 0.324, s1 0.150, t1 0.585, Seiten 0. Schwach: Weiß (0.39 t3 / 0.52 s1), ~100 falsche Flecken je Frame. Labels: s1- und t1-Seiten verworfen (lagen auf Fingern/über der Oberseite), t3-Oberseite in 12 Frames nachgezogen (`code/fix_top_blobs.py`, Prüfbild `labels/cube3_t3_fix_h2.jpg`). App unverändert.

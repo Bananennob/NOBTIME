@@ -12,7 +12,7 @@ function engPts(r){if(!r)return null;let top=null,side=[];
 // 8 Symmetrien des 3x3-Gitters (Index i*3+j, i,j in 0..2)
 const SYM=[];for(const sw of [0,1])for(const fi of [0,1])for(const fj of [0,1]){SYM.push(k=>{let i=(k/3|0),j=k%3;if(sw)[i,j]=[j,i];if(fi)i=2-i;if(fj)j=2-j;return i*3+j})}
 const st={n:0,all:0,top:0,topPts:0,topN:0,sidePts:0,sideN:0,errTop:0,errSide:0,nTopFr:0,nSideFr:0,sideAll:0};const per=[];
-for(const f of L){if(!f.top_ok&&!f.side_ok)continue;const r=R[f.frame];const E=engPts(r);const sp=f.sp;
+for(const f0 of L){const f=Object.assign({},f0);if(f.side_ok&&!f.pts.some(p=>p[0]!=='U'))f.side_ok=false;if(!f.top_ok&&!f.side_ok)continue;const r=R[f.frame];const E=engPts(r);const sp=f.sp;
  const lt=f.pts.filter(p=>p[0]==='U').map(p=>[p[1],p[2]]),ls=f.pts.filter(p=>p[0]!=='U').map(p=>[p[1],p[2]]);
  let et=Array(9).fill(9);
  if(f.top_ok&&E&&E.top){let best=null;for(const s of SYM){const e=lt.map((p,k)=>{const q=E.top[s(k)];return Math.hypot(p[0]-q[0],p[1]-q[1])/sp});const m=e.reduce((a,b)=>a+Math.min(b,3),0);if(!best||m<best.m)best={m,e}}et=best.e}
