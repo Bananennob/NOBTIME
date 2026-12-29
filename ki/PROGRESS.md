@@ -19,6 +19,16 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Künstliche Solves (8 Stück, 30–79 Grad): mit echter Lage 6/8 exakt ohne Scramble; mit selbst verfolgter Lage (Start vorgegeben) 4/8 exakt; voll automatisch 0/8 (Startsuche).
 - Echte Videos, App v286: Übereinstimmung der Züge mit dem Video 29–41 % -> "nicht erkannt".
 
+## Messwerte Lauf 29.12. 02:23 (Endlage = gelöste Seite am Ende finden)
+- Test `node code/tend.js <engine> <modell>` (nach setup.sh aus /home/claude/ml2), Wahrheit: t1 rote Seite Mitte ca. (192,478) Sticker 34 px; t2 gelbe Oberseite Mitte ca. (193,470) Sticker ca. 19-25 px; t3 gt (211,355) Sticker 32.
+- v286 (App, dall.json): t1 FALSCH (95,480 Sticker 14 = Hintergrund), t2 FALSCH (363,250 = Schreibtisch), t3 richtig (210,369). => 1/3.
+- recon-engine3.js neu (findSolvedFace: 24 Kandidaten mit Abstand, KI-Feinlage + KI-Wert entscheidet mit) + det_real_v1:
+  - fair (Video nicht im Training): t1 mit det_real_v1_ohne_t1 richtig (192,481 Sticker 30.5); t2 mit det_real_v1_ohne_t2 richtig (202,470 Sticker 17.3); t3 richtig. => 3/3.
+  - nur neue Suche mit altem dall.json: t1 falsch (Timer, 169,697), t2 richtig, t3 richtig => 2/3. Ohne echte Daten reicht es also nicht.
+  - Rest-Training det_real_v1 (code/resid.py): Wert = dall(x) + w'x, L2 klein, Positive: t3 gt (31 Frames), t1 21, t2 6 (Hand-Labels + Frames, in denen der Würfel still liegt); Negative: Ganzbild-Fenster >= 1 Sticker neben der Seite + verschobene/skalierte/gedrehte Fenster.
+- Reines Neu-Training nur auf echten t3-Daten (code/face_real.py, scan_real.py): auf t3 gleich gut wie dall (Top-1 14/16 vs 13/16 Ganzbild), auf t1 viel schlechter (2/5 vs 5/5) -> überangepasst an die Kamera. Deshalb Rest-Training auf dall statt neu.
+- Ganzer Lauf (Züge, Übereinstimmung) mit neuer Endlage: siehe Log, `code/tfull.js` (dauert ca. 5+ min je Video und Engine).
+
 ## Erkenntnisse 29.12. 00:00-01:30
 - End-Seiten-Finder der App (nur Quadrat von oben) trifft bei t1 und t2 weiße Hintergrundflächen (t1: (95,480), t2: (363,250)); bei t3 richtig.
 - t1 Endlage von Hand gesetzt (ki/labels/end_poses.json). Rückwärts verfolgen mit pose.refine_track: die letzten ~15 Frames richtig, dann verloren (Würfel springt/dreht stark zwischen Frames bei 10 fps).
@@ -26,9 +36,10 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Folgerung: Es braucht einen gelernten Würfel-Lage-Bewerter auf ECHTEN Bildern. Dafür Lagen von Hand auf Schlüsselbildern ablesen (Bild vergrößern mit Gitter, Ecken ablesen) -> Positive; falsche Lagen aus refine_wide -> harte Negative.
 
 ## Offene Aufgaben (oben = als Nächstes)
-1. Echte Lage-Labels: in t1, t2, t3 je ~15 Frames die Würfel-Lage (Ecke P + 3 Kantenenden) von Hand ablesen (Bild mit Gitter vergrößern, siehe real_track.py/sheet), in ki/labels/poses_tX.json speichern. t3: Oberseite steht schon in gt_t3.json.
-2. Gelernten Lage-Bewerter trainieren (wie train_init.py feat3, aber mit echten Labels + künstlichen), harte Negative aus refine_wide; in pose.refine_track/refine_wide als Zusatzwert nutzen. Messen: Lagefehler auf zurückgehaltenen gelabelten Frames.
-2b. Gelösten Würfel am Ende automatisch finden: Kandidaten (Quadrat-Finder + refine_wide) mit dem Lage-Bewerter ranken; Ziel: t1/t2/t3 Endlage automatisch richtig.
+0. Ganzen Lauf messen: `node tfull.js` alt (recon-engine3 v286 + dall) gegen neu (ki/code/recon-engine3.js + det_real_v1) für t1/t2/t3: Übereinstimmung (fit), gelöst?, Zahl der Züge. Wenn besser: in die App (v287), sonst Ursache (Verfolgung im Lauf) suchen. Engine ist langsam (5+ min/Video in node) -> Tempo prüfen.
+1. Mehr echte Labels: Seiten (4 Ecken) in t1/t2 während des Solves, nicht nur still liegend (labels/faces_t1.json, faces_t2.json; Format mit "static"). Bisher t1: 5 Frames + 2 Stillstand-Bereiche, t2: 2 Frames + Stillstand. Von Hand ganze Lagen (Ecke + 3 Kanten) war zu unsicher bei gehaltenem Würfel (Seiten im Bild schwer zuzuordnen) -> lieber Einzelseiten labeln.
+2. Lage-Bewerter für 3 Seiten (feat3) mit Rest-Training wie resid.py; harte Negative aus refine_wide; in pose.refine_track/refine_wide nutzen. Messen: Lagefehler auf gelabelten Frames.
+2b. (teilweise erledigt) Endlage automatisch: 3/3 Videos richtig, aber Sticker-Größe bei t2 (17) kleiner als echt (gelb oben stark verkürzt, Raster ist quadratisch) -> Parallelogramm-Raster (u,v frei) statt Quadrat.
 3. Farbkalibrierung pro Video am gelösten Ende (Prototypen je Farbe), mit col.json mischen.
 4. t1: Rückwärtssuche (recon3.beam2 backward) + Vorwärts-Gegenprobe; Übereinstimmung messen.
 5. Gleiches für t3 und mit gt_t3.json vergleichen (Züge richtig?).
@@ -38,5 +49,6 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 9. Slices/Wide-Moves/Ganzwürfel-Drehungen in beam2.
 
 ## Log
+- 2026-12-29 03:05: Endlagen-Finder mit KI-Rangfolge + Rest-Training auf echten Daten (det_real_v1): gelöste Seite fair 3/3 statt 1/3. Labels t1/t2 ergänzt (faces_t1/2.json, end_poses t2). App noch nicht geändert (ganzer Lauf noch nicht gemessen).
 - 2026-12-29 01:30: t1 Endlage von Hand, Rückwärts-Tracking getestet (s. Erkenntnisse). pose.refine_wide + real_track.py ergänzt.
 - 2026-12-28 23:45: Trainingspaket ins Repo gelegt (ki/), Aufgabenliste erstellt.

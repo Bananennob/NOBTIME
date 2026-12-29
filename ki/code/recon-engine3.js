@@ -268,16 +268,29 @@ function seam(G,w,g){ // Fugen zwischen Stickern dunkler als Stickermitten?
  for(const a of [-1,0,1])for(const b of [-1,0,1]){const v=at(a,b);if(v!==undefined){c+=v;nc++}}
  for(const s of [-0.5,0.5])for(const t of [-1,0,1]){const v1=at(s,t),v2=at(t,s);if(v1!==undefined){sm+=v1;ns++}if(v2!==undefined){sm+=v2;ns++}}
  return nc&&ns?c/nc-sm/ns:0}
-function findSolvedFace(cm,act,w,h,G,rej){ // gleichfarbige 3x3-Seite (gelöster Würfel am Ende)
- let best=null;
+function findSolvedFace(cm,act,w,h,G,rej,px){ // gleichfarbige 3x3-Seite (gelöster Würfel am Ende)
+ let best=null;const list=[];
  for(let sp=Math.min(w,h)/30;sp<Math.min(w,h)/5;sp*=1.12)for(let ad=0;ad<90;ad+=6){const a=ad*Math.PI/180;const st=Math.max(2,sp/4);
   for(let cy=sp*1.6;cy<h-sp*1.6;cy+=st)for(let cx=sp*1.6;cx<w-sp*1.6;cx+=st){if(act&&!act[Math.round(cy)*w+Math.round(cx)])continue;const g=gridAt(cx,cy,a,sp);const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);
    const cnt={};let u=0;for(let k=0;k<9;k++){if(k===4)continue;const c=r.cells[k];if(c>=0)cnt[c]=(cnt[c]||0)+1}for(const k in cnt)u=Math.max(u,cnt[k]);
    const sc=u/8*0.6+r.score*0.4+sp/Math.min(w,h)*0.4+Math.min(1,(G?seam(G,w,g):0)/40)*0.5; // größere bevorzugen (ganze Seite statt Teilfläche)
    if(u<7)continue;const fc=+Object.keys(cnt).find(k=>cnt[k]===u);let same=0,rn=0;
    for(let k=0;k<16;k++){const ang=k/16*Math.PI*2;const rx=Math.round(cx+Math.cos(ang)*sp*2.05),ry=Math.round(cy+Math.sin(ang)*sp*2.05);if(rx<0||ry<0||rx>=w||ry>=h)continue;rn++;if(cm[ry*w+rx]===fc)same++}
-   if(rn&&same/rn>0.65)continue;const sm=G?seam(G,w,g):20;if(sm<10)continue;if(rej&&(!best||sc>best.sc)&&rej(g))continue;
-   if(!best||sc>best.sc)best={...g,sc,cells:r.cells,cls:+Object.keys(cnt).find(k=>cnt[k]===u)}}}
+   if(rn&&same/rn>0.65)continue;const sm=G?seam(G,w,g):20;if(sm<10)continue;
+   list.push({...g,sc,cells:r.cells,cls:+Object.keys(cnt).find(k=>cnt[k]===u)})}}
+ // Kandidaten mit Abstand; eigene KI (Seiten-Erkenner) entscheidet mit (v287: Hintergrundflächen fielen sonst als gelöste Seite durch)
+ list.sort((a,b)=>b.sc-a.sc);const pick=[];
+ for(const c of list){if(pick.length>=24)break;if(pick.some(p=>Math.hypot(p.cx-c.cx,p.cy-c.cy)<Math.max(p.sp,c.sp)*1.2))continue;if(rej&&rej(c))continue;pick.push(c)}
+ const K=px&&KIref();
+ if(K&&K.ready){const P=new Float32Array(48*48*3),F=new Float32Array(936);
+  const dt=g=>{K.warp(px,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy,P);K.feat(P,F);return K.detScore(F)};
+  for(const c of pick){let b={g:gridAt(c.cx,c.cy,c.a,c.sp)};b.d=dt(b.g); // Feinlage nach KI-Wert: Lage, dann Größe/Winkel, dann fein
+   for(const [st,ks,das] of [[0.33,[1],[0]],[0,[0.85,1,1.15],[-0.14,0,0.14]],[0.15,[1],[0]],[0,[0.94,1,1.06],[-0.06,0,0.06]]]){const g0=b.g;
+    for(const k of ks)for(const da of das)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){if(st===0&&(i||j))continue;if(st>0&&!i&&!j)continue;const g=gridAt(g0.cx+i*st*g0.sp,g0.cy+j*st*g0.sp,g0.a+da,g0.sp*k);const d=dt(g);if(d>b.d)b={g,d}}}
+   c.sc0=c.sc;c.d=b.d;if(b.d>-1){const r=cellRead(cm,w,h,b.g.cx,b.g.cy,b.g.ux,b.g.uy,b.g.vx,b.g.vy);Object.assign(c,b.g,{cells:r.cells})}c.sc+=0.12*Math.max(-6,Math.min(6,b.d))}
+  pick.sort((a,b)=>b.sc-a.sc)}
+ if(typeof process!=='undefined'&&process.env&&process.env.DBGEND)console.log(pick.slice(0,12).map(c=>[c.cx|0,c.cy|0,+c.sp.toFixed(1),+(c.sc0||c.sc).toFixed(2),+(c.d||0).toFixed(1),c.cls].join(',')).join(' | '));
+ best=pick[0]||null;
  if(best&&G){ // Feinlage
   const ev=g=>{const r=cellRead(cm,w,h,g.cx,g.cy,g.ux,g.uy,g.vx,g.vy);let u=0;for(let k=0;k<9;k++)if(k!==4&&r.cells[k]===best.cls)u++;return u/8*0.6+r.score*0.4+Math.min(1,seam(G,w,g)/40)*0.5+g.sp/Math.min(w,h)*0.4};
   let cur=best,cv=ev(best);for(let it=0;it<40;it++){let imp=false;for(const [dx,dy,ds,da] of [[2,0,0,0],[-2,0,0,0],[0,2,0,0],[0,-2,0,0],[0,0,1.04,0],[0,0,0.96,0],[0,0,1,0.03],[0,0,1,-0.03]]){const g=gridAt(cur.cx+dx,cur.cy+dy,cur.a+da,cur.sp*ds);const v=ev(g);if(v>cv+1e-6){cv=v;cur={...best,...g};imp=true}}if(!imp)break}
@@ -309,7 +322,7 @@ class Tracker{
     if(nn&&same/nn>0.45)return true;
     if(fc!==0&&clsFrac[fc]>0.12)return true}
    return false};
-  let face=findSolvedFace(cm,this.act,w,h,GG,rejStatic)||findSolvedFace(cm,null,w,h,GG);this.end=face;if(!face){this.sp=Math.min(w,h)/12;return null}
+  let face=findSolvedFace(cm,this.act,w,h,GG,rejStatic,endPx)||findSolvedFace(cm,null,w,h,GG,null,endPx);this.end=face;if(!face){this.sp=Math.min(w,h)/12;return null}
   this.sp=face.sp;const G=gray(endPx,w,h,this.f);const r=face.sp*0.42/this.f;this.T=makeTemplates(G,face.cx/this.f,face.cy/this.f,r);
   // Hat die Mitte ein Logo? (Kontrast in der Mitte)
   this.logo=this.T[0].sd/Math.sqrt(this.T[0].pts.length)>9;return face}

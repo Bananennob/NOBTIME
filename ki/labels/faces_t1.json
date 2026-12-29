@@ -1,0 +1,127 @@
+{
+ "note": "Einzelne Würfelseiten in t1 (432x768), 4 Ecken im Umlauf, von Hand abgelesen (vergrößerter Ausschnitt mit 10-px-Gitter), Genauigkeit ca. 3 px. static: Frames, in denen der Wuerfel still liegt (Label des genannten Frames gilt).",
+ "faces": [
+  {
+   "frame": 0,
+   "corners": [
+    [
+     122,
+     460
+    ],
+    [
+     246,
+     460
+    ],
+    [
+     246,
+     560
+    ],
+    [
+     112,
+     560
+    ]
+   ],
+   "what": "Oberseite (rot weiss gruen oben), gehalten"
+  },
+  {
+   "frame": 10,
+   "corners": [
+    [
+     112,
+     480
+    ],
+    [
+     221,
+     475
+    ],
+    [
+     227,
+     586
+    ],
+    [
+     111,
+     587
+    ]
+   ],
+   "what": "Oberseite, Wuerfel liegt auf der Matte (Inspektion)"
+  },
+  {
+   "frame": 20,
+   "corners": [
+    [
+     112,
+     480
+    ],
+    [
+     221,
+     475
+    ],
+    [
+     227,
+     586
+    ],
+    [
+     111,
+     587
+    ]
+   ],
+   "what": "wie Frame 10"
+  },
+  {
+   "frame": 120,
+   "corners": [
+    [
+     126,
+     444
+    ],
+    [
+     220,
+     414
+    ],
+    [
+     258,
+     506
+    ],
+    [
+     155,
+     541
+    ]
+   ],
+   "what": "rote Seite, geloest auf der Matte"
+  },
+  {
+   "frame": 131,
+   "corners": [
+    [
+     127,
+     447
+    ],
+    [
+     220,
+     415
+    ],
+    [
+     260,
+     505
+    ],
+    [
+     162,
+     545
+    ]
+   ],
+   "what": "rote Seite, geloest auf der Matte"
+  }
+ ],
+ "static": [
+  [
+   3,
+   24,
+   10
+  ],
+  [
+   122,
+   131,
+   "interp120_131"
+  ]
+ ]
+}

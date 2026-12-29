@@ -1,0 +1,6 @@
+{"note":"Einzelne Würfelseiten in t2 (432x768), 4 Ecken im Umlauf, von Hand abgelesen, ca. 3 px. Würfel steht in Frames 0-7 und 95-96 still.",
+ "faces":[
+  {"frame":0,"corners":[[150.7,450],[203.3,411.7],[275,440],[240,475]],"what":"Oberseite (Mitte gelb), Start auf der Matte"},
+  {"frame":96,"corners":[[132,483],[168,435],[253,459],[220,502]],"what":"Oberseite gelb, geloest"}
+ ],
+ "static":[[0,7,0],[95,96,96]]}
