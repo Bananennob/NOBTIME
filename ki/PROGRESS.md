@@ -3,6 +3,25 @@
 Auftrag: siehe `ki/PROMPT.md`. Jeder Lauf: `sh ki/setup.sh`, dann diese Datei lesen, die oberste offene Aufgabe machen,
 Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `ki/`, App nur wenn messbar besser).
 
+## Morgen-Bericht (29.12.2026, Stand 07:35)
+Ehrlicher Stand: Kein Video wird bisher fehlerfrei rekonstruiert. Die App läuft weiter mit Build v287 (admin-only Reconstruct, Engine + det_real_v1); heute Nacht wurde nichts Neues ausgeliefert, weil keine Änderung im ganzen Lauf über alle Videos messbar besser war.
+
+Echte Messwerte je Video (App-Engine v287, `oben_exakt` = Anteil Frames mit exakt richtiger Oberseite gegen Hand-Rekonstruktion; "fit" = Anteil gut sichtbarer Frames, die der gefundene Zugweg erklärt):
+- t1 (von vorne, 132 Frames): fit 0.44 (gemessen 03:23, heute nicht neu gemessen), nicht gelöst, Scramble nicht gefunden, Züge nicht prüfbar (keine Hand-Züge). Zeit: Timer wird noch nicht gelesen.
+- t2 (seitlich, klein, 97 Frames): fit 0.40 (gemessen 03:23), nicht gelöst, Scramble nicht gefunden. Zeit: nicht gelesen.
+- t3 (von oben, 123 Frames, Lösung bekannt): mit vorgegebenem Scramble oben_exakt 0.504 (heute reproduziert), fit 0.48, 37 Züge statt 43, Endzustand nicht gelöst; ohne Scramble 0.350, Scramble nicht gefunden. Echte Zeit 9.786 s, Engine liest keine Zeit.
+- s1 (von oben, Prüfvideo mit Hand-Rekonstruktion, 55 Züge): oben_exakt 0.139 (heute reproduziert), fit 0.37, nicht gelöst, Scramble nicht gefunden.
+- Künstliche Solves (Stand 28.12.): 4/8 exakt mit selbst verfolgter Lage und vorgegebenem Start, 0/8 voll automatisch.
+
+Was heute Nacht verbessert wurde (alle Läufe 00:00-07:35):
+- Endlage (gelöste Seite am Ende) fair 3/3 statt 1/3; Farbklasse "Weiß-oder-Blau unsicher" -> t3 oben_exakt 0.187 -> 0.504 mit Scramble (das ist v287, live).
+- Echte Züge für t3 und s1 als Prüf-Labels; Diagnose: der echte Zugweg erklärt nur 41 % der t3-Frames -> Lesungen sind der Engpass, nicht die Suche.
+- s1-Gitter eingerastet (69 geprüfte Frames); Farbkalibrierung je Video (hueCal, Option).
+- Letzter Lauf: Ursache des s1-Versatzes gefunden: Die Engine nimmt die Stickergröße vom gelösten Würfel auf der Matte (28 px), im Solve ist der Würfel näher an der Kamera (37 px). Mit zu kleinem Gitter rastet sie auf eine Ecke zwischen 4 Stickern ein (Versatz 0.5/0.5 Sticker). Neue Option logoK (Logo-Vorlagen in 4 Größen): Lage nahe auf s1 21 -> 37 von 69 Frames, t3 97 -> 100 von 123 (Sticker richtig t3 6.56 -> 6.53/9). Ganze Läufe gemischt (siehe Messwerte 07:30) -> nicht in die App.
+- Bild: `ki/labels/s1_versatz_alt.png` (grün = wahre Lage, lila = Engine vorher, Mitte auf der Stickerecke) und `ki/labels/s1_versatz_logoK.png` (mit logoK: Mitte meist auf dem Logo, Gitter aber noch zu klein).
+
+Nächste Schritte: (1) Gittergröße an die Logo-Größe binden (fitAt mit engem Bereich um die Logo-Skala), (2) Strahlsuche stabilisieren (fast gleiche Lesungen geben 0.187 statt 0.504 -> Suche ist chaotisch), (3) Farben für Blau/Weiß je Video kalibrieren, (4) Timer-Ziffern lesen.
+
 ## Trainingsvideos (ki/videos, 10 fps, 432x768 nach setup.sh in /home/claude/nv)
 - t1_front.mov (t1.raw, 132 Frames): Kamera von vorne, Würfel groß in den Händen, Timer am Bildschirm oben (Ziffern groß), am Ende gelöst auf der Matte.
 - t2_side.mp4 (t2.raw, 97 Frames): seitlich-schräg, Würfel klein (~10 px Sticker), viel Bewegungsunschärfe.
@@ -20,6 +39,25 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 ## Messwerte bisher
 - Künstliche Solves (8 Stück, 30–79 Grad): mit echter Lage 6/8 exakt ohne Scramble; mit selbst verfolgter Lage (Start vorgegeben) 4/8 exakt; voll automatisch 0/8 (Startsuche).
 - Echte Videos, App v286: Übereinstimmung der Züge mit dem Video 29–41 % -> "nicht erkannt".
+
+## Messwerte Lauf 29.12. 06:23-07:30 (Aufgabe 1: s1-Lage, Ursache Gittergröße)
+- Werkzeuge: `code/tposgt.js reads.json gt.json` gilt jetzt für gt_s1r (ok-Frames) UND gt_t3 (alle Frames) und gibt `groesse_median` (Engine-Gitter / wahres Gitter) aus; `cachereads.js` und `tfull.js` nehmen Env `OPT` (JSON, Tracker-Optionen) und speichern ux,uy,vx,vy,sp; `code/offs.js` (Versatz in Gitterkoordinaten), `code/vis.py video reads.json frames out.png` (Gitter zeichnen).
+- Befund: Engine-Kandidaten auf s1 haben 0.49-0.73 der wahren Stickergröße. Endlage s1 sp 28.4 (richtig, geprüft im Bild), im Solve wahre Größe median 37.0 (t3: 36.8, Endlage 37.3). fitAt sucht nur 0.8-1.22 x Endgröße -> kleineres Gitter sitzt auf der Ecke von 4 Stickern (Versatz meist ~0.5/0.5, Bild labels/s1_versatz_alt.png). Logo-Spitzen liegen dagegen richtig (pa,pb ~0).
+- Versuche (Lage nahe / Sticker richtig an naher Lage / Größe), s1 von 69 | t3 von 123:
+  - Basis v287: s1 21 / 4.33 / – | t3 97 / 6.56 / 0.90
+  - fitK bis 1.66, ohne Bonus: s1 18 / 4.67 / 0.62
+  - + sizeBonus 0.15: s1 33 / 4.30 / 0.80
+  - fitK 0.9-1.56 + sizeBonus 0.3: s1 36 / 4.19 / 0.99 | t3 98 / 6.02 / 1.08 (+cal: s1 37 / 5.41)
+  - sizeBonus 0.5: s1 54 / 4.31 / 1.05 | t3 92 / 5.32 / 1.24 (t3 Gitter zu groß -> verworfen); + shrink (Größe ohne Bonus nachziehen): s1 46 | t3 92 / 5.50
+  - Fugen-Bonus seamW 0.3 (dunkle Fugen an Zellgrenzen): s1 21 / 3.43 | t3 79 / 5.87 -> schlecht, verworfen (Bewegungsunschärfe)
+  - logoK [1,1.15,1.3,1.5] (Logo-Vorlagen in 4 Größen, laufende Größe kRun aus der besten Logo-Spitze): s1 37 / 4.32 / 0.77 | t3 100 / 6.53 / 0.91 -> einziger Versuch ohne Verlust auf t3. Mit 0.87 zusätzlich und engem fitK: s1 17 (schlecht).
+- Ganze Läufe (tfull.js), oben_exakt: 
+  - s1: Basis 0.139 | logoK 0.139 | logoK+cal 0.249 (Basis+cal war 0.098)
+  - t3 ohne Scramble: Basis 0.350 | logoK 0.398 | logoK+cal 0.325
+  - t3 mit Scramble: Basis 0.504 (reproduziert) | logoK 0.187 (fit 0.16!) | logoK+cal 0.407
+  - Laufzeit logoK in node ca. 2x (t3 5.7 -> 8-14 min bei 4 parallelen Läufen).
+  - Ergebnis: gemischt, t3 mit Scramble deutlich schlechter -> nicht messbar besser, App bleibt v287. Optionen sizeBonus, shrink, seamW, logoK, fitK in recon-engine3.js eingebaut, Standard aus (= altes Verhalten).
+  - Wichtig: Fast gleiche Lesungen (t3 100 vs 97 nahe, 6.53 vs 6.56) geben im ganzen Lauf 0.187 statt 0.504 -> die Strahlsuche ist sehr empfindlich; einzelne ganze Läufe sind als Maß verrauscht.
 
 ## Messwerte Lauf 29.12. 05:23 (s1-Gitter eingerastet, Farbkalibrierung je Video)
 - s1-Gitter (Aufgabe 0): `code/refine_s1.js` rastet das Hand-Gitter je Frame ein, OHNE Farbschwellen der Engine: Farbmittel je Farbe per EM aus s1 selbst gelernt (erwartete Farben aus der Hand-Rekonstruktion), Suche Versatz +-1.25 Sticker, Größe 0.45-1.15, Winkel +-0.4, 4 Drehungen, dann Feinsuche. Aufruf: `SC='[0.45,0.55,0.65,0.75,0.85,1,1.15]' MODE=cent node code/refine_s1.js` -> `gt_s1r.json` (top dort in Gitterreihenfolge).
@@ -89,7 +127,8 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Folgerung: Es braucht einen gelernten Würfel-Lage-Bewerter auf ECHTEN Bildern. Dafür Lagen von Hand auf Schlüsselbildern ablesen (Bild vergrößern mit Gitter, Ecken ablesen) -> Positive; falsche Lagen aus refine_wide -> harte Negative.
 
 ## Offene Aufgaben (oben = als Nächstes)
-1. Lage auf s1 (Engpass dort: Engine nahe nur 21/69 ok-Frames). Diagnose 05:55 (Abstand Engine-Mitte zu gt-Mitte in Stickern): Solve-Frames 68-127: <0.5: 14, 0.5-1: 28, 1-1.5: 4, >=1.5: 0 -> Engine ist auf dem Würfel, aber meist um ein halbes bis ganzes Feld versetzt (Verdacht: weiße Mitte mit GAN-Logo wird nicht gelesen, Gitter rastet auf ein verschobenes 3x3-Fenster mit Stickern der Nachbarseiten ein). Inspektion 12-58: 15/23 weit weg (Würfel hochgehalten, andere Seite oben). Nächster Schritt: Mittelzelle mit Logo (TR.logo / makeTemplates) als Anker in searchGrid/localSearch erzwingen bzw. Versatz um ganze Felder gegenprüfen (Gitter, dessen Mitte auf dem Logo liegt, bevorzugen). Messgröße: `node tposgt.js reads_s1.json ../gt_s1r.json` (lage_nahe, richtig9_nahe), danach tfull s1 oben_exakt. Erst dann Kalibrierung (CAL=1) erneut im ganzen Lauf messen.
+1. Gittergröße an die Logo-Skala binden (Fortsetzung s1-Lage): mit logoK liegt die Mitte meist auf dem Logo, aber fitAt wählt weiter zu kleine Gitter (groesse_median 0.77). Idee: bei Logo-Spitze mit v>0.5 fitAt nur k in [0.93,1,1.07] x Logo-Skala; Kandidaten ohne Logo mit kRun. Messen mit cachereads (OPT) + tposgt auf s1 UND t3 (t3 darf nicht unter 97 nahe / 6.5 fallen), dann tfull. Tempo: logoK-Suche auf 2 Größen um kRun begrenzen.
+1b. Strahlsuche stabilisieren: gleiche Lesungen -> 0.187 vs 0.504 (t3 mit Scramble). Mit diag.js auf den gespeicherten Lesungen (reads aus cachereads mit OPT logoK) prüfen, wo der echte Zustand rausfällt; mehrere Läufe (beam 3000/6000) mitteln, bevor etwas als besser gilt.
 2. Farben weiter: hueCal auch für Blau/Weiß (Sättigungsgipfel von Blau je Video -> Grenze amb/smin, s1 Blau ist blass und landet in -2); Kalibrierung zusätzlich aus der Inspektion (Scramble bekannt -> erwartete Farben). Messen mit tcolgt.js auf s1 (69 ok-Frames) UND t3, beide dürfen nicht schlechter werden. Glanzlichter (farbig -> Weiß in t3: o->w 12, g->w 11, r->w 10) nicht als Weiß zählen.
 3. Gitterlage in 26 t3-Frames daneben (24-35, 62-105): Viterbi mit Farb-Erwartung aus dem Zustand (roundTrack als Runde 2).
 4. Mit Scramble gelöst bekommen (t3): diag.js zeigt Rang des echten Zustands; Zusatzzüge, die sich innerhalb weniger Frames aufheben (X X'), stärker bestrafen. diag.js auf s1 verallgemeinern (gt-Datei, Startlage aus gt_s1.ori, labels/gt_moves_s1.json).
@@ -105,6 +144,7 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 14. Tempo: Engine in node 3-7 min pro Video. Speicher: höchstens 4 node-Läufe parallel.
 
 ## Log
+- 2026-12-29 07:35: Aufgabe 1 (s1-Lage): Ursache = Gittergröße aus der Endlage zu klein (28 statt 37 px), Gitter rastet auf Stickerecken ein. Option logoK (Logo in 4 Größen): s1 Lage nahe 21 -> 37/69, t3 97 -> 100/123; ganze Läufe gemischt (s1+cal 0.139 -> 0.249, t3 mit Scramble 0.504 -> 0.187/0.407). Nicht in die App, App bleibt v287. Morgen-Bericht oben.
 - 2026-12-29 05:56: s1-Lage diagnostiziert: im Solve meist 0.5-1 Sticker versetzt (Logo-Mitte?), in der Inspektion verloren. Nächste Aufgabe: Logo-Mitte als Anker.
 - 2026-12-29 05:50: Aufgabe 0 erledigt: s1-Gitter eingerastet (refine_s1.js, farbklassen-unabhängig), 69 geprüfte Frames (gt_s1r.json). Engine an wahrer Lage s1 nur 51 % Sticker richtig (Farbtöne verschoben). Farbkalibrierung je Video (hueCal) hebt s1 auf 66 %, t3 gleich, ganze Läufe aber nicht messbar besser (t3 0.350->0.382 ohne / 0.504->0.496 mit Scramble, s1 0.139->0.098). Nur als Option (opt.cal) übernommen, App unverändert (v287).
 - 2026-12-29 04:47: Fairer Farbtest über Videos mit s1 (_recon/solve-01, neu in setup.sh): gelernter Klassifikator nicht besser als Schwellen (t3->s1 0.54/0.070 vs 0.57/0.082). Nicht übernommen. s1-Gitter muss erst verfeinert werden. App unverändert (v287).
