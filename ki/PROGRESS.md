@@ -27,7 +27,11 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
   - nur neue Suche mit altem dall.json: t1 falsch (Timer, 169,697), t2 richtig, t3 richtig => 2/3. Ohne echte Daten reicht es also nicht.
   - Rest-Training det_real_v1 (code/resid.py): Wert = dall(x) + w'x, L2 klein, Positive: t3 gt (31 Frames), t1 21, t2 6 (Hand-Labels + Frames, in denen der Würfel still liegt); Negative: Ganzbild-Fenster >= 1 Sticker neben der Seite + verschobene/skalierte/gedrehte Fenster.
 - Reines Neu-Training nur auf echten t3-Daten (code/face_real.py, scan_real.py): auf t3 gleich gut wie dall (Top-1 14/16 vs 13/16 Ganzbild), auf t1 viel schlechter (2/5 vs 5/5) -> überangepasst an die Kamera. Deshalb Rest-Training auf dall statt neu.
-- Ganzer Lauf (Züge, Übereinstimmung) mit neuer Endlage: siehe Log, `code/tfull.js` (dauert ca. 5+ min je Video und Engine).
+- Ganzer Lauf (code/tfull.js, ohne Scramble), alt = v286+dall, neu = recon-engine3 neu + det_real_v1 (t1/t2 in dessen Training!):
+  - t1: alt fit 0.45, nicht gelöst, 42 Züge (verfolgt Hintergrund) | neu fit 0.22, nicht gelöst, 79 Züge (Endlage richtig, Verfolgung im Lauf bricht weg)
+  - t2: alt fit 0.26, Abdeckung 0.29, nicht gelöst, 18 Züge | neu fit 0.47, Abdeckung 0.78, nicht gelöst, 38 Züge
+  - t3: {"v":"t3","model":"dall.json","end":[210,369,31.8],"fit":0.41,"cov":1,"solved":false,"n":33,"scr":"","s":119} | {"v":"t3","model":"det_all.json","end":[204,363,33],"fit":0.53,"cov":0.98,"solved":false,"n":27,"scr":"","s":113}
+  - Folgerung: Endlage richtig reicht nicht; fit allein ist kein guter Maßstab (alt t1 hatte 0.45 auf dem falschen Objekt). Kein Video gelöst -> App bleibt auf v286.
 
 ## Erkenntnisse 29.12. 00:00-01:30
 - End-Seiten-Finder der App (nur Quadrat von oben) trifft bei t1 und t2 weiße Hintergrundflächen (t1: (95,480), t2: (363,250)); bei t3 richtig.
