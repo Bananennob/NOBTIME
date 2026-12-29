@@ -52,6 +52,7 @@ Nächste Schritte: (1) Gittergröße an die Logo-Größe binden (fitAt mit engem
   - Browser-Test google-chrome (Worker wie index.html, t3): gleiche Werte wie Node, 121/123 Frames mit Punkten, 29 Züge, fit 0.47, 148 s. Ansicht mit Punkten ohne Fehler, Prüfbild `labels/dots_t3_h4.jpg` (Frames 76/168/260 mit Punkten, 280 Schalter aus).
 - Züge/fit unverändert (Punkte fließen noch nicht in die Zugsuche). Tempo: Flecken ca. 0.5 s je Frame zusätzlich (t3 Node 1.7 s/Frame gesamt).
 - Sichtbar schwach: Seitenpunkte hängen oft unter dem Würfel (Seitenhöhe zu groß geschätzt), weiße Oberseite fehlt weiter.
+- Nachtest Seitenhöhe (Option `lmax` in grid3.js, Länge der dritten Kante höchstens 0.3+0.1*(lmax-1) Sticker; Standard 8 = 1.0): t3 lmax 6 -> Seitenpunkte 0.179 -> 0.210, seiten_alle 0 -> 0.118, alle_ok 0.290 -> 0.323; lmax 4 -> 0.216 / 0.059 / 0.323. Nur 17 t3-Frames mit Seitenlabels und diese nicht unabhängig (gleiche Annahme) -> nicht in die App, erst mit neuen Seitenlabels (s1/t1) prüfen.
 
 ## Messwerte Lauf 29.12. 12:46-13:10 (Plan Tracking, Stunde 3: Gitter aus Flecken + Verfolgung)
 - Neues Werkzeug `code/grid3.py video out.json` (Env `OPT` JSON), Ausgabe je Frame `pts:[{f,x,y}]` (9 Oberseite + Seiten) für `tstick.js`. Prüfbild `code/vis_grid3.py video out.json bild.jpg` (grün = Label, rot = grid3).

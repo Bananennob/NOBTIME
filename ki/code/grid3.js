@@ -131,7 +131,7 @@ function points(d,w){const P=[];for(const p of gridPts(d))P.push({f:'U',x:p[0],y
  for(const [name,e,t] of [['Pu',d.u,d.v],['Mu',[-d.u[0],-d.u[1]],d.v],['Pv',d.v,d.u],['Mv',[-d.v[0],-d.v[1]],d.u]]){const ne=Math.hypot(...e);
   if(e[0]*w[0]+e[1]*w[1]>0.5*ne*nw+1e-9&&nw>0.12*ne)for(const i of [-1,0,1])for(const j of [1,2,3])P.push({f:name,x:d.c[0]+1.5*e[0]+i*t[0]+(j-0.5)*w[0],y:d.c[1]+1.5*e[1]+i*t[1]+(j-0.5)*w[1]})}
  return P}
-function sideW(d,B){let best=null;for(let ad=65;ad<=115;ad+=5){const a=ad*Math.PI/180;for(let li=0;li<8;li++){const L=(0.3+0.1*li)*d.s;const w=[Math.cos(a)*L,Math.sin(a)*L];
+function sideW(d,B){let best=null;for(let ad=65;ad<=115;ad+=5){const a=ad*Math.PI/180;for(let li=0;li<(O.lmax!=null?O.lmax:8);li++){const L=(0.3+0.1*li)*d.s;const w=[Math.cos(a)*L,Math.sin(a)*L];
   const pts=points(d,w).filter(p=>p.f!=='U');let sc=0;const th=0.3*Math.min(d.s,L*1.5);if(B.length)for(const p of pts){let m=1e9;for(const b of B){const q=Math.hypot(b.x-p.x,b.y-p.y);if(q<m)m=q}if(m<th)sc++}
   sc-=0.01*Math.abs(ad-90)/5;if(!best||sc>best[0])best=[sc,w]}}return best[1]}
 function nearCol(p,B,s){let m=1e9,c=null;for(const b of B){const q=Math.hypot(b.x-p.x,b.y-p.y);if(q<m){m=q;c=b.c}}return m<0.3*s?c:null}
@@ -143,7 +143,7 @@ g.G3={palette,blobs,cands,viterbi,track,points,opt:O};
 })(typeof self!=='undefined'?self:(typeof globalThis!=='undefined'?globalThis:this));
 if(typeof require!=='undefined'&&typeof module!=='undefined'&&require.main===module){
  const fs=require('fs');const [v,of]=process.argv.slice(2);const buf=fs.readFileSync('/home/claude/nv/'+v+'.raw');const w=buf.readUInt32LE(0),h=buf.readUInt32LE(4),n=buf.readUInt32LE(8);
- const get=k=>new Uint8ClampedArray(buf.buffer,buf.byteOffset+12+k*w*h*4,w*h*4);const t0=Date.now();
+ const get=k=>new Uint8ClampedArray(buf.buffer,buf.byteOffset+12+k*w*h*4,w*h*4);const t0=Date.now();if(process.env.OPT)Object.assign(G3.opt,JSON.parse(process.env.OPT));
  const ks=process.env.PAL24?[...Array(24).keys()].map(i=>Math.floor(n*(i+0.5)/24)):[...Array(Math.ceil(n/3)).keys()].map(i=>i*3);
  const C=G3.palette(ks.map(get),w,h);const Bs=[];for(let k=0;k<n;k++)Bs.push(G3.blobs(get(k),w,h,C));const t1=Date.now();const T=G3.track(Bs);
  const o={};for(const f in T)o[f]={pts:T[f].pts,n:T[f].n,err:+T[f].err.toFixed(3)};fs.writeFileSync(of,JSON.stringify(o));
