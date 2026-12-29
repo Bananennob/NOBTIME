@@ -37,4 +37,7 @@ Auftrag: ERST den Würfel richtig tracken (wo er ist, perfekt), DANN auf jeden s
 ## Regeln
 - Jede Stunde: messen, ehrliche Zahlen in PROGRESS.md (Abschnitt + Log-Zeile mit Uhrzeit), committen, pushen. App nur wenn messbar besser.
 - Läuft eine Stunde schief: Ursache notieren, nächster Ansatz, weiter.
-- Zähler (nach jedem Lauf hochzählen): Läufe erledigt = 0 von 5
+- Zähler (nach jedem Lauf hochzählen): Läufe erledigt = 1 von 5
+
+## Ergebnisse je Stunde
+- Stunde 1 (29.12. 10:46-11:00): erledigt. Labels `labels/cube3_t3.json` (41 Frames, 35 Oberseite ok, 21 mit Seiten), `cube3_s1.json` (69/69/57), `cube3_t1.json` (15 Frames, Hand, davon nur 2 im Solve). Messwerkzeug `code/tstick.js` (+ Prüfbild `code/vis_stick.py`). Basis App v288: alle Punkte < 0.3 in t3 2.9 %, s1 0 %, t1 46.7 % der Frames; Oberseite allein t3 5.7 %, s1 4.3 %; Seiten 0 (Engine liefert keine). Die dritte Kante automatisch einzurasten klappt nur mit der Annahme "Tiefenachse fast senkrecht nach unten" (Kamera oben-vorne), Seitenlabels daher grob (ca. 0.2 Sticker). "Slow turning sub-10" steht im Bild von t1 -> Rohvideo ist vermutlich t1.
