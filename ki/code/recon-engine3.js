@@ -346,6 +346,7 @@ class Tracker{
   // Hat die Mitte ein Logo? (Kontrast in der Mitte)
   this.logo=this.T[0].sd/Math.sqrt(this.T[0].pts.length)>9;return face}
  frame(px,t){const {w,h,f}=this;if(this.g3B){let B=null;try{B=G3.blobs(px,w,h,this.g3C)}catch(e){}this.g3B.push(B)}const cm=classify(px,w,h,this.opt.th);if(this.act)for(let p=0;p<w*h;p++)if(!this.act[p]||this.stat[p])cm[p]=-1;
+  if(this.g3B&&this.opt.keepCm){const W2=w>>1,H2=h>>1,c2=new Int8Array(W2*H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++)c2[y*W2+x]=cm[(2*y)*w+2*x];(this.cms||(this.cms=[])).push(c2)}
   const G=gray(px,w,h,f);const peaks=[];
   if(this.logo){ // Logo-Suche: im Fenster um die letzten Kandidaten, sonst im aktiven Bereich
    const prev=this.cands.length?this.cands[this.cands.length-1]:[];const wins=[];
@@ -421,12 +422,28 @@ function beamReadings(reads,start,opt,progress){ // reads: [{cells,q}] pro Frame
 function obsScoreU(s,ob,XP){XP=XP||1.6; // oben liegende Seite (Position U), 4 Drehungen
  let best=-1e9;for(let r=0;r<4;r++){let m=0,x=0;const R=ROTG[r];for(let i=0;i<9;i++){const o=ob.cells[i];if(o===-2){const f=FACECLS[s[R[i]]];if(f===0||f===5)m+=0.4;else x+=0.6;continue}if(o<0)continue;if(FACECLS[s[R[i]]]===o)m++;else x++}const v=m-XP*x;if(v>best)best=v}return best}
 const facelets2=s=>[...s].map(v=>COLS[v]).join('');
+// Plan Tracking Stunde 5: Lesungen der Oberseite aus den grid3-Punkten (Farbe je Sticker) statt/zusätzlich zum Gitter
+function g3Cells(d){const cr=d.u[0]*d.v[1]-d.u[1]*d.v[0];const top=d.pts.filter(p=>p.f==='U');const out=new Array(9).fill(-1);if(top.length!==9)return out;
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++){const p=cr>0?top[c*3+r]:top[r*3+c];out[r*3+c]=p.c&&CLS[p.c]!=null?CLS[p.c]:-1}return out}
+function g3Grid(d){const cr=d.u[0]*d.v[1]-d.u[1]*d.v[0];const u=cr>0?d.u:d.v,v=cr>0?d.v:d.u;return {cx:d.c[0],cy:d.c[1],ux:u[0],uy:u[1],vx:v[0],vy:v[1]}}
+function g3Reads(reads,path,D,mode,cms,w,h){const out=reads.slice();const QM=0.6;
+ if(mode==='cm'||mode==='cmb'||mode==='cmf'||mode==='cmn'){if(!cms)return out;const W2=w>>1,H2=h>>1;
+  for(let k=0;k<reads.length;k++){const d=D[k];if(!d||!cms[k])continue;const g=g3Grid(d);const r=cellRead(cms[k],W2,H2,g.cx/2,g.cy/2,g.ux/2,g.uy/2,g.vx/2,g.vy/2);
+   if(mode==='cm'||!reads[k]||(mode==='cmb'&&r.score>=reads[k].q)||(mode==='cmf'&&reads[k].q<0.55&&r.score>=0.55)||(mode==='cmn'&&path[k]&&Math.hypot(path[k].cx-d.c[0],path[k].cy-d.c[1])<0.5*d.s))out[k]={cells:r.cells,q:r.score}}return out}
+ for(let k=0;k<reads.length;k++){const d=D[k];if(!d)continue;const gc=g3Cells(d);const ng=gc.filter(c=>c>=0).length;if(ng<5)continue;const r=reads[k],p=path[k];
+  const near=p&&Math.hypot(p.cx-d.c[0],p.cy-d.c[1])<0.5*d.s;
+  if(mode==='rep'||!r||!near){if(mode==='rep'||!r||(r.q<QM)||mode==='pref'){out[k]={cells:gc,q:1};continue}continue}
+  // mix: gleiche Lage -> Zellen zusammenführen
+  const cells=r.cells.map((c,i)=>{const g=gc[i];if(g<0)return c;if(c===g)return c;if(c===-1)return g;if(c===-2)return (g===0||g===5)?g:-2;return mode==='mixg'?g:-1});out[k]={cells,q:Math.max(r.q,0.6)}}
+ return out}
 function finishRun(TR,times,scramble,opt,progress){
- const path=TR.finish();const reads=path.map(p=>p?{cells:p.cells,q:p.q}:null);
+ const path=TR.finish();let reads=path.map(p=>p?{cells:p.cells,q:p.q}:null);
  const track=path.map((p,i)=>p?{t:times[i],cx:p.cx,cy:p.cy,ux:p.ux,uy:p.uy,vx:p.vx,vy:p.vy,q:p.q,cells:p.cells}:{t:times[i]});
- if(TR.g3B){try{const D=G3.track(TR.g3B);for(const f in D){const e=track[+f];if(e)e.pts=D[f].pts.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.f==='U'?1:0,p.c||''])}}catch(e){}}
+ let D3=opt.g3D||null;if(!D3&&TR.g3B){try{D3=G3.track(TR.g3B)}catch(e){D3=null}}
+ if(D3){for(const f in D3){const e=track[+f];if(e)e.pts=D3[f].pts.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.f==='U'?1:0,p.c||''])}}
+ const reads0=reads;if(D3&&opt.g3r)reads=g3Reads(reads,path,D3,opt.g3r,opt.g3cms||TR.cms,TR.w||opt.w,TR.h||opt.h);
  // Start/Ende: erste und letzte Bewegung des Gitters bzw. der Lesung
- let s0=0,e0=reads.length-1;const chg=k=>reads[k]&&reads[k-1]&&reads[k].cells.some((c,i)=>c>=0&&reads[k-1].cells[i]>=0&&c!==reads[k-1].cells[i]);
+ let s0=0,e0=reads.length-1;const chg=k=>reads0[k]&&reads0[k-1]&&reads0[k].cells.some((c,i)=>c>=0&&reads0[k-1].cells[i]>=0&&c!==reads0[k-1].cells[i]);
  for(let k=1;k<reads.length-2;k++)if(chg(k)&&chg(k+1)){s0=Math.max(0,k-1);break}
  for(let k=reads.length-1;k>s0;k--)if(chg(k)){e0=k;break}
  const base={track,start:times[s0],end:times[e0],coverage:path.filter(p=>p&&p.q>=0.55).length/path.length,endFace:!!TR.end,logo:!!TR.logo};
@@ -525,7 +542,7 @@ function solveBidirectional(reads,scramble,opt,progress){
  const mv=mid.map((m,i)=>({m,k:Math.min(kJoin,k0+Math.floor((i+1)*span/(mid.length+1)))})).concat(J.c.mv);
  return {ok:true,mv,ori:J.pre,kJoin,start}}
 
-const API={hueCal,cellRead,gridAt,solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
+const API={_g3Reads:g3Reads,hueCal,cellRead,gridAt,solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
 if(typeof module!=='undefined')module.exports=API;else root.ReconEngine=API;
 if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof importScripts==='function'){
  let TR=null,times=[],t0=0;

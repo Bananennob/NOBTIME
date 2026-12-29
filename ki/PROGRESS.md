@@ -40,6 +40,23 @@ Nächste Schritte: (1) Gittergröße an die Logo-Größe binden (fitAt mit engem
 - Künstliche Solves (8 Stück, 30–79 Grad): mit echter Lage 6/8 exakt ohne Scramble; mit selbst verfolgter Lage (Start vorgegeben) 4/8 exakt; voll automatisch 0/8 (Startsuche).
 - Echte Videos, App v286: Übereinstimmung der Züge mit dem Video 29–41 % -> "nicht erkannt".
 
+## Messwerte Lauf 29.12. 14:46-15:15 (Plan Tracking, Stunde 5: Züge aus den grid3-Stickern)
+- Neue Werkzeuge: `code/cachetrk.js <video> out.json` (App-Lauf wie tdots.js bis vor die Zugsuche; speichert Gitterpfad, grid3-Verfolgung und die Farbklassenbilder halb aufgelöst als out.cm, ca. 2-3 min), `code/tmoves.js <cache.json>` (nur Zugsuche wie finishRun, Env G3R=Variante, SCR, OPT; oben_exakt/oben_7v9 gegen gt), `code/treads.js <cache.json>` (Lesungen der Oberseite gegen gt je Variante: richtig/falsch/unbekannt).
+- Engine: neue Option `g3r` in finishRun (Standard aus = Verhalten v289 unverändert, nachgeprüft: t3 0.431 / fit 0.47 / 29 Züge), Option `keepCm` im Tracker (Farbklassenbild je Frame halb aufgelöst). Varianten:
+  rep = Farben der grid3-Flecken als Lesung; mixg = Zellen zusammenführen; cm = Engine-Farbklassen an der grid3-Lage lesen; cmb = bessere von beiden nach score; cmf = nur Lücken füllen; cmn = grid3-Lage nur, wenn sie mit dem Engine-Gitter übereinstimmt (Mitte < 0.5 Sticker).
+- Lesungen gegen gt (treads.js), Oberseite richtig / falsch / Frames >= 8 richtig und 0 falsch:
+  - t3: alt 0.650 / 0.124 / 41 | rep 0.414 / 0.213 / 14 | mixg 0.637 / 0.193 / 24 | cm 0.528 / 0.150 / 46 | cmb 0.693 / 0.164 / 50 | cmf 0.652 / 0.126 / 41 | cmn 0.675 / 0.112 / 51.
+  - s1: alt 0.342 / 0.362 / 23 | rep 0.335 / 0.312 / 16 | cm 0.265 / 0.119 / 16 | cmb 0.364 / 0.371 / 24 | cmn 0.332 / 0.342 / 22. (s1-Lesungen sind in jeder Variante zu 34-36 % falsch.)
+  - Befund: Die Fleckfarben von grid3 sind schlechter als die Engine-Klassen (falsch 0.21 statt 0.12). Wo BEIDE Lagen stimmen (30 t3-Frames, Mitte < 0.3 Sticker zum gt-Gitter), liest die grid3-Lage besser: 248 richtig / 2 falsch statt 228 / 12. Wo grid3 daneben liegt, schadet es -> cmn.
+- Ganze Zugsuche (tmoves.js), oben_exakt / oben_7v9 bzw. fit:
+  - t3 ohne Scramble (wie die App), Strahl 3000: alt 0.431 / 0.593 (29 Züge) | cmb 0.382 / 0.602 | cm 0.195 / 0.309 | cmn 0.415 / 0.642 (39 Züge).
+  - t3 ohne Scramble, Strahl 4000: alt 0.431 / 0.593 | cmn 0.488 / 0.691.
+  - t3 mit Scramble: alt 0.187 / 0.203 | cmb 0.358 / 0.659 | cmn 0.317 / 0.675.
+  - s1 ohne Scramble: alt 0.139 / 0.139 | cmb 0.139 / 0.139 | cmn 0.139 / 0.139; Strahl 4000: alt 0.139 / 0.139 | cmn 0.139 / 0.214. (0.139 = nur die gelösten End-Frames, s1 wird praktisch nicht rekonstruiert.)
+  - t1 fit: alt 0.385 | cmb 0.214 | cmn 0.383; Strahl 4000: alt 0.408 | cmn 0.195.
+  - Kein Video gelöst. Ergebnis ehrlich: cmn hilft auf t3 meist (7v9 immer besser, exakt 3 von 4 Einstellungen), aber in der App-Einstellung (Strahl 3000) ist exakt etwas schlechter (0.431 -> 0.415) und t1 mit Strahl 4000 bricht ein (0.408 -> 0.195). Nicht messbar besser im Ganzen -> App unverändert (v289), g3r nur als Option.
+- Seitenpunkte noch nicht in obsScore (dafür muss je Hypothese bekannt sein, welche Würfelseite an welcher Bildkante liegt; Seitenpunkte sind erst zu 0.18-0.21 < 0.3 Sticker genau) -> nächste Aufgabe.
+
 ## Messwerte Lauf 29.12. 13:46-14:15 (Plan Tracking, Stunde 4: Punkte je Sticker in der App, v289)
 - `code/grid3.js`: JS-Port von grid3.py + blobs.seg_blobs (Palette aus Bewegungsbereich, Farbtonfächer + Fugen + Black-Hat, Abstandstransformation, Hautfilter, RANSAC-3x3, Viterbi, Seitenrichtung gesucht). OHNE optischen Fluss (vflow=0). Node-Test `node code/grid3.js <video> out.json`.
   - Referenz Python grid3 mit vflow=0: t3 oben_alle 0.419 / alle_ok 0.290, s1 0.493, t1 0.667. JS: t3 0.419 / 0.290 (gleich), s1 0.493 (gleich), t1 0.600 (1 Frame anders).
@@ -199,6 +216,11 @@ Nächste Schritte: (1) Gittergröße an die Logo-Größe binden (fitAt mit engem
 0. VORRANG (Nutzer 29.12. 09:10): Plan `ki/PLAN_TRACKING.md` abarbeiten, Stunde für Stunde: Würfel perfekt verfolgen, Punkt auf jedem sichtbaren Sticker, gemessen gegen Labels. Alle anderen Aufgaben danach.
    - Stunde 1 erledigt (Labels cube3_t3/s1/t1, tstick.js, Basis v288).
    - Stunde 4 erledigt (v289: Punkte je Sticker in der App, grid3.js; t3 0.42 / s1 0.49 / t1 0.60 Oberseite alle < 0.3). Als Nächstes Stunde 5: Züge aus allen sichtbaren Stickern (beamReadings/obsScore mit pts-Farben), messen oben_exakt t3/s1, fit t1.
+   - Stunde 5 erledigt, Plan abgeschlossen (5 von 5): grid3-Lage für die Lesungen (Option g3r, beste Variante cmn) auf t3 meist besser, t1/s1 nicht -> App bleibt v289. Weiter mit:
+     a) Seitenpunkte in die Zugsuche: obsScore3 (je Hypothese und Drehung der Oberseite die Seitenflächen an den Bildkanten Pu/Mu/Pv/Mv zuordnen, Seitenreihe nahe der Oberseite zuerst), Seitenpunkte nur mit Farbe der Engine-Klassen; messen mit tmoves.js (Cache in /home/claude/cache neu mit cachetrk.js erzeugen).
+     b) Zugsuche stabil machen (gleiche Lesungen, Strahl 3000 vs 4000 -> 0.415 vs 0.488 bei cmn): mehrere Strahlbreiten laufen lassen und nach Erklärungswert wählen, erst dann Varianten vergleichen.
+     c) s1-Lesungen sind zu 34-36 % falsch (an jeder Lage): Farbkalibrierung s1 (Blau blass, -2) zuerst; t1 Weiß/Glanz.
+     d) Anzeige wie beim Kollegen (Schritte Kreuz/F2L-Paare/OLL/PLL mit Zeiten, 3D-Würfel) vorbereiten, sobald ein Video gelöst wird.
    - Danach: Weiß-Kandidaten (Fugenkreuz/Logo-Anker für die weiße Seite), Seitenhöhe begrenzen (Punkte unter dem Würfel), Tempo der Flecksuche (0.5 s/Frame).
    - Stunde 3 erledigt (code/grid3.py: Oberseite alle < 0.3 t3 0.45, s1 0.51, t1 0.67; Weiß fehlt).
    - Stunde 2 erledigt (code/blobs.py Variante seg: Oberseiten-Sticker mit Fleck < 0.3: t3 0.49-0.56, s1 0.79, t1 0.70; Weiß ist der Engpass; s1/t1-Seitenlabels verworfen, t3-Oberseite in 12 Frames nachgezogen). Als Nächstes Stunde 3: aus den Flecken per RANSAC 3x3-Gitter je Seite, Würfel-Lage aus 2-3 Seiten, Viterbi-Verfolgung, messen mit tstick.js (Engine-Ausgabe pts je Sticker).
@@ -221,6 +243,7 @@ Nächste Schritte: (1) Gittergröße an die Logo-Größe binden (fitAt mit engem
 14. Tempo: Engine in node 3-7 min pro Video. Speicher: höchstens 4 node-Läufe parallel.
 
 ## Log
+- 2026-12-29 15:15: Plan Tracking Stunde 5 (letzte): Lesungen der Oberseite an der grid3-Lage (Option g3r, Varianten rep/mixg/cm/cmb/cmf/cmn), Zwischenstand-Cache cachetrk.js + schnelle Zugsuche tmoves.js + Lesungstest treads.js. Beste Variante cmn: t3 Lesungen richtig 0.650 -> 0.675, falsch 0.124 -> 0.112; ganze Suche t3 exakt 0.431 -> 0.415 (Strahl 3000) bzw. 0.488 (4000), mit Scramble 0.187 -> 0.317; s1 gleich (0.139), t1 fit 0.385 -> 0.383 bzw. 0.408 -> 0.195 (4000). Nicht messbar besser -> App unverändert (v289). Plan abgeschlossen, geplante Aufgabe abgeschaltet.
 - 2026-12-29 14:15: Plan Tracking Stunde 4: grid3 nach JS (code/grid3.js), in Engine und Ansicht: Punkt in Stickerfarbe auf jedem gefundenen Sticker, Schalter Punkte/Dots. App v289 (Worker ?v=5). Wie in der App gemessen: Oberseite alle 9 < 0.3 t3 0.065 -> 0.419, s1 0.043 -> 0.493, t1 0.467 -> 0.600; Züge unverändert. Browser-Test google-chrome gleich wie Node.
 - 2026-12-29 13:10: Plan Tracking Stunde 3: code/grid3.py (RANSAC-Gitter aus Flecken + Hautfilter + Viterbi, Seitenrichtung gesucht). Oberseite alle 9 Punkte < 0.3: t3 0.065 -> 0.452, s1 0.043 -> 0.507, t1 0.467 -> 0.667 (gegen v288); alle_ok t3 0.29, s1 0.51, t1 0.67. Ziel 80 % nicht erreicht, Engpass weiße Seiten (Kandidat fehlt). 4 falsche t3-Labels verworfen. Optischer Fluss probiert, schlechter. App unverändert (v288).
 - 2026-12-29 12:10: Plan Tracking Stunde 2: Fleckfinder code/blobs.py (Farbtonfächer + Fugen + Abstandstransformation, ohne Gitter, ohne Labels). Oberseiten-Sticker mit Fleck < 0.3 Sticker: t3 0.49 (0.56 mit nachgezogenen Labels), s1 0.79, t1 0.70 (v288 Engine: 0.32 / 0.15 / 0.59); aber ~100 falsche Flecken je Frame und Weiß nur 0.39-0.52. Labels: s1/t1-Seiten verworfen (falsch, Prüfbild), t3-Oberseite in 12 Frames nachgezogen. App unverändert (v288).
