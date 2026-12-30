@@ -3,6 +3,30 @@
 Auftrag: siehe `ki/PROMPT.md`. Jeder Lauf: `sh ki/setup.sh`, dann diese Datei lesen, die oberste offene Aufgabe machen,
 Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `ki/`, App nur wenn messbar besser).
 
+## Nacht 2 (30.12.) – Auftrag ki/PROMPT_TRACKING2.md (Phasen 1-7, Reihenfolge Pflicht)
+
+### Ausgangsmesswerte je Phase (00:50, App v289 = grid3.js-Verfolgung)
+- Phase 1 Würfel (Werkzeug `code/p1/tcube.js`: Mitte der Oberseite gegen Labels cube3_<v>.json, top_ok-Frames; ok < 0.3 Sticker, "daneben" >= 1.5 Sticker, "fehlt" = kein Ergebnis): 
+  t3 0.516 (31 Frames, 8 daneben), s1 0.623 (69, 4 daneben, 2 fehlen), t1 0.733 (15, 1 daneben). Ziel 0.95 und 0 daneben -> NICHT erfüllt.
+- Phase 2 Seiten (Ecken jeder sichtbaren Seite < 0.3, Ziel 90 %): nur t3 hat verlässliche Seitenlabels; v289 seiten_alle_ok t3 0 (Stunde 4). Nicht erfüllt.
+- Phase 3 Punkte (mittl. Fehler < 0.25, < 5 % ohne Punkt): v289 Oberseite mittl. Fehler t3 0.85, s1 0.61, t1 0.44. Nicht erfüllt.
+- Phase 4 Layer-Bewegung: noch kein Werkzeug (Ziel 90 % Züge zur richtigen Zeit). Nicht erfüllt.
+- Phase 5 Farben an den Punkten: Lesungen Oberseite richtig t3 0.650, s1 0.342 (treads.js). Nicht erfüllt.
+- Phase 6 Züge: oben_exakt t3 0.431, s1 0.139; kein Video gelöst. Nicht erfüllt.
+- Phase 7 App: v289 live (Punkte je Sticker, Schalter Punkte).
+
+### Aufgabenliste nach Phasen
+- P1: (a) Hintergrund (ruhende Matte/Schriftzug) als Strafe, (b) Nachbarseite oberhalb als Kandidat (weiße Oberseite ohne Flecken, t3 36-90), (c) Logo-Anker der Engine gegen Versatz um 1 Sticker (s1), (d) gelöste einfarbige Seite am Ende als Kandidat (t1 122-131, keine Fugenflecken), (e) Vorhersage bei Verdeckung (markiert pred), (f) zweiseitiges Verfolgen (vorwärts/rückwärts, Übereinstimmung = sicher), (g) Lage als Würfel (Ecke + 3 Kanten), (h) mehr Labels (t1 Solve, s1 Ende), (i) gelernter Lage-Bewerter auf echten Bildern.
+- P2: Seiten als Viereck aus der Würfellage, "zu schmal" markieren; Seitenlabels s1/t1 neu.
+- P3: Sticker-Mitte per Flächensuche je Punkt, verdeckt markieren, feste Nummer.
+- P4: Lucas-Kanade je Punkt in JS, Layer aus Reihen-/Spaltenbewegung; Werkzeug gegen gt_moves_t3/s1.
+- P5: Farbkalibrierung am gelösten Ende, zeitliches Abstimmen.
+- P6: Strahlsuche mit Layer-Vorschlägen, rückwärts + Gegenprobe.
+- P7: jede messbar bessere Phase in die App.
+
+### Log Nacht 2
+- 00:47 Start Stunde 1. Ausgangswerte oben. Flecken je Video zwischengespeichert (`code/p1/mkblobs.js`), Verfolgung darauf in Sekunden (`code/p1/runtrk.js`).
+
 ## Morgen-Bericht (29.12.2026, Stand 07:35)
 Ehrlicher Stand: Kein Video wird bisher fehlerfrei rekonstruiert. Die App läuft weiter mit Build v287 (admin-only Reconstruct, Engine + det_real_v1); heute Nacht wurde nichts Neues ausgeliefert, weil keine Änderung im ganzen Lauf über alle Videos messbar besser war.
 
