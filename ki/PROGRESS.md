@@ -25,6 +25,11 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - P7: jede messbar bessere Phase in die App.
 
 ### Log Nacht 2
+- 02:23 Stunde 2 Nachtrag: logoK-Ersatz direkt in der Engine versucht (Option logoF, Patch `code/p1/logoF_versuch.patch`, nicht übernommen).
+  (i) TK-Suche nur wenn die normale Logo-Suche keinen Peak >= 0.5 hat: s1/t3 exakt unverändert (0.667/3/2, 0.710/0). Ursache: in s1 105-118 findet die normale Suche durchaus Peaks >= 0.5, nur an falscher Stelle; gewählt wird dann ein Gitter ohne Logo (lv 0, Größe 0.57-0.63 der echten). Die Prototyp-Fusion (mergect) gewinnt dagegen über die logoK-Gittergröße (kRun) des ganzen Laufs.
+  (ii) TK-Peaks immer zusätzlich (Vereinigung): s1 0.725/3/0 (Punkte 0.665), aber t3 0.710/0 -> 0.645/1 (Punkte 0.609 -> 0.566) -> verworfen.
+  Zugsuche (tmoves.js, App-Verfolgung v291-Engine-Pfad): t3 fit 0.471 / 29 Züge / oben_exakt 0.431, s1 0.413 / 46 / 0.139 (unverändert gegenüber v290).
+  Folgerung für (a): Der Gewinn in s1 kommt von der Gittergröße. Nächster Versuch: Größe je Frame aus der Logo-Größe des besten TK-Peaks (nicht kRun über den Lauf), nur für Kandidaten an TK-Peaks; t3 darf sich dabei nicht ändern.
 - 02:10 Stunde 2 (Phase 1): drei Bausteine, gemessen mit tcube.js (Mitte < 0.3 / daneben / fehlt / mittl. Fehler) und tstick.js (Punkte Oberseite).
   (1) Gelöste einfarbige Endseite als Kandidat in G3.fuse (Option uni/ucen): Engine-Gitter mit 9 gleichen Zellen (q >= 0.9, ohne Logo) wird Kandidat, Mitte = Schwerpunkt der gleichfarbigen Fläche (Radius 2.5 Sticker, Farbabstand < 60). t1: 0.800 / 1 / 0 / 0.37 -> 0.933 / 0 / 0 / 0.12; Frames 122-131 jetzt 0.07-0.13 daneben statt 0.08-3.9. Punkte t1 oben 0.704 -> 0.867 (mittl. 0.42 -> 0.16). t3/s1 unverändert.
   (2) Ausreißer-Vorhersage (Option op=2): springt die Mitte >= 2 Sticker weg, während Vorgänger und Nachfolger sich einig sind, wird die Lage aus den Nachbarn interpoliert und als pred markiert (Punkte ohne Farbe). s1 daneben 4 -> 3 (113), sonst nichts verändert. Schwellen 0.8-1.5 ersetzen zu viele fast richtige Frames (s1 0.725 -> 0.696) -> 2 genommen.

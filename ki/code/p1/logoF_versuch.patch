@@ -1,0 +1,33 @@
+diff --git a/ki/code/recon-engine3.js b/ki/code/recon-engine3.js
+index e332ff6..10b4670 100644
+--- a/ki/code/recon-engine3.js
++++ b/ki/code/recon-engine3.js
+@@ -342,7 +342,7 @@ class Tracker{
+     if(fc!==0&&clsFrac[fc]>0.12)return true}
+    return false};
+   let face=findSolvedFace(cm,this.act,w,h,GG,rejStatic,endPx)||findSolvedFace(cm,null,w,h,GG,null,endPx);this.end=face;if(!face){this.sp=Math.min(w,h)/12;return null}
+-  this.sp=face.sp;const G=gray(endPx,w,h,this.f);const r=face.sp*0.42/this.f;this.T=makeTemplates(G,face.cx/this.f,face.cy/this.f,r);if(this.opt.logoK){this.TK=this.opt.logoK.map(k=>makeTemplates(G,face.cx/this.f,face.cy/this.f,r,k));this.kRun=1}
++  this.sp=face.sp;const G=gray(endPx,w,h,this.f);const r=face.sp*0.42/this.f;this.T=makeTemplates(G,face.cx/this.f,face.cy/this.f,r);if(this.opt.logoK){this.TK=this.opt.logoK.map(k=>makeTemplates(G,face.cx/this.f,face.cy/this.f,r,k));this.kRun=1}if(this.opt.logoF){this.TK=this.opt.logoF.map(k=>makeTemplates(G,face.cx/this.f,face.cy/this.f,r,k))}
+   // Hat die Mitte ein Logo? (Kontrast in der Mitte)
+   this.logo=this.T[0].sd/Math.sqrt(this.T[0].pts.length)>9;return face}
+  frame(px,t){const {w,h,f}=this;if(this.g3B){let B=null;try{B=G3.blobs(px,w,h,this.g3C)}catch(e){}this.g3B.push(B);if(this.opt.fuse!==false&&G3.fuse){try{const r=G3.quarter(px,w,h,2);this.g3Q=this.g3Q||{w:r.W,h:r.H,s:2,F:[]};this.g3Q.F.push(r.q)}catch(e){}}}const cm=classify(px,w,h,this.opt.th);if(this.act)for(let p=0;p<w*h;p++)if(!this.act[p]||this.stat[p])cm[p]=-1;
+@@ -352,14 +352,16 @@ class Tracker{
+    const prev=this.cands.length?this.cands[this.cands.length-1]:[];const wins=[];
+    if(prev.length)for(const c of prev.slice(0,3))wins.push([c.cx/f,c.cy/f,this.sp*2.4/f]);
+    if(!wins.length||this.lostN>3)wins.push([G.W/2,G.H/2,Math.max(G.W,G.H)]);
++   const LF=this.opt.logoF;const doS=TKs=>{
+    const seen=new Map();
+    for(const [wx,wy,R] of wins){const st=R>this.sp*3/f?2:1;for(let y=Math.max(0,Math.round(wy-R));y<Math.min(G.H,wy+R);y+=st)for(let x=Math.max(0,Math.round(wx-R));x<Math.min(G.W,wx+R);x+=st){
+-    if(this.act&&!this.act[(y*f)*w+x*f])continue;const key=y*G.W+x;if(seen.has(key))continue;let b=-1,ba=0,bs=-1;if(this.TK){for(let si=0;si<this.TK.length;si++){const TT=this.TK[si];for(let k=0;k<TT.length;k+=2){const v=ncc(G,TT[k],x,y);if(v>b){b=v;ba=k;bs=si}}}}else for(let k=0;k<this.T.length;k+=2){const v=ncc(G,this.T[k],x,y);if(v>b){b=v;ba=k}}seen.set(key,[b,ba,bs])}}
++    if(this.act&&!this.act[(y*f)*w+x*f])continue;const key=y*G.W+x;if(seen.has(key))continue;let b=-1,ba=0,bs=-1;if(TKs){for(let si=0;si<TKs.length;si++){const TT=TKs[si];for(let k=0;k<TT.length;k+=2){const v=ncc(G,TT[k],x,y);if(v>b){b=v;ba=k;bs=si}}}}else for(let k=0;k<this.T.length;k+=2){const v=ncc(G,this.T[k],x,y);if(v>b){b=v;ba=k}}seen.set(key,[b,ba,bs])}}
+    const arr=[...seen.entries()].sort((a,b)=>b[1][0]-a[1][0]);
+    for(const [key,[v,k0,s0]] of arr){if(peaks.length>=4||v<0.25)break;const x=key%G.W,y=(key/G.W)|0;if(peaks.some(p=>Math.hypot(p.x-x,p.y-y)<this.sp*0.8/f))continue;
+-    const TT=s0>=0?this.TK[s0]:this.T;let b=v,bk=k0,bx=x,by=y;for(const kk of [k0-1,k0,k0+1])for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=(kk+24)%24;const vv=ncc(G,TT[k],x+dx,y+dy);if(vv>b){b=vv;bk=k;bx=x+dx;by=y+dy}}
++    const TT=s0>=0?TKs[s0]:this.T;let b=v,bk=k0,bx=x,by=y;for(const kk of [k0-1,k0,k0+1])for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=(kk+24)%24;const vv=ncc(G,TT[k],x+dx,y+dy);if(vv>b){b=vv;bk=k;bx=x+dx;by=y+dy}}
+     peaks.push({x:bx,y:by,v:b,a:TT[bk].a,k:TT[bk].k||1})}
+-   if(this.TK&&peaks.length&&peaks[0].v>0.5)this.kRun=this.kRun*0.7+peaks[0].k*0.3}
++   };doS(LF?null:this.TK);if(LF&&this.TK){const P0=peaks.splice(0);doS(this.TK);const P1=peaks.splice(0).filter(q=>q.v>=(this.opt.logoFv||0.5)&&!P0.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<this.sp*0.8/f));for(const q of P0.concat(P1))peaks.push(q)}
++   if(!LF&&this.TK&&peaks.length&&peaks[0].v>0.5)this.kRun=this.kRun*0.7+peaks[0].k*0.3}
+   // Kandidaten: an jedem Peak Gitter (Winkel, Größe) über Zellkonsistenz einpassen
+   const out=[];
+   const FK=this.opt.fitK||[0.8,0.9,1,1.1,1.22],SB=this.opt.sizeBonus||0,SW=this.opt.seamW||0;let GF=null;if(SW){GF=new Float32Array(w*h);for(let p=0;p<w*h;p++)GF[p]=px[p*4]*0.3+px[p*4+1]*0.59+px[p*4+2]*0.11}const sb2=g=>SW?SW*Math.max(-1,Math.min(1,seam(GF,w,g)/30)):0; // Fugen-Bonus: echte Stickerkanten an den Zellgrenzen
