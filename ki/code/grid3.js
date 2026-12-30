@@ -142,7 +142,7 @@ function track(Bs){const C={};Bs.forEach((B,f)=>{if(B)C[f]=cands(B)});const path
 
 // --- Nacht 2 Phase 1: Fusion (grid3-Flecken + Engine-Logo-Gitter + ruhender Hintergrund + weiße Oberseite) ---
 // Q = {w,h,s:4,F:[Uint8Array RGB je Frame, Viertelauflösung]}, EP = Engine-Pfad (TR.finish()). Ergebnis wie track().
-const FO={bgw:0.6,bt:22,need:7,bon:0.5,lam:2,cap:2,lvmin:0.4,engn:3,eks:[1,1.12,1.25],snr:0.45,snmin:5,K:30,wth:0.5};
+const FO={bgw:0.6,bt:22,need:7,bon:0.5,lam:2,cap:2,lvmin:0.4,engn:3,eks:[1,1.12,1.25],snr:0.45,snmin:5,K:30,wth:0.5,uni:5,uq:0.9,ucen:2.5,uct:60,op:2,oag:0.6};
 function lsq(G,P){return lstsq3(G,P)}
 function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=Bs.length;
  const ks=[];for(let k=0;k<n;k+=3)if(Q.F[k])ks.push(k);const med=new Uint8Array(W*H*3);const tmp=new Uint8Array(ks.length);
@@ -161,11 +161,20 @@ function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=
  Bs.forEach((B,f)=>{if(!B||!Q.F[f])return;let cs=cands(B);const ex=[];for(const d of cs.slice(0,o.K))for(const u of upC(d,B,f))ex.push(u);
   const ep=EP&&EP[f];const hasL=ep&&(ep.lv||0)>=o.lvmin;
   if(hasL)for(const k of o.eks){const e={c:[ep.cx,ep.cy],u:[ep.ux*k,ep.uy*k],v:[ep.vx*k,ep.vy*k],s:ep.sp*k,err:0,out:0};e.n=Math.max(cnt(e,B),o.engn*(ep.q||0));ex.push(e);const r=snap(e,B);if(r)ex.push(r)}
+  if(o.uni&&ep&&!hasL&&ep.cells&&ep.cells.length===9&&ep.cells.every(c=>c===ep.cells[0])&&(ep.q||0)>=o.uq){const e={c:[ep.cx,ep.cy],u:[ep.ux,ep.uy],v:[ep.vx,ep.vy],s:ep.sp,err:0,out:0};e.n=o.uni;
+   if(o.ucen){const px=Q.F[f];const X0=Math.round(ep.cx/S),Y0=Math.round(ep.cy/S),R=Math.round(o.ucen*ep.sp/S);const i0=(Y0*W+X0)*3;if(X0>=0&&Y0>=0&&X0<W&&Y0<H){const m=[px[i0],px[i0+1],px[i0+2]];let sx=0,sy=0,sn=0;
+    for(let y=Y0-R;y<=Y0+R;y++)for(let x=X0-R;x<=X0+R;x++){if(x<0||y<0||x>=W||y>=H)continue;const i=(y*W+x)*3;if(Math.abs(px[i]-m[0])+Math.abs(px[i+1]-m[1])+Math.abs(px[i+2]-m[2])<o.uct){sx+=x;sy+=y;sn++}}
+    if(sn>4)e.c=[(sx/sn)*S,(sy/sn)*S]}}
+   ex.push(e)}
   cs=cs.concat(ex);
   for(const d of cs){let nb=0;for(const i of [-1,0,1])for(const j of [-1,0,1])if(isBg(f,d.c[0]+i*d.u[0]+j*d.v[0],d.c[1]+i*d.u[1]+j*d.v[1],Math.max(2,Math.round(0.2*d.s))))nb++;
    d.n=d.n-o.bgw*nb;if(hasL)d.n-=o.lam*Math.min(Math.hypot(d.c[0]-ep.cx,d.c[1]-ep.cy)/d.s,o.cap)}C[f]=cs});
  const path=viterbi(C);const out={};
  for(const f in path){const d=path[f],B=Bs[f]||[];const w=sideW(d,B);const pts=points(d,w).map(p=>({f:p.f,x:p.x,y:p.y,c:nearCol(p,B,d.s)}));out[f]={c:d.c,u:d.u,v:d.v,s:d.s,n:d.n,err:d.err,pts}}
+ // Stunde 2: Ausreißer (Mitte springt >= op Sticker weg, Nachbarn einig) -> aus Nachbarn vorhergesagt, markiert pred
+ if(o.op){const ks=Object.keys(out).map(Number).sort((a,b)=>a-b);const src=Object.assign({},out);for(let t=1;t<ks.length-1;t++){const f=ks[t],p=ks[t-1],q=ks[t+1];if(q-p>4)continue;const A=src[p],B=src[q],Cc=src[f];const s=Math.min(A.s,B.s);
+  if(Math.hypot(A.c[0]-B.c[0],A.c[1]-B.c[1])/s>o.oag*(q-p))continue;const k=(f-p)/(q-p);const ic=[A.c[0]+(B.c[0]-A.c[0])*k,A.c[1]+(B.c[1]-A.c[1])*k];if(Math.hypot(Cc.c[0]-ic[0],Cc.c[1]-ic[1])/s<o.op)continue;
+  const dx=ic[0]-A.c[0],dy=ic[1]-A.c[1];out[f]={c:ic,u:A.u,v:A.v,s:A.s+(B.s-A.s)*k,n:0,err:0,pred:1,pts:A.pts.map(P=>({f:P.f,x:P.x+dx,y:P.y+dy,c:null}))}}}
  return out}
 // Viertelauflösung RGB eines Frames für fuse
 function quarter(px,w,h,S){S=S||4;const W=Math.floor(w/S),H=Math.floor(h/S),q=new Uint8Array(W*H*3);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((y*S)*w+x*S)*4,j=(y*W+x)*3;q[j]=px[i];q[j+1]=px[i+1];q[j+2]=px[i+2]}return {q,W,H}}
