@@ -3,6 +3,31 @@
 Auftrag: siehe `ki/PROMPT.md`. Jeder Lauf: `sh ki/setup.sh`, dann diese Datei lesen, die oberste offene Aufgabe machen,
 Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `ki/`, App nur wenn messbar besser).
 
+## Morgen-Bericht Nacht 2 (30.12.2026, Stand 05:05)
+Ehrlicher Stand: KEINE der 7 Phasen ist erfüllt. Die Nacht ist bei Phase 1 (Würfel dauerhaft tracken) stehen geblieben; die Reihenfolge ist Pflicht, darum wurden Phase 2-6 nicht bearbeitet, nur ihr Ausgangswert gemessen.
+
+Phase 1 – Würfelmitte (Werkzeug `code/p1/tcube.js`, Mitte < 0.3 Sticker | daneben >= 1.5 | fehlt | mittl. Fehler; Ziel >= 0.95 und 0 daneben):
+| Video | Abend (v289) | jetzt (App v292) | erfüllt? |
+|---|---|---|---|
+| t3 (31 gelabelte Frames) | 0.516 / 8 / 0 / 0.80 | 0.839 / 0 / 0 / 0.19 | nein (5 Frames 0.3-1.0 daneben: 36, 60, 63, 87, 105) |
+| s1 (69) | 0.623 / 4 / 2 / 0.45 | 0.667 / 3 / 2 / 0.39 | nein (12, 39, 40, 93/94, 101, 105-118, 127) |
+| t1 (15) | 0.733 / 1 / 0 / 0.42 | 0.933 / 0 / 0 / 0.12 | nein (Frame 3: 0.63) |
+| t2 | keine Phase-1-Labels | nicht messbar | - |
+Hinweis: Ein Teil des t3-Gewinns (0.710 -> 0.774) kommt aus 4 korrigierten Labels (Stunde 3), nicht vom Tracker.
+Phase 2-6 (Ausgangswerte 00:50, unverändert, nicht bearbeitet): Seiten t3 0 % aller Seiten ok; Punkte Oberseite mittl. Fehler t3 0.35, s1 0.58, t1 0.42 (Ziel < 0.25); Layer-Bewegung kein Werkzeug; Farben an den Punkten t3 0.650, s1 0.342; Züge oben_exakt t3 0.431, s1 0.139, kein Video gelöst.
+
+Live in der App: Build v292 (seit 03:00, Worker recon-engine.js?v=8): Fusion G3.fuse (grid3-Flecken + Engine-Logo-Gitter in 3 Größen + Hintergrund-Strafe + weiße Oberseite), gelöste Endseite als Kandidat, Ausreißer-Vorhersage (pred), Logo-Kappe als Anker; Schalter "Punkte" zeigt die Punkte je Sticker. Stunde 4 und 5 haben nichts Neues ausgeliefert, weil kein Versuch nirgends schlechter war.
+
+Kontrollbild mit Punkten auf den Stickern: `ki/labels/p1_punkte_morgen_n2.jpg` (Stand v292; rot = Punkte Oberseite, rotes Kreuz = Mitte, magenta = Seitenpunkte, grünes X = Label-Mitte). Reihe 1 t3 21/48 richtig, t3 63 eine Reihe zu tief; Reihe 2 s1 50 richtig, s1 116 (verwischte Drehung) auf dem Schriftzug BANANENNOB = Fehler; Reihe 3 t1 24 und t1 128 (gelöste rote Seite) richtig.
+
+Was die Nacht gelernt hat: Die Kappe (weiße Logo-Mitte) ist in t3 über den blauen Aufdruck und in s1 über die Textur erkennbar, aber die Textursuche verwechselt sie mit schattierten weißen Stickern (Bild `ki/labels/p1_s1_kappenzustand_n2h5.jpg`, s1 92: Kappe richtig in der Mitte, Variante springt auf den weißen Sticker links). Zeitliches Glätten (Zwei-Zustands-Viterbi, Stunde 5) unterdrückt einzelne Fehlsprünge (t1), löst das aber nicht.
+
+Nächste Schritte (Phase 1, in dieser Reihenfolge):
+1. Kappen-Erkenner lernen statt Schwellen: Bildstücke an den Label-Mitten (Kappe ja/nein, weiße Nachbarsticker als Negative) aus t3/s1, kleiner Klassifikator auf echten Bildern (Auftrag: gelernte Merkmale auf echten Labels). Dann erst Zwei-Zustands-Viterbi wieder messen.
+2. Verwischte Drehungen (s1 105-118, t3 87): Lage aus Nachbarframes vorhersagen und als pred markieren statt Gitter auf Schriftzug/Hand.
+3. Labels ergänzen: s1-Ende 140-172, t1-Solve, t2 (Abnahme verlangt alle gelabelten Frames).
+4. Erst danach Phase 2 (Seiten als Viereck aus der Würfellage).
+
 ## Nacht 2 (30.12.) – Auftrag ki/PROMPT_TRACKING2.md (Phasen 1-7, Reihenfolge Pflicht)
 
 ### Ausgangsmesswerte je Phase (00:50, App v289 = grid3.js-Verfolgung)
@@ -16,6 +41,7 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Phase 7 App: v289 live (Punkte je Sticker, Schalter Punkte). Seit 01:20 v290 (Phase-1-Fusion), 02:10 v291, 03:00 v292 (Logo-Kappe).
 - Stand Phase 1 nach Stunde 3 (v292, t3-Labels in 4 Frames korrigiert): t3 0.839 / 0, s1 0.667 / 3 / 2 fehlen, t1 0.933 / 0. Nicht erfüllt.
 - Stand Phase 1 nach Stunde 4 (04:20, App v292 unverändert): gleich, drei Versuche verworfen (siehe Log 04:20).
+- Stand Phase 1 nach Stunde 5 (05:05, App v292 unverändert): gleich, Zwei-Zustands-Viterbi verworfen (siehe Log 05:05).
 
 ### Aufgabenliste nach Phasen
 - P1 (neu nach Stunde 4, zuerst): (z1) Kappen-Kandidat (t3: blauer Aufdruck, s1: Textur captex) als eigener Viterbi-Kandidat mit Gittergröße aus den umliegenden Flecken, Zustand "Logo-Seite oben" zeitlich glätten; (z2) s1 Frames 12-58: Logo auf der Nachbarseite darf die Mitte nicht ziehen (Engine-lam aus, wenn die Kappen-Ellipse stark verkürzt ist; Messung mit captex an Label-Lage).
@@ -28,6 +54,12 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - P7: jede messbar bessere Phase in die App.
 
 ### Log Nacht 2
+- 05:05 Stunde 5 (letzter Lauf, Phase 1): Zwei-Zustands-Viterbi "Kappe oben / andere Seite oben" (Aufgabe z1). Caches neu (mkblobs, cachetrk_opt: s1 208 s, t3 127 s, t1 113 s). Ausgang reproduziert (QS=2, `code/p1/m.sh`): t3 0.839 / 0 / 0 / 0.19, s1 0.667 / 3 / 2 / 0.39, t1 0.933 / 0 / 0 / 0.12.
+  Umsetzung (grid3.js, Option ltv=3, alles standardmäßig aus): Kandidaten tragen cap=1, wenn die Textur-Kappe an ihrer Mitte liegt (Pfad schon auf der Kappe oder verschobener Kappen-Kandidat); Viterbi-Übergang kostet wst bei Zustandswechsel. Zusätzlich Torprüfung ltg (Zellen Fleck oder weiß) und zeitliche Bestätigung ltn (Kappe in Nachbarframes an gleicher Stelle, ltcd 0.4 Sticker/Frame).
+  Messung (t3 | s1 | t1, Mitte < 0.3 / daneben): wst 0 ltvb 1: 0.774/1 | 0.652/4 | 0.800; wst 1 ltvb 0.5: 0.839/1 | 0.638/4 | 0.933; wst 2 ltvb 1: 0.839/1 | 0.623/4 | 0.933; wst 3: 0.806/1 | 0.609/4 | 0.933; mit ltg 7: 0.774-0.806 | 0.580 | 0.933; ltn 1/2 (wst 2): 0.806/0 | 0.580-0.609/3 | 0.933; ltn 2 wst 1: 0.839/0 | 0.623/3 | 0.867; ltn 2 wst 0: 0.806 | 0.652 | 0.867; ltn 2 ltvb 2: t1 0.467. Erste Version hatte versehentlich auch die Textur-Kappe in logoCap an (ltx), ähnliche Zahlen (s1 0.58-0.638).
+  Ergebnis: nirgends besser, s1 immer schlechter -> verworfen, App bleibt v292. Standard nachgeprüft byte-gleich mit dem Stand vor der Stunde (t3/s1/t1). Die Wechselstrafe wirkt (t1 0.800 -> 0.933 gegenüber ohne Strafe), aber s1 Einzelframes: besser 93 (0.88 -> 0.09), 94 (1.1 -> 0.22), 101 (1.26 -> 0.45), 119; schlechter 13/14 (0.06 -> 1.06, Kappe auf Nachbarseite), 92/96/97 (0.03 -> 0.9-1.2: Textur-Kappe auf schattiertem weißem Sticker neben der echten Kappe). Bild `labels/p1_s1_kappenzustand_n2h5.jpg` (oben v292, unten Variante; s1 13, 92, 93, 101).
+  Folgerung: Engpass ist der Kappen-Erkenner selbst (Schwellen auf Textur trennen Kappe und schattierte weiße Sticker nicht). Nächster Schritt: gelernter Kappen-Erkenner auf echten Bildstücken, siehe Morgen-Bericht.
+  Kontrollbild Morgen-Bericht: `labels/p1_punkte_morgen_n2.jpg`. Messskript `code/p1/m.sh <tag> '<FO-json>'` (ftq QS=2 + tcube für t3/s1/t1, Caches in /home/claude/p1).
 - 04:20 Stunde 4 (Phase 1): drei Ansätze gegen "Gitter 1 Sticker daneben" in s1, alle gemessen, KEINER übernommen. App bleibt v292. Neue Optionen in grid3.js sind alle aus (Standard nachgeprüft byte-gleich auf t3/s1/t1).
   Caches neu erzeugt (Container leer, 2 Kerne: cachetrk t3 429 s, s1 556 s, t1 402 s). Ausgang reproduziert (tcube, QS=2): t3 0.839 / 0 / 0 / 0.19, s1 0.667 / 3 / 2 / 0.39, t1 0.933 / 0 / 0 / 0.12. s1 schlechte Frames jetzt: 12 (1.36), 39 (2.51), 40 (1.02), 93/94 (0.9-1.1), 101 (1.26), 105-108 (0.9-1.8), 109/112 fehlen, 115-118 (1.1-3.9), 127 (0.88).
   (1) nlf = Logo auf Nachbarseite: gibt es ein fast quadratisches volles Gitter mit Mittelfleck und liegt das Engine-Logo 1.3-3 Sticker außerhalb, fällt die Logo-Strafe weg. s1 unverändert 0.667, t3 0.839 -> 0.774-0.806. Ursache (code/p1/dbgfuse.js): in s1 39 gewinnt ohne Strafe der verkürzte Oben-Kandidat (upC) auf der Logo-Seite; das richtige Gitter hat nur n=7 und Seitenverhältnis 0.77 (Perspektive).

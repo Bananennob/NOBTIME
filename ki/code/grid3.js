@@ -124,7 +124,7 @@ function gridPts(d){const r=[];for(const i of [-1,0,1])for(const j of [-1,0,1])r
 function gdist(a,b){const A=gridPts(a),B=gridPts(b);let s=0;for(const p of A){let m=1e9;for(const q of B){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<m)m=d}s+=m}return s/9/Math.max(a.s,1)}
 function viterbi(C){const fs=Object.keys(C).map(Number).filter(f=>C[f]&&C[f].length).sort((a,b)=>a-b);const cost={},back={};
  fs.forEach((f,t)=>{const em=C[f].map(d=>-(d.n-3*d.err-O.wo*(d.out||0)));if(!t){cost[f]=em;return}const p=fs[t-1],gap=f-p;cost[f]=[];back[f]=[];
-  C[f].forEach((d,k)=>{let bi=0,bv=1e18;C[p].forEach((q,i)=>{const v=cost[p][i]+O.wj*Math.min(gdist(q,d),3)/gap+O.wsz*Math.abs(Math.log(d.s/q.s));if(v<bv){bv=v;bi=i}});cost[f].push(bv+em[k]);back[f].push(bi)})});
+  C[f].forEach((d,k)=>{let bi=0,bv=1e18;C[p].forEach((q,i)=>{const v=cost[p][i]+O.wj*Math.min(gdist(q,d),3)/gap+O.wsz*Math.abs(Math.log(d.s/q.s))+(O.wst&&(q.cap|0)!==(d.cap|0)?O.wst:0);if(v<bv){bv=v;bi=i}});cost[f].push(bv+em[k]);back[f].push(bi)})});
  const path={};if(!fs.length)return path;let k=cost[fs[fs.length-1]].reduce((bi,v,i,a)=>v<a[bi]?i:bi,0);
  for(let t=fs.length-1;t>=0;t--){const f=fs[t];path[f]=C[f][k];if(t)k=back[f][k]}return path}
 function points(d,w){const P=[];for(const p of gridPts(d))P.push({f:'U',x:p[0],y:p[1]});const nw=Math.hypot(...w);
@@ -142,7 +142,7 @@ function track(Bs){const C={};Bs.forEach((B,f)=>{if(B)C[f]=cands(B)});const path
 
 // --- Nacht 2 Phase 1: Fusion (grid3-Flecken + Engine-Logo-Gitter + ruhender Hintergrund + weiße Oberseite) ---
 // Q = {w,h,s:4,F:[Uint8Array RGB je Frame, Viertelauflösung]}, EP = Engine-Pfad (TR.finish()). Ergebnis wie track().
-const FO={bgw:0.6,bt:22,need:7,bon:0.5,lam:2,cap:2,lvmin:0.4,engn:3,eks:[1,1.12,1.25],snr:0.45,snmin:5,K:30,wth:0.5,uni:5,uq:0.9,ucen:2.5,uct:60,op:2,oag:0.6,lc:1,lrad:0.6,lrad2:0.8,lrw:0.48,lrp:0.35,lwi:0.35,lrmax:0.08,lwp:6,lwc:2,lminp:0.08,lminp2:0.15,lminw:0.45,nlf:0,wr:0,ltx:0,ltv:0,ltvb:1,ltb:0.3,ltl:150,ltm:0.6,lt0:1,ltr:1.2,ltw:0.9,ltk:0.7,lgr:0,lgn:6,lgp:0.15,lgw:0.5,lgmin:1,wrt:0.9,nlfn:8,nlfr:0.8,nlfo:1.3,nlfd:2.2};
+const FO={bgw:0.6,bt:22,need:7,bon:0.5,lam:2,cap:2,lvmin:0.4,engn:3,eks:[1,1.12,1.25],snr:0.45,snmin:5,K:30,wth:0.5,uni:5,uq:0.9,ucen:2.5,uct:60,op:2,oag:0.6,lc:1,lrad:0.6,lrad2:0.8,lrw:0.48,lrp:0.35,lwi:0.35,lrmax:0.08,lwp:6,lwc:2,lminp:0.08,lminp2:0.15,lminw:0.45,nlf:0,wr:0,ltx:0,ltv:0,ltvb:1,wst:2,ltg:0,ltn:0,ltcd:0.4,ltb:0.3,ltl:150,ltm:0.6,lt0:1,ltr:1.2,ltw:0.9,ltk:0.7,lgr:0,lgn:6,lgp:0.15,lgw:0.5,lgmin:1,wrt:0.9,nlfn:8,nlfr:0.8,nlfo:1.3,nlfd:2.2};
 function lsq(G,P){return lstsq3(G,P)}
 function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=Bs.length;
  const ks=[];for(let k=0;k<n;k+=3)if(Q.F[k])ks.push(k);const med=new Uint8Array(W*H*3);const tmp=new Uint8Array(ks.length);
@@ -176,13 +176,17 @@ function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=
    d.n=d.n-o.bgw*nb;if(o.wr){const lu=Math.hypot(...d.u),lw=Math.hypot(...d.v);d.n-=o.wr*Math.max(0,o.wrt-Math.min(lu,lw)/Math.max(lu,lw))}if(hasP)d.n-=o.lam*Math.min(Math.hypot(d.c[0]-ep.cx,d.c[1]-ep.cy)/d.s,o.cap)}C[f]=cs});
  let path=viterbi(C);
  // Nacht 2 Stunde 4 (z1): Textur-Kappe als zusätzlicher Kandidat (Gitter des Pfades dorthin verschoben), dann Viterbi neu
- if(o.ltv){Q.med=med;Q.bt=o.bt;const oo=Object.assign({},o,{ltm:0,lt0:0});let add=0;for(const k in path){const f=+k,d=path[k];if(!Q.F[f])continue;const t={c:d.c.slice(),s:d.s,pts:[]};
-   if(!texCap(t,f,Q,oo,d.s/S,Math.round(d.c[0]/S),Math.round(d.c[1]/S)))continue;if(Math.hypot(t.c[0]-d.c[0],t.c[1]-d.c[1])<0.5*d.s)continue;
+ if(o.ltv){Q.med=med;Q.bt=o.bt;const oo=Object.assign({},o,{ltm:0,lt0:0});let add=0;const TC={};if(o.ltn)for(const k in path){const d=path[k];if(!Q.F[+k])continue;const t={c:d.c.slice(),s:d.s,pts:[]};if(texCap(t,+k,Q,oo,d.s/S,Math.round(d.c[0]/S),Math.round(d.c[1]/S)))TC[k]=t.c}
+  const tcok=(f,c,s)=>{let m=0;for(const g of [f-2,f-1,f+1,f+2]){const q=TC[g];if(q&&Math.hypot(q[0]-c[0],q[1]-c[1])<o.ltcd*s*Math.abs(g-f)){m++}}return m>=o.ltn};
+  for(const k in path){const f=+k,d=path[k];if(!Q.F[f])continue;const t={c:d.c.slice(),s:d.s,pts:[]};
+   if(o.ltn){if(!TC[k])continue;t.c=TC[k].slice();if(!tcok(f,t.c,d.s))continue}else if(!texCap(t,f,Q,oo,d.s/S,Math.round(d.c[0]/S),Math.round(d.c[1]/S)))continue;if(Math.hypot(t.c[0]-d.c[0],t.c[1]-d.c[1])<0.5*d.s){if(o.ltv===3)d.cap=1;continue}
    const e={c:t.c,u:d.u,v:d.v,s:d.s,err:0,out:0};e.n=cnt(e,Bs[f]||[])+o.ltvb;const r=snap(e,Bs[f]||[]);const ad=r?r:e;if(r)r.n=cnt(r,Bs[f]||[])+o.ltvb;
-   let nb=0;for(const i of [-1,0,1])for(const j of [-1,0,1])if(isBg(f,ad.c[0]+i*ad.u[0]+j*ad.v[0],ad.c[1]+i*ad.u[1]+j*ad.v[1],Math.max(2,Math.round(0.2*ad.s))))nb++;ad.n-=o.bgw*nb;C[f].push(ad);add++}
-  if(add)path=viterbi(C)}
+   let nb=0;for(const i of [-1,0,1])for(const j of [-1,0,1])if(isBg(f,ad.c[0]+i*ad.u[0]+j*ad.v[0],ad.c[1]+i*ad.u[1]+j*ad.v[1],Math.max(2,Math.round(0.2*ad.s))))nb++;ad.n-=o.bgw*nb;
+   if(o.ltg){let m=0;const B=Bs[f]||[];for(const i of [-1,0,1])for(const j of [-1,0,1]){const x=ad.c[0]+i*ad.u[0]+j*ad.v[0],y=ad.c[1]+i*ad.u[1]+j*ad.v[1];let hit=false;for(const q of B)if(Math.hypot(q.x-x,q.y-y)<0.3*ad.s){hit=true;break}if(hit||white(f,x,y,Math.max(2,Math.round(0.18*ad.s)))>o.wth)m++}if(m<o.ltg)continue}
+   if(o.ltv===3)ad.cap=1;C[f].push(ad);add++}
+  if(add||o.ltv===3){const w0=O.wst;if(o.ltv===3)O.wst=o.wst;path=viterbi(C);O.wst=w0}}
  const out={};
- for(const f in path){const d=path[f],B=Bs[f]||[];const w=sideW(d,B);const pts=points(d,w).map(p=>({f:p.f,x:p.x,y:p.y,c:nearCol(p,B,d.s)}));out[f]={c:d.c,u:d.u,v:d.v,s:d.s,n:d.n,err:d.err,pts}}
+ for(const f in path){const d=path[f],B=Bs[f]||[];const w=sideW(d,B);const pts=points(d,w).map(p=>({f:p.f,x:p.x,y:p.y,c:nearCol(p,B,d.s)}));out[f]={c:d.c,u:d.u,v:d.v,s:d.s,n:d.n,err:d.err,pts};if(d.cap)out[f].cap=1}
  // Stunde 2: Ausreißer (Mitte springt >= op Sticker weg, Nachbarn einig) -> aus Nachbarn vorhergesagt, markiert pred
  if(o.op){const ks=Object.keys(out).map(Number).sort((a,b)=>a-b);const src=Object.assign({},out);for(let t=1;t<ks.length-1;t++){const f=ks[t],p=ks[t-1],q=ks[t+1];if(q-p>4)continue;const A=src[p],B=src[q],Cc=src[f];const s=Math.min(A.s,B.s);
   if(Math.hypot(A.c[0]-B.c[0],A.c[1]-B.c[1])/s>o.oag*(q-p))continue;const k=(f-p)/(q-p);const ic=[A.c[0]+(B.c[0]-A.c[0])*k,A.c[1]+(B.c[1]-A.c[1])*k];if(Math.hypot(Cc.c[0]-ic[0],Cc.c[1]-ic[1])/s<o.op)continue;
@@ -202,7 +206,7 @@ function logoCap(out,EP,Q,o){const S=Q.s,W=Q.w,H=Q.h;const cls=(R,G,B)=>{const m
    for(let y=-rc;y<=rc;y+=st)for(let x=-rc;x<=rc;x+=st){const d=x*x+y*y;if(d>rw*rw)continue;const c=K[(cy+y+M)*Wd+cx+x+M];if(c<0)continue;n++;
     if(d<=rp*rp){ni++;if(c===2)nwi++}else{nr++;if(c===1)npr++}if(c===1&&d<=rp*rp)np++;else if(c===2)nw++;else no++}
    if(!n||!ni||nwi/ni<o.lwi||(nr&&npr/nr>o.lrmax))continue;const sc=o.lwp*np/n+nw/n-o.lwc*no/n;if(!best||sc>best.sc)best={sc,cx,cy,p:np/n,w:nw/n}}
-  if(!best||best.p<(wide?o.lgp:hasL?o.lminp:o.lminp2)||best.w<(wide?o.lgw:o.lminw)){if(!wide&&o.ltx&&o.ltv!==2&&!(e&&e.cells&&e.cells[4]>=1)&&!(o.ltb&&(Q.Bs[f]||[]).some(q=>Math.hypot(q.x-t.c[0],q.y-t.c[1])<o.ltb*t.s))&&texCap(t,f,Q,o,s,x0,y0))break;continue}
+  if(!best||best.p<(wide?o.lgp:hasL?o.lminp:o.lminp2)||best.w<(wide?o.lgw:o.lminw)){if(!wide&&o.ltx&&!(o.ltv>=2)&&!(e&&e.cells&&e.cells[4]>=1)&&!(o.ltb&&(Q.Bs[f]||[]).some(q=>Math.hypot(q.x-t.c[0],q.y-t.c[1])<o.ltb*t.s))&&texCap(t,f,Q,o,s,x0,y0))break;continue}
   if(wide){if(Math.hypot(best.cx,best.cy)<o.lgmin*s)continue;const md=Q.med;if(md){let nb=0,nn=0;const rr=Math.ceil(0.3*s);for(let y=-rr;y<=rr;y++)for(let x=-rr;x<=rr;x++){const X=x0+best.cx+x,Y=y0+best.cy+y;if(X<0||Y<0||X>=W||Y>=H)continue;const i=(Y*W+X)*3;nn++;if(Math.abs(px[i]-md[i])<Q.bt&&Math.abs(px[i+1]-md[i+1])<Q.bt&&Math.abs(px[i+2]-md[i+2])<Q.bt)nb++}if(nn&&nb/nn>0.5)continue}}
   let sx=0,sy=0,sn=0;const rq=Math.ceil(rp);for(let y=-rq;y<=rq;y++)for(let x=-rq;x<=rq;x++){if(x*x+y*y>rp*rp)continue;if(K[(best.cy+y+M)*Wd+best.cx+x+M]===1){sx+=best.cx+x;sy+=best.cy+y;sn++}}
   const nx=(x0+(sn?sx/sn:best.cx))*S,ny=(y0+(sn?sy/sn:best.cy))*S,dx=nx-t.c[0],dy=ny-t.c[1];t.c=[nx,ny];t.pts=t.pts.map(p=>Object.assign({},p,{x:p.x+dx,y:p.y+dy}));t.cap=wide?2:1;break}}
