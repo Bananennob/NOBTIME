@@ -3893,7 +3893,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v289';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v290';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -7076,7 +7076,7 @@ async function rxRun(){if(!RX.file)return;RX.busy=true;
  const rows=[['prep',T('Video öffnen, gelösten Würfel am Ende finden','Open video, find the solved cube at the end')],['track',T('Würfel in jedem Frame suchen und Sticker lesen','Find the cube in every frame and read stickers')],['moves',T('Züge suchen','Searching moves')],['steps',T('Schritte erkennen','Detecting steps')]];
  const prog=(k,p,info)=>{const i=rows.findIndex(r=>r[0]===k);const el=q('#rxpl');if(el)el.innerHTML=rows.map(([kk,n],j)=>`<div class="rxpr"><i class="${j<i?'ok':j===i?'run':'w'}">${j<i?'&#10003;':''}</i><span>${n}</span><small>${j===i&&p!=null?Math.round(p*100)+' %':''}</small></div>`).join('');const b=q('#rxbar');if(b)b.style.width=Math.round((i+(p||0))/rows.length*100)+'%';if(info!=null){const f=q('#rxinfo');if(f)f.textContent=info}};
  prog('prep',0);let V;try{V=await rxVideo(RX.file)}catch(e){rxFail(T('Das Video konnte nicht gelesen werden.','The video could not be read.'));return}
- const wk=new Worker('/recon-engine.js?v=5');RX.wk=wk;let waiter=null;wk.onmessage=e=>{const d=e.data;if(d.type==='progress'){prog(d.ph==='steps'?'steps':'moves',d.p);return}if(waiter){const w=waiter;waiter=null;w(d)}};wk.onerror=e=>{if(waiter){const w=waiter;waiter=null;w({type:'error',msg:String(e.message||e)})}};
+ const wk=new Worker('/recon-engine.js?v=6');RX.wk=wk;let waiter=null;wk.onmessage=e=>{const d=e.data;if(d.type==='progress'){prog(d.ph==='steps'?'steps':'moves',d.p);return}if(waiter){const w=waiter;waiter=null;w(d)}};wk.onerror=e=>{if(waiter){const w=waiter;waiter=null;w({type:'error',msg:String(e.message||e)})}};
  const call=(msg,tr)=>new Promise(res=>{waiter=res;wk.postMessage(msg,tr||[])});
  try{const N=24;const samples=[];for(let i=0;i<N;i++){const px=await V.grab(V.dur*(i+0.5)/N);samples.push(px.buffer);prog('prep',i/N);if(!RX.busy)return}
   const endPx=await V.grab(Math.max(0,V.dur-0.08));const tc=document.createElement('canvas');tc.width=tc.height=160;const m=Math.min(V.vw,V.vh);tc.getContext('2d').drawImage(V.v,(V.vw-m)/2,(V.vh-m)/2,m,m,0,0,160,160);const thumb=tc.toDataURL('image/jpeg',0.7);

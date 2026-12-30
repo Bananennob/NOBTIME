@@ -18,7 +18,7 @@ function track(Bs,D){const v=process.env.VID;const buf=fs.readFileSync('/home/cl
  Bs.forEach((B,f)=>{if(!B)return;const px=F(f);let cs=G3.cands(B);const ex=[];
   if(O.up)for(const d of cs.slice(0,O.K))for(const u of U.upCands(d,B,px,w,h))ex.push(u);
   if(O.sh)for(const d of cs.slice(0,12))for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const e={c:[d.c[0]+a*d.u[0]+b*d.v[0],d.c[1]+a*d.u[1]+b*d.v[1]],u:d.u,v:d.v,s:d.s,err:d.err,out:d.out||0,shifted:1};e.n=cnt(e,B)-O.shp;ex.push(e)}
-  const ep=EP[f];if(O.eng&&ep&&(!O.engL||(ep.lv||0)>=O.lvmin)){const e={c:[ep.cx,ep.cy],u:[ep.ux,ep.uy],v:[ep.vx,ep.vy],s:ep.sp,err:0,out:0,eng:1};e.n=Math.max(cnt(e,B),O.engn*(ep.q||0));ex.push(e);if(O.snap){const r=snap(e,B);if(r)ex.push(r)}}
+  const ep=EP[f];if(O.eng&&ep&&(!O.engL||(ep.lv||0)>=O.lvmin))for(const k of (O.eks||[1])){const e={c:[ep.cx,ep.cy],u:[ep.ux*k,ep.uy*k],v:[ep.vx*k,ep.vy*k],s:ep.sp*k,err:0,out:0,eng:1};e.n=Math.max(cnt(e,B),O.engn*(ep.q||0))-(k!==1?(O.ekp||0):0);ex.push(e);if(O.snap){const r=snap(e,B);if(r)ex.push(r)}}
   cs=cs.concat(ex);const hasL=ep&&(ep.lv||0)>=O.lvmin;
   for(const d of cs){let nb=0;for(const i of [-1,0,1])for(const j of [-1,0,1])if(bgcell(px,d.c[0]+i*d.u[0]+j*d.v[0],d.c[1]+i*d.u[1]+j*d.v[1],Math.max(2,Math.round(0.2*d.s))))nb++;d.nbg=nb;
    d.n0=d.n;d.n=d.n-O.bgw*nb;if(hasL){const dd=Math.hypot(d.c[0]-ep.cx,d.c[1]-ep.cy)/d.s;d.n-=O.lam*Math.min(dd,O.cap)}}C[f]=cs});

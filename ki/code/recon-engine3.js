@@ -345,7 +345,7 @@ class Tracker{
   this.sp=face.sp;const G=gray(endPx,w,h,this.f);const r=face.sp*0.42/this.f;this.T=makeTemplates(G,face.cx/this.f,face.cy/this.f,r);if(this.opt.logoK){this.TK=this.opt.logoK.map(k=>makeTemplates(G,face.cx/this.f,face.cy/this.f,r,k));this.kRun=1}
   // Hat die Mitte ein Logo? (Kontrast in der Mitte)
   this.logo=this.T[0].sd/Math.sqrt(this.T[0].pts.length)>9;return face}
- frame(px,t){const {w,h,f}=this;if(this.g3B){let B=null;try{B=G3.blobs(px,w,h,this.g3C)}catch(e){}this.g3B.push(B)}const cm=classify(px,w,h,this.opt.th);if(this.act)for(let p=0;p<w*h;p++)if(!this.act[p]||this.stat[p])cm[p]=-1;
+ frame(px,t){const {w,h,f}=this;if(this.g3B){let B=null;try{B=G3.blobs(px,w,h,this.g3C)}catch(e){}this.g3B.push(B);if(this.opt.fuse!==false&&G3.fuse){try{const r=G3.quarter(px,w,h,2);this.g3Q=this.g3Q||{w:r.W,h:r.H,s:2,F:[]};this.g3Q.F.push(r.q)}catch(e){}}}const cm=classify(px,w,h,this.opt.th);if(this.act)for(let p=0;p<w*h;p++)if(!this.act[p]||this.stat[p])cm[p]=-1;
   if(this.g3B&&this.opt.keepCm){const W2=w>>1,H2=h>>1,c2=new Int8Array(W2*H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++)c2[y*W2+x]=cm[(2*y)*w+2*x];(this.cms||(this.cms=[])).push(c2)}
   const G=gray(px,w,h,f);const peaks=[];
   if(this.logo){ // Logo-Suche: im Fenster um die letzten Kandidaten, sonst im aktiven Bereich
@@ -439,7 +439,8 @@ function g3Reads(reads,path,D,mode,cms,w,h){const out=reads.slice();const QM=0.6
 function finishRun(TR,times,scramble,opt,progress){
  const path=TR.finish();let reads=path.map(p=>p?{cells:p.cells,q:p.q}:null);
  const track=path.map((p,i)=>p?{t:times[i],cx:p.cx,cy:p.cy,ux:p.ux,uy:p.uy,vx:p.vx,vy:p.vy,q:p.q,cells:p.cells}:{t:times[i]});
- let D3=opt.g3D||null;if(!D3&&TR.g3B){try{D3=G3.track(TR.g3B)}catch(e){D3=null}}
+ let D3=opt.g3D||null;if(!D3&&TR.g3B){if(TR.g3Q&&TR.g3Q.F.length===TR.g3B.length){try{D3=G3.fuse(TR.g3B,path,TR.g3Q)}catch(e){D3=null}TR.g3Q=null} /* Nacht 2 Phase 1: Fusion */
+  if(!D3){try{D3=G3.track(TR.g3B)}catch(e){D3=null}}}
  if(D3){for(const f in D3){const e=track[+f];if(e)e.pts=D3[f].pts.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.f==='U'?1:0,p.c||''])}}
  const reads0=reads;if(D3&&opt.g3r)reads=g3Reads(reads,path,D3,opt.g3r,opt.g3cms||TR.cms,TR.w||opt.w,TR.h||opt.h);
  // Start/Ende: erste und letzte Bewegung des Gitters bzw. der Lesung

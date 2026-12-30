@@ -183,7 +183,7 @@ function points(d,w){const P=[];for(const p of gridPts(d))P.push({f:'U',x:p[0],y
  for(const [name,e,t] of [['Pu',d.u,d.v],['Mu',[-d.u[0],-d.u[1]],d.v],['Pv',d.v,d.u],['Mv',[-d.v[0],-d.v[1]],d.u]]){const ne=Math.hypot(...e);
   if(e[0]*w[0]+e[1]*w[1]>0.5*ne*nw+1e-9&&nw>0.12*ne)for(const i of [-1,0,1])for(const j of [1,2,3])P.push({f:name,x:d.c[0]+1.5*e[0]+i*t[0]+(j-0.5)*w[0],y:d.c[1]+1.5*e[1]+i*t[1]+(j-0.5)*w[1]})}
  return P}
-function sideW(d,B){let best=null;for(let ad=65;ad<=115;ad+=5){const a=ad*Math.PI/180;for(let li=0;li<8;li++){const L=(0.3+0.1*li)*d.s;const w=[Math.cos(a)*L,Math.sin(a)*L];
+function sideW(d,B){let best=null;for(let ad=65;ad<=115;ad+=5){const a=ad*Math.PI/180;for(let li=0;li<(O.lmax!=null?O.lmax:8);li++){const L=(0.3+0.1*li)*d.s;const w=[Math.cos(a)*L,Math.sin(a)*L];
   const pts=points(d,w).filter(p=>p.f!=='U');let sc=0;const th=0.3*Math.min(d.s,L*1.5);if(B.length)for(const p of pts){let m=1e9;for(const b of B){const q=Math.hypot(b.x-p.x,b.y-p.y);if(q<m)m=q}if(m<th)sc++}
   sc-=0.01*Math.abs(ad-90)/5;if(!best||sc>best[0])best=[sc,w]}}return best[1]}
 function nearCol(p,B,s){let m=1e9,c=null;for(const b of B){const q=Math.hypot(b.x-p.x,b.y-p.y);if(q<m){m=q;c=b.c}}return m<0.3*s?c:null}
@@ -191,7 +191,37 @@ function nearCol(p,B,s){let m=1e9,c=null;for(const b of B){const q=Math.hypot(b.
 function track(Bs){const C={};Bs.forEach((B,f)=>{if(B)C[f]=cands(B)});const path=viterbi(C);const out={};
  for(const f in path){const d=path[f],B=Bs[f]||[];const w=sideW(d,B);const pts=points(d,w).map(p=>({f:p.f,x:p.x,y:p.y,c:nearCol(p,B,d.s)}));out[f]={c:d.c,u:d.u,v:d.v,s:d.s,n:d.n,err:d.err,pts}}
  return out}
-g.G3={palette,blobs,cands,viterbi,track,points,opt:O};
+
+// --- Nacht 2 Phase 1: Fusion (grid3-Flecken + Engine-Logo-Gitter + ruhender Hintergrund + weiße Oberseite) ---
+// Q = {w,h,s:4,F:[Uint8Array RGB je Frame, Viertelauflösung]}, EP = Engine-Pfad (TR.finish()). Ergebnis wie track().
+const FO={bgw:0.6,bt:22,need:7,bon:0.5,lam:2,cap:2,lvmin:0.4,engn:3,eks:[1,1.12,1.25],snr:0.45,snmin:5,K:30,wth:0.5};
+function lsq(G,P){return lstsq3(G,P)}
+function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=Bs.length;
+ const ks=[];for(let k=0;k<n;k+=3)if(Q.F[k])ks.push(k);const med=new Uint8Array(W*H*3);const tmp=new Uint8Array(ks.length);
+ for(let p=0;p<W*H*3;p++){for(let t=0;t<ks.length;t++)tmp[t]=Q.F[ks[t]][p];const a=Array.from(tmp).sort((x,y)=>x-y);med[p]=a[a.length>>1]}
+ const smp=(k,x,y,r,fn)=>{const px=Q.F[k];let m=0,c=0;const st=Math.max(1,S/2);for(let dy=-r;dy<=r;dy+=st)for(let dx=-r;dx<=r;dx+=st){const X=Math.round((x+dx)/S),Y=Math.round((y+dy)/S);m++;if(X<0||Y<0||X>=W||Y>=H){c+=fn(-1);continue}c+=fn((Y*W+X)*3,px)}return c/m};
+ const isBg=(k,x,y,r)=>smp(k,x,y,r,(i,px)=>i<0?1:(Math.abs(px[i]-med[i])<o.bt&&Math.abs(px[i+1]-med[i+1])<o.bt&&Math.abs(px[i+2]-med[i+2])<o.bt?1:0))>0.6;
+ const white=(k,x,y,r)=>smp(k,x,y,r,(i,px)=>{if(i<0)return 0;const R=px[i],G=px[i+1],B=px[i+2];const mx=Math.max(R,G,B),mn=Math.min(R,G,B);return mx>150&&(mx-mn)<0.28*mx?1:0});
+ const cnt=(d,B)=>{let k=0;for(const i of [-1,0,1])for(const j of [-1,0,1]){const x=d.c[0]+i*d.u[0]+j*d.v[0],y=d.c[1]+i*d.u[1]+j*d.v[1];for(const q of B)if(Math.hypot(q.x-x,q.y-y)<0.3*d.s){k++;break}}return k};
+ function upC(d,B,f){const ax=[d.u,[-d.u[0],-d.u[1]],d.v,[-d.v[0],-d.v[1]]];const e=ax.slice().sort((a,b)=>a[1]-b[1])[0];if(e[1]>-0.5*Math.hypot(...e))return [];const isU=(e===ax[0]||e===ax[1]);const res=[];
+  for(const k of [1,0.8,0.65]){const c=[d.c[0]+1.5*e[0]+1.5*e[0]*k,d.c[1]+1.5*e[1]+1.5*e[1]*k];const uu=isU?[d.u[0]*k,d.u[1]*k]:d.u,vv=isU?d.v:[d.v[0]*k,d.v[1]*k];let m=0;
+   for(const i of [-1,0,1])for(const j of [-1,0,1]){const x=c[0]+i*uu[0]+j*vv[0],y=c[1]+i*uu[1]+j*vv[1];let hit=false;for(const q of B)if(Math.hypot(q.x-x,q.y-y)<0.3*d.s){hit=true;break}if(hit||white(f,x,y,Math.max(2,Math.round(0.18*d.s)))>o.wth)m++}
+   if(m>=o.need)res.push({c,u:uu,v:vv,s:Math.sqrt(Math.hypot(...uu)*Math.hypot(...vv)),n:Math.min(9,d.n+o.bon),err:d.err,out:d.out||0})}return res}
+ function snap(d,B){let g=d;for(let it=0;it<3;it++){const G=[],P=[];for(const i of [-1,0,1])for(const j of [-1,0,1]){const x=g.c[0]+i*g.u[0]+j*g.v[0],y=g.c[1]+i*g.u[1]+j*g.v[1];let bm=1e9,bq=null;for(const q of B){const t=Math.hypot(q.x-x,q.y-y);if(t<bm){bm=t;bq=q}}if(bq&&bm<o.snr*g.s){G.push([1,i,j]);P.push([bq.x,bq.y])}}
+  if(G.length<o.snmin)return it?g:null;const A=lsq(G,P);if(!A)return it?g:null;const s=Math.sqrt(Math.hypot(...A[1])*Math.hypot(...A[2]));if(!(s>0.6*d.s&&s<1.6*d.s))return it?g:null;g={c:A[0],u:A[1],v:A[2],s,err:0,out:0};g.n=cnt(g,B)}return g}
+ const C={};
+ Bs.forEach((B,f)=>{if(!B||!Q.F[f])return;let cs=cands(B);const ex=[];for(const d of cs.slice(0,o.K))for(const u of upC(d,B,f))ex.push(u);
+  const ep=EP&&EP[f];const hasL=ep&&(ep.lv||0)>=o.lvmin;
+  if(hasL)for(const k of o.eks){const e={c:[ep.cx,ep.cy],u:[ep.ux*k,ep.uy*k],v:[ep.vx*k,ep.vy*k],s:ep.sp*k,err:0,out:0};e.n=Math.max(cnt(e,B),o.engn*(ep.q||0));ex.push(e);const r=snap(e,B);if(r)ex.push(r)}
+  cs=cs.concat(ex);
+  for(const d of cs){let nb=0;for(const i of [-1,0,1])for(const j of [-1,0,1])if(isBg(f,d.c[0]+i*d.u[0]+j*d.v[0],d.c[1]+i*d.u[1]+j*d.v[1],Math.max(2,Math.round(0.2*d.s))))nb++;
+   d.n=d.n-o.bgw*nb;if(hasL)d.n-=o.lam*Math.min(Math.hypot(d.c[0]-ep.cx,d.c[1]-ep.cy)/d.s,o.cap)}C[f]=cs});
+ const path=viterbi(C);const out={};
+ for(const f in path){const d=path[f],B=Bs[f]||[];const w=sideW(d,B);const pts=points(d,w).map(p=>({f:p.f,x:p.x,y:p.y,c:nearCol(p,B,d.s)}));out[f]={c:d.c,u:d.u,v:d.v,s:d.s,n:d.n,err:d.err,pts}}
+ return out}
+// Viertelauflösung RGB eines Frames für fuse
+function quarter(px,w,h,S){S=S||4;const W=Math.floor(w/S),H=Math.floor(h/S),q=new Uint8Array(W*H*3);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((y*S)*w+x*S)*4,j=(y*W+x)*3;q[j]=px[i];q[j+1]=px[i+1];q[j+2]=px[i+2]}return {q,W,H}}
+g.G3={palette,blobs,cands,viterbi,track,points,fuse,quarter,opt:O,fopt:FO};
 })(typeof self!=='undefined'?self:(typeof globalThis!=='undefined'?globalThis:this));
 /* NOBTIME Reconstruct Engine v1
    Laeuft im Web Worker und in Node. Keine Abhaengigkeiten.
@@ -540,7 +570,8 @@ class Tracker{
   this.sp=face.sp;const G=gray(endPx,w,h,this.f);const r=face.sp*0.42/this.f;this.T=makeTemplates(G,face.cx/this.f,face.cy/this.f,r);if(this.opt.logoK){this.TK=this.opt.logoK.map(k=>makeTemplates(G,face.cx/this.f,face.cy/this.f,r,k));this.kRun=1}
   // Hat die Mitte ein Logo? (Kontrast in der Mitte)
   this.logo=this.T[0].sd/Math.sqrt(this.T[0].pts.length)>9;return face}
- frame(px,t){const {w,h,f}=this;if(this.g3B){let B=null;try{B=G3.blobs(px,w,h,this.g3C)}catch(e){}this.g3B.push(B)}const cm=classify(px,w,h,this.opt.th);if(this.act)for(let p=0;p<w*h;p++)if(!this.act[p]||this.stat[p])cm[p]=-1;
+ frame(px,t){const {w,h,f}=this;if(this.g3B){let B=null;try{B=G3.blobs(px,w,h,this.g3C)}catch(e){}this.g3B.push(B);if(this.opt.fuse!==false&&G3.fuse){try{const r=G3.quarter(px,w,h,2);this.g3Q=this.g3Q||{w:r.W,h:r.H,s:2,F:[]};this.g3Q.F.push(r.q)}catch(e){}}}const cm=classify(px,w,h,this.opt.th);if(this.act)for(let p=0;p<w*h;p++)if(!this.act[p]||this.stat[p])cm[p]=-1;
+  if(this.g3B&&this.opt.keepCm){const W2=w>>1,H2=h>>1,c2=new Int8Array(W2*H2);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++)c2[y*W2+x]=cm[(2*y)*w+2*x];(this.cms||(this.cms=[])).push(c2)}
   const G=gray(px,w,h,f);const peaks=[];
   if(this.logo){ // Logo-Suche: im Fenster um die letzten Kandidaten, sonst im aktiven Bereich
    const prev=this.cands.length?this.cands[this.cands.length-1]:[];const wins=[];
@@ -616,12 +647,29 @@ function beamReadings(reads,start,opt,progress){ // reads: [{cells,q}] pro Frame
 function obsScoreU(s,ob,XP){XP=XP||1.6; // oben liegende Seite (Position U), 4 Drehungen
  let best=-1e9;for(let r=0;r<4;r++){let m=0,x=0;const R=ROTG[r];for(let i=0;i<9;i++){const o=ob.cells[i];if(o===-2){const f=FACECLS[s[R[i]]];if(f===0||f===5)m+=0.4;else x+=0.6;continue}if(o<0)continue;if(FACECLS[s[R[i]]]===o)m++;else x++}const v=m-XP*x;if(v>best)best=v}return best}
 const facelets2=s=>[...s].map(v=>COLS[v]).join('');
+// Plan Tracking Stunde 5: Lesungen der Oberseite aus den grid3-Punkten (Farbe je Sticker) statt/zusätzlich zum Gitter
+function g3Cells(d){const cr=d.u[0]*d.v[1]-d.u[1]*d.v[0];const top=d.pts.filter(p=>p.f==='U');const out=new Array(9).fill(-1);if(top.length!==9)return out;
+ for(let r=0;r<3;r++)for(let c=0;c<3;c++){const p=cr>0?top[c*3+r]:top[r*3+c];out[r*3+c]=p.c&&CLS[p.c]!=null?CLS[p.c]:-1}return out}
+function g3Grid(d){const cr=d.u[0]*d.v[1]-d.u[1]*d.v[0];const u=cr>0?d.u:d.v,v=cr>0?d.v:d.u;return {cx:d.c[0],cy:d.c[1],ux:u[0],uy:u[1],vx:v[0],vy:v[1]}}
+function g3Reads(reads,path,D,mode,cms,w,h){const out=reads.slice();const QM=0.6;
+ if(mode==='cm'||mode==='cmb'||mode==='cmf'||mode==='cmn'){if(!cms)return out;const W2=w>>1,H2=h>>1;
+  for(let k=0;k<reads.length;k++){const d=D[k];if(!d||!cms[k])continue;const g=g3Grid(d);const r=cellRead(cms[k],W2,H2,g.cx/2,g.cy/2,g.ux/2,g.uy/2,g.vx/2,g.vy/2);
+   if(mode==='cm'||!reads[k]||(mode==='cmb'&&r.score>=reads[k].q)||(mode==='cmf'&&reads[k].q<0.55&&r.score>=0.55)||(mode==='cmn'&&path[k]&&Math.hypot(path[k].cx-d.c[0],path[k].cy-d.c[1])<0.5*d.s))out[k]={cells:r.cells,q:r.score}}return out}
+ for(let k=0;k<reads.length;k++){const d=D[k];if(!d)continue;const gc=g3Cells(d);const ng=gc.filter(c=>c>=0).length;if(ng<5)continue;const r=reads[k],p=path[k];
+  const near=p&&Math.hypot(p.cx-d.c[0],p.cy-d.c[1])<0.5*d.s;
+  if(mode==='rep'||!r||!near){if(mode==='rep'||!r||(r.q<QM)||mode==='pref'){out[k]={cells:gc,q:1};continue}continue}
+  // mix: gleiche Lage -> Zellen zusammenführen
+  const cells=r.cells.map((c,i)=>{const g=gc[i];if(g<0)return c;if(c===g)return c;if(c===-1)return g;if(c===-2)return (g===0||g===5)?g:-2;return mode==='mixg'?g:-1});out[k]={cells,q:Math.max(r.q,0.6)}}
+ return out}
 function finishRun(TR,times,scramble,opt,progress){
- const path=TR.finish();const reads=path.map(p=>p?{cells:p.cells,q:p.q}:null);
+ const path=TR.finish();let reads=path.map(p=>p?{cells:p.cells,q:p.q}:null);
  const track=path.map((p,i)=>p?{t:times[i],cx:p.cx,cy:p.cy,ux:p.ux,uy:p.uy,vx:p.vx,vy:p.vy,q:p.q,cells:p.cells}:{t:times[i]});
- if(TR.g3B){try{const D=G3.track(TR.g3B);for(const f in D){const e=track[+f];if(e)e.pts=D[f].pts.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.f==='U'?1:0,p.c||''])}}catch(e){}}
+ let D3=opt.g3D||null;if(!D3&&TR.g3B){if(TR.g3Q&&TR.g3Q.F.length===TR.g3B.length){try{D3=G3.fuse(TR.g3B,path,TR.g3Q)}catch(e){D3=null}TR.g3Q=null} /* Nacht 2 Phase 1: Fusion */
+  if(!D3){try{D3=G3.track(TR.g3B)}catch(e){D3=null}}}
+ if(D3){for(const f in D3){const e=track[+f];if(e)e.pts=D3[f].pts.map(p=>[Math.round(p.x*10)/10,Math.round(p.y*10)/10,p.f==='U'?1:0,p.c||''])}}
+ const reads0=reads;if(D3&&opt.g3r)reads=g3Reads(reads,path,D3,opt.g3r,opt.g3cms||TR.cms,TR.w||opt.w,TR.h||opt.h);
  // Start/Ende: erste und letzte Bewegung des Gitters bzw. der Lesung
- let s0=0,e0=reads.length-1;const chg=k=>reads[k]&&reads[k-1]&&reads[k].cells.some((c,i)=>c>=0&&reads[k-1].cells[i]>=0&&c!==reads[k-1].cells[i]);
+ let s0=0,e0=reads.length-1;const chg=k=>reads0[k]&&reads0[k-1]&&reads0[k].cells.some((c,i)=>c>=0&&reads0[k-1].cells[i]>=0&&c!==reads0[k-1].cells[i]);
  for(let k=1;k<reads.length-2;k++)if(chg(k)&&chg(k+1)){s0=Math.max(0,k-1);break}
  for(let k=reads.length-1;k>s0;k--)if(chg(k)){e0=k;break}
  const base={track,start:times[s0],end:times[e0],coverage:path.filter(p=>p&&p.q>=0.55).length/path.length,endFace:!!TR.end,logo:!!TR.logo};
@@ -720,7 +768,7 @@ function solveBidirectional(reads,scramble,opt,progress){
  const mv=mid.map((m,i)=>({m,k:Math.min(kJoin,k0+Math.floor((i+1)*span/(mid.length+1)))})).concat(J.c.mv);
  return {ok:true,mv,ori:J.pre,kJoin,start}}
 
-const API={hueCal,cellRead,gridAt,solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
+const API={_g3Reads:g3Reads,hueCal,cellRead,gridAt,solveBidirectional,backBeam,roundTrack,agreement,solveReads,statesAtFrames,facePat,FACECLS,Tracker,finishRun,beamReadings,reconstruct,apply,applySeq,solved,isSolved,invSeq,MOVES,FACES,COLS,classify,estimateSp,segment,merge,setAlgs:a=>{ALGS=a},facelets:s=>[...s].map(v=>COLS[v]).join('')};
 if(typeof module!=='undefined')module.exports=API;else root.ReconEngine=API;
 if(typeof self!=='undefined'&&typeof window==='undefined'&&typeof importScripts==='function'){
  let TR=null,times=[],t0=0;

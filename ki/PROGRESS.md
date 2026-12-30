@@ -13,7 +13,7 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 - Phase 4 Layer-Bewegung: noch kein Werkzeug (Ziel 90 % Züge zur richtigen Zeit). Nicht erfüllt.
 - Phase 5 Farben an den Punkten: Lesungen Oberseite richtig t3 0.650, s1 0.342 (treads.js). Nicht erfüllt.
 - Phase 6 Züge: oben_exakt t3 0.431, s1 0.139; kein Video gelöst. Nicht erfüllt.
-- Phase 7 App: v289 live (Punkte je Sticker, Schalter Punkte).
+- Phase 7 App: v289 live (Punkte je Sticker, Schalter Punkte). Seit 01:20 v290 (Phase-1-Fusion).
 
 ### Aufgabenliste nach Phasen
 - P1: (a) Hintergrund (ruhende Matte/Schriftzug) als Strafe, (b) Nachbarseite oberhalb als Kandidat (weiße Oberseite ohne Flecken, t3 36-90), (c) Logo-Anker der Engine gegen Versatz um 1 Sticker (s1), (d) gelöste einfarbige Seite am Ende als Kandidat (t1 122-131, keine Fugenflecken), (e) Vorhersage bei Verdeckung (markiert pred), (f) zweiseitiges Verfolgen (vorwärts/rückwärts, Übereinstimmung = sicher), (g) Lage als Würfel (Ecke + 3 Kanten), (h) mehr Labels (t1 Solve, s1 Ende), (i) gelernter Lage-Bewerter auf echten Bildern.
@@ -26,6 +26,28 @@ Ergebnisse unten eintragen, neue Aufgaben ergänzen, committen und pushen (nur `
 
 ### Log Nacht 2
 - 00:47 Start Stunde 1. Ausgangswerte oben. Flecken je Video zwischengespeichert (`code/p1/mkblobs.js`), Verfolgung darauf in Sekunden (`code/p1/runtrk.js`).
+- 01:20 Stunde 1 Ende: Phase 1 t3 0.516 -> 0.710 (daneben 8 -> 0), s1 0.623 -> 0.667 (4/2 gleich), t1 0.733 -> 0.800 (1 gleich); Punkte überall besser. App v290 gepusht. Nächste Aufgaben Phase 1 (in dieser Reihenfolge): (1) Logo-Anker in s1 105-118 (Engine-Logo mit logoK in mehreren Größen; Lauf `OPT='{"logoK":[1,1.15,1.3,1.5]}' node code/p1/cachetrk_opt.js s1 ...` abgebrochen, neu starten, ca. 8 min je Video), (2) gelöste einfarbige Seite am Ende als Kandidat (Engine-Endlage TR.end in fuse, rückwärts solange Bild gleich), (3) Gitter auf weißer Oberseite: Größe/Winkel aus den Fugen statt aus dem Engine-Gitter, (4) zweiseitiges Verfolgen (Viterbi vorwärts/rückwärts getrennt bewerten, Übereinstimmung = sicher, sonst pred), (5) Labels: s1-Ende 140-172 und t1-Solve ergänzen (Phase-1-Abnahme verlangt alle gelabelten Frames).
+- 01:10 Stunde 1 (Phase 1, Würfel verfolgen): Fusion `G3.fuse` in grid3.js (Prototyp `code/p1/ftrack.js`, Node-Test der App-Version `code/p1/ftq.js`).
+
+### Phase 1 – Messungen Stunde 1 (tcube.js: Mitte < 0.3 | daneben >= 1.5 | fehlt | mittl. Fehler; Labels t3 31, s1 69, t1 15 Frames)
+Ursachen gesehen (Bilder `labels/p1_t3_seitenfehler_n2.jpg`, `labels/p1_s1_versatz_n2.jpg`): (1) t3 36-90 weiße Oberseite ohne Flecken -> Gitter rastet auf der bunten Vorderseite ein (1.6-2.7 daneben); (2) s1 oft genau 1 Sticker versetzt (Logo-Mitte liefert keinen Fleck); (3) s1 101/114/160 Gitter auf dem weißen Schriftzug BANANENNOB der Matte, 160 sogar neben dem gelösten Würfel; (4) t1 Ende: gelöste einfarbige rote Seite ohne Fugenflecken.
+| Variante | t3 | s1 | t1 |
+|---|---|---|---|
+| v289 grid3 (Ausgang) | 0.516 / 8 / 0 / 0.80 | 0.623 / 4 / 2 / 0.45 | 0.733 / 1 / 0 / 0.42 |
+| Weiß-Zellen zählen überall (wtrack) | 0.129 / 6 | 0.029 / 62 | 0.200 / 4 | -> verworfen (Schriftzug, Hände) |
+| Logo-Weiß-Bonus | 0.484 | 0.580 | 0.733 | -> verworfen: Logo-Mitte ist nicht weiß (dunkler Aufdruck) |
+| Zeitlicher Median-Filter (smooth.js) | 0.516 / 8 | 0.623 / 2 / 2 / 0.38 | 0.733 / 1 | kaum Wirkung |
+| Oben-Nachbarseite als Kandidat (utrack) | 0.548 / 6 | 0.580 / 9 | 0.733 / 1 | s1 schlechter (Schriftzug) |
+| Hintergrund-Median-Strafe 0.6 (btrack) | 0.516 / 8 | 0.623 / 4 / 2 / 0.43 | 0.800 / 1 / 0 / 0.37 | Gitter auf Hintergrund t1 13 -> 2 Frames |
+| Hintergrund + Oben-Kandidat | 0.548 / 6 | 0.623 / 4 | 0.800 / 1 | s1 101/114/160 jetzt auf dem Würfel |
+| Engine-Pfad allein (Logo-Anker, cachetrk) | 0.452 / 0 / 0 / 0.41 | 0.188 / 9 / 0 / 0.87 | 0.533 / 0 / 0 / 0.25 | nie weit daneben in t3, aber ungenau |
+| Fusion (+ Engine-Gitter mit Logo, Abstand zur Logo-Mitte als Strafe, eingerastet an Flecken) | 0.645 / 0 / 0 / 0.31 | 0.652 / 4 / 2 / 0.42 | 0.800 / 1 / 0 / 0.37 |
+| + Engine-Gitter in 3 Größen (1, 1.12, 1.25) = **G3.fuse** | **0.710 / 0 / 0 / 0.26** | **0.667 / 4 / 2 / 0.42** | **0.800 / 1 / 0 / 0.37** |
+| G3.fuse mit Viertelauflösung (Speicher) | 0.710 / 1 | 0.652 / 6 | 0.800 / 1 | s1 schlechter -> halbe Auflösung genommen |
+- Punkte (tstick, Oberseite alle 9 < 0.3 | Punkte < 0.3 | mittl. Fehler), v289 -> G3.fuse: t3 0.419 | 0.470 | 0.85 -> 0.516 | 0.609 | 0.35; s1 0.493 | 0.607 | 0.61 -> 0.507 | 0.634 | 0.58; t1 0.600 | 0.681 | 0.44 -> 0.600 | 0.704 | 0.42. Seiten t3 Punkte 0.179 -> 0.395.
+- Ausprobiert ohne Gewinn: verschobene Kandidaten +-1 Sticker (s1 105-118 werden falsch gewählt), Vorhersage fehlender Frames aus Nachbarn (die 2 s1-Frames 109/112 liegen dann daneben statt zu fehlen; Option `fill`, aus).
+- App v290 (01:20): G3.fuse in der Engine (Frames in halber Auflösung im Worker gespeichert, Fusion in finishRun, Rückfall G3.track). Wie in der App gemessen (tdots.js, 24 Proben, cal): t3 0.710 / 0 / 0 / 0.26, s1 0.667 / 4 / 2 / 0.42, t1 0.800 / 1 / 0 / 0.37 = gleich wie Prototyp; Frames mit Punkten t3 123/123 (vorher 121), s1 171/173; Züge unverändert (t3 fit 0.47 / 29 Züge, s1 0.41 / 46, t1 0.38 / 89). Browser-Test google-chrome (Worker recon-engine.js?v=6, t3): 123/123 Frames mit Punkten, Mitte 0.710 / 0 daneben, 29 Züge, 147 s, gleich wie Node. Syntax-Check aller Scripts ok. Seitenfehler "0" beim Laden besteht schon in v289 (gesperrte externe Quellen in der Testumgebung). Kontrollbilder `labels/p1_t3_app_v290.jpg`, `labels/p1_s1_app_v290.jpg` (rot = Punkte Oberseite, magenta = Seitenpunkte, grünes X = Label-Mitte).
+- Phase 1 ist damit NICHT erfüllt (Ziel 0.95 und 0 daneben). Rest: s1 105-118 (Engine findet dort kein Logo -> kein Anker; Versatz 1 Sticker), s1 12/39/40 (Inspektion/Drehung), t3 Gitter auf der weißen Oberseite zu klein/gedreht, t1 Ende 131 (gelöste Seite).
 
 ## Morgen-Bericht (29.12.2026, Stand 07:35)
 Ehrlicher Stand: Kein Video wird bisher fehlerfrei rekonstruiert. Die App läuft weiter mit Build v287 (admin-only Reconstruct, Engine + det_real_v1); heute Nacht wurde nichts Neues ausgeliefert, weil keine Änderung im ganzen Lauf über alle Videos messbar besser war.
