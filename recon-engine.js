@@ -194,7 +194,7 @@ function track(Bs){const C={};Bs.forEach((B,f)=>{if(B)C[f]=cands(B)});const path
 
 // --- Nacht 2 Phase 1: Fusion (grid3-Flecken + Engine-Logo-Gitter + ruhender Hintergrund + weiße Oberseite) ---
 // Q = {w,h,s:4,F:[Uint8Array RGB je Frame, Viertelauflösung]}, EP = Engine-Pfad (TR.finish()). Ergebnis wie track().
-const FO={bgw:0.6,bt:22,need:7,bon:0.5,lam:2,cap:2,lvmin:0.4,engn:3,eks:[1,1.12,1.25],snr:0.45,snmin:5,K:30,wth:0.5,uni:5,uq:0.9,ucen:2.5,uct:60,op:2,oag:0.6};
+const FO={bgw:0.6,bt:22,need:7,bon:0.5,lam:2,cap:2,lvmin:0.4,engn:3,eks:[1,1.12,1.25],snr:0.45,snmin:5,K:30,wth:0.5,uni:5,uq:0.9,ucen:2.5,uct:60,op:2,oag:0.6,lc:1,lrad:0.6,lrad2:0.8,lrw:0.48,lrp:0.35,lwi:0.35,lrmax:0.08,lwp:6,lwc:2,lminp:0.08,lminp2:0.15,lminw:0.45};
 function lsq(G,P){return lstsq3(G,P)}
 function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=Bs.length;
  const ks=[];for(let k=0;k<n;k+=3)if(Q.F[k])ks.push(k);const med=new Uint8Array(W*H*3);const tmp=new Uint8Array(ks.length);
@@ -227,10 +227,27 @@ function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=
  if(o.op){const ks=Object.keys(out).map(Number).sort((a,b)=>a-b);const src=Object.assign({},out);for(let t=1;t<ks.length-1;t++){const f=ks[t],p=ks[t-1],q=ks[t+1];if(q-p>4)continue;const A=src[p],B=src[q],Cc=src[f];const s=Math.min(A.s,B.s);
   if(Math.hypot(A.c[0]-B.c[0],A.c[1]-B.c[1])/s>o.oag*(q-p))continue;const k=(f-p)/(q-p);const ic=[A.c[0]+(B.c[0]-A.c[0])*k,A.c[1]+(B.c[1]-A.c[1])*k];if(Math.hypot(Cc.c[0]-ic[0],Cc.c[1]-ic[1])/s<o.op)continue;
   const dx=ic[0]-A.c[0],dy=ic[1]-A.c[1];out[f]={c:ic,u:A.u,v:A.v,s:A.s+(B.s-A.s)*k,n:0,err:0,pred:1,pts:A.pts.map(P=>({f:P.f,x:P.x+dx,y:P.y+dy,c:null}))}}}
+ if(o.lc)logoCap(out,EP,Q,o);
+ return out}
+
+// Nacht 2 Stunde 3: Logo-Kappe als Anker. Mitte der Oberseite auf die weiße Kappe mit blauem Aufdruck setzen (Suche im Umkreis lrad*s, mit Engine-Logo lv,
+// sonst lrad2*s), ganzes Gitter verschieben. Aufdruck darf den Ring um die Kappe nicht berühren (sonst blauer Nachbarsticker). Q in Auflösung 1/Q.s.
+function logoCap(out,EP,Q,o){const S=Q.s,W=Q.w,H=Q.h;const cls=(R,G,B)=>{const mx=Math.max(R,G,B),mn=Math.min(R,G,B);if(B>140&&B-R>50&&B-G>15&&R<170)return 1;if(mx>150&&mx-mn<0.3*mx)return 2;return 0};
+ for(const k in out){const f=+k,t=out[k],e=EP&&EP[f];if(t.pred||!Q.F[f])continue;const hasL=e&&(e.lv||0)>=o.lvmin;const s=t.s/S,px=Q.F[f];
+  const R=Math.ceil((hasL?o.lrad:o.lrad2)*s),rw=o.lrw*s,rp=o.lrp*s,x0=Math.round(t.c[0]/S),y0=Math.round(t.c[1]/S),M=Math.ceil(R+rw+1),Wd=2*M+1,K=new Int8Array(Wd*Wd).fill(-1);
+  for(let y=-M;y<=M;y++)for(let x=-M;x<=M;x++){const X=x0+x,Y=y0+y;if(X<0||Y<0||X>=W||Y>=H)continue;const i=(Y*W+X)*3;K[(y+M)*Wd+x+M]=cls(px[i],px[i+1],px[i+2])}
+  const st=Math.max(1,Math.round(2/S)),rc=Math.ceil(rw);let best=null;
+  for(let cy=-R;cy<=R;cy+=st)for(let cx=-R;cx<=R;cx+=st){if(cx*cx+cy*cy>R*R)continue;let np=0,nw=0,no=0,n=0,ni=0,nwi=0,nr=0,npr=0;
+   for(let y=-rc;y<=rc;y+=st)for(let x=-rc;x<=rc;x+=st){const d=x*x+y*y;if(d>rw*rw)continue;const c=K[(cy+y+M)*Wd+cx+x+M];if(c<0)continue;n++;
+    if(d<=rp*rp){ni++;if(c===2)nwi++}else{nr++;if(c===1)npr++}if(c===1&&d<=rp*rp)np++;else if(c===2)nw++;else no++}
+   if(!n||!ni||nwi/ni<o.lwi||(nr&&npr/nr>o.lrmax))continue;const sc=o.lwp*np/n+nw/n-o.lwc*no/n;if(!best||sc>best.sc)best={sc,cx,cy,p:np/n,w:nw/n}}
+  if(!best||best.p<(hasL?o.lminp:o.lminp2)||best.w<o.lminw)continue;
+  let sx=0,sy=0,sn=0;const rq=Math.ceil(rp);for(let y=-rq;y<=rq;y++)for(let x=-rq;x<=rq;x++){if(x*x+y*y>rp*rp)continue;if(K[(best.cy+y+M)*Wd+best.cx+x+M]===1){sx+=best.cx+x;sy+=best.cy+y;sn++}}
+  const nx=(x0+(sn?sx/sn:best.cx))*S,ny=(y0+(sn?sy/sn:best.cy))*S,dx=nx-t.c[0],dy=ny-t.c[1];t.c=[nx,ny];t.pts=t.pts.map(p=>Object.assign({},p,{x:p.x+dx,y:p.y+dy}));t.cap=1}
  return out}
 // Viertelauflösung RGB eines Frames für fuse
 function quarter(px,w,h,S){S=S||4;const W=Math.floor(w/S),H=Math.floor(h/S),q=new Uint8Array(W*H*3);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((y*S)*w+x*S)*4,j=(y*W+x)*3;q[j]=px[i];q[j+1]=px[i+1];q[j+2]=px[i+2]}return {q,W,H}}
-g.G3={palette,blobs,cands,viterbi,track,points,fuse,quarter,opt:O,fopt:FO};
+g.G3={palette,blobs,cands,viterbi,track,points,fuse,logoCap,quarter,opt:O,fopt:FO};
 })(typeof self!=='undefined'?self:(typeof globalThis!=='undefined'?globalThis:this));
 /* NOBTIME Reconstruct Engine v1
    Laeuft im Web Worker und in Node. Keine Abhaengigkeiten.
