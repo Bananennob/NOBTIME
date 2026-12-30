@@ -142,7 +142,7 @@ function track(Bs){const C={};Bs.forEach((B,f)=>{if(B)C[f]=cands(B)});const path
 
 // --- Nacht 2 Phase 1: Fusion (grid3-Flecken + Engine-Logo-Gitter + ruhender Hintergrund + weiße Oberseite) ---
 // Q = {w,h,s:4,F:[Uint8Array RGB je Frame, Viertelauflösung]}, EP = Engine-Pfad (TR.finish()). Ergebnis wie track().
-const FO={bgw:0.6,bt:22,need:7,bon:0.5,lam:2,cap:2,lvmin:0.4,engn:3,eks:[1,1.12,1.25],snr:0.45,snmin:5,K:30,wth:0.5,uni:5,uq:0.9,ucen:2.5,uct:60,op:2,oag:0.6,lc:1,lrad:0.6,lrad2:0.8,lrw:0.48,lrp:0.35,lwi:0.35,lrmax:0.08,lwp:6,lwc:2,lminp:0.08,lminp2:0.15,lminw:0.45};
+const FO={bgw:0.6,bt:22,need:7,bon:0.5,lam:2,cap:2,lvmin:0.4,engn:3,eks:[1,1.12,1.25],snr:0.45,snmin:5,K:30,wth:0.5,uni:5,uq:0.9,ucen:2.5,uct:60,op:2,oag:0.6,lc:1,lrad:0.6,lrad2:0.8,lrw:0.48,lrp:0.35,lwi:0.35,lrmax:0.08,lwp:6,lwc:2,lminp:0.08,lminp2:0.15,lminw:0.45,nlf:0,wr:0,ltx:0,ltb:0.3,ltl:150,ltm:0.6,lt0:1,ltr:1.2,ltw:0.9,ltk:0.7,lgr:0,lgn:6,lgp:0.15,lgw:0.5,lgmin:1,wrt:0.9,nlfn:8,nlfr:0.8,nlfo:1.3,nlfd:2.2};
 function lsq(G,P){return lstsq3(G,P)}
 function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=Bs.length;
  const ks=[];for(let k=0;k<n;k+=3)if(Q.F[k])ks.push(k);const med=new Uint8Array(W*H*3);const tmp=new Uint8Array(ks.length);
@@ -159,7 +159,12 @@ function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=
   if(G.length<o.snmin)return it?g:null;const A=lsq(G,P);if(!A)return it?g:null;const s=Math.sqrt(Math.hypot(...A[1])*Math.hypot(...A[2]));if(!(s>0.6*d.s&&s<1.6*d.s))return it?g:null;g={c:A[0],u:A[1],v:A[2],s,err:0,out:0};g.n=cnt(g,B)}return g}
  const C={};
  Bs.forEach((B,f)=>{if(!B||!Q.F[f])return;let cs=cands(B);const ex=[];for(const d of cs.slice(0,o.K))for(const u of upC(d,B,f))ex.push(u);
-  const ep=EP&&EP[f];const hasL=ep&&(ep.lv||0)>=o.lvmin;
+  const ep=EP&&EP[f];let hasL=ep&&(ep.lv||0)>=o.lvmin,hasP=hasL;
+  // Nacht 2 Stunde 4: Logo auf der Nachbarseite? Fast quadratisches volles Gitter mit Mittelfleck, Logo außerhalb davon -> keine Logo-Strafe
+  if(hasL&&o.nlf){for(const d of cs.slice(0,o.K)){if(d.n<o.nlfn)continue;const lu=Math.hypot(...d.u),lw=Math.hypot(...d.v);if(Math.min(lu,lw)/Math.max(lu,lw)<o.nlfr)continue;
+    let cb=false;for(const q of B)if(Math.hypot(q.x-d.c[0],q.y-d.c[1])<0.3*d.s){cb=true;break}if(!cb)continue;
+    const Mi=inv2(d.u[0],d.v[0],d.u[1],d.v[1]);if(!Mi)continue;const dx=ep.cx-d.c[0],dy=ep.cy-d.c[1];const a=Mi[0]*dx+Mi[1]*dy,b=Mi[2]*dx+Mi[3]*dy;
+    const m=Math.max(Math.abs(a),Math.abs(b));if(m>=o.nlfo&&m<=o.nlfd){hasP=false;if(o.nlf===2)hasL=false;if(Q.dbg)Q.dbg.push([f,+a.toFixed(2),+b.toFixed(2),d.n]);break}}}
   if(hasL)for(const k of o.eks){const e={c:[ep.cx,ep.cy],u:[ep.ux*k,ep.uy*k],v:[ep.vx*k,ep.vy*k],s:ep.sp*k,err:0,out:0};e.n=Math.max(cnt(e,B),o.engn*(ep.q||0));ex.push(e);const r=snap(e,B);if(r)ex.push(r)}
   if(o.uni&&ep&&!hasL&&ep.cells&&ep.cells.length===9&&ep.cells.every(c=>c===ep.cells[0])&&(ep.q||0)>=o.uq){const e={c:[ep.cx,ep.cy],u:[ep.ux,ep.uy],v:[ep.vx,ep.vy],s:ep.sp,err:0,out:0};e.n=o.uni;
    if(o.ucen){const px=Q.F[f];const X0=Math.round(ep.cx/S),Y0=Math.round(ep.cy/S),R=Math.round(o.ucen*ep.sp/S);const i0=(Y0*W+X0)*3;if(X0>=0&&Y0>=0&&X0<W&&Y0<H){const m=[px[i0],px[i0+1],px[i0+2]];let sx=0,sy=0,sn=0;
@@ -168,31 +173,43 @@ function fuse(Bs,EP,Q,o){o=Object.assign({},FO,o||{});const S=Q.s,W=Q.w,H=Q.h,n=
    ex.push(e)}
   cs=cs.concat(ex);
   for(const d of cs){let nb=0;for(const i of [-1,0,1])for(const j of [-1,0,1])if(isBg(f,d.c[0]+i*d.u[0]+j*d.v[0],d.c[1]+i*d.u[1]+j*d.v[1],Math.max(2,Math.round(0.2*d.s))))nb++;
-   d.n=d.n-o.bgw*nb;if(hasL)d.n-=o.lam*Math.min(Math.hypot(d.c[0]-ep.cx,d.c[1]-ep.cy)/d.s,o.cap)}C[f]=cs});
+   d.n=d.n-o.bgw*nb;if(o.wr){const lu=Math.hypot(...d.u),lw=Math.hypot(...d.v);d.n-=o.wr*Math.max(0,o.wrt-Math.min(lu,lw)/Math.max(lu,lw))}if(hasP)d.n-=o.lam*Math.min(Math.hypot(d.c[0]-ep.cx,d.c[1]-ep.cy)/d.s,o.cap)}C[f]=cs});
  const path=viterbi(C);const out={};
  for(const f in path){const d=path[f],B=Bs[f]||[];const w=sideW(d,B);const pts=points(d,w).map(p=>({f:p.f,x:p.x,y:p.y,c:nearCol(p,B,d.s)}));out[f]={c:d.c,u:d.u,v:d.v,s:d.s,n:d.n,err:d.err,pts}}
  // Stunde 2: Ausreißer (Mitte springt >= op Sticker weg, Nachbarn einig) -> aus Nachbarn vorhergesagt, markiert pred
  if(o.op){const ks=Object.keys(out).map(Number).sort((a,b)=>a-b);const src=Object.assign({},out);for(let t=1;t<ks.length-1;t++){const f=ks[t],p=ks[t-1],q=ks[t+1];if(q-p>4)continue;const A=src[p],B=src[q],Cc=src[f];const s=Math.min(A.s,B.s);
   if(Math.hypot(A.c[0]-B.c[0],A.c[1]-B.c[1])/s>o.oag*(q-p))continue;const k=(f-p)/(q-p);const ic=[A.c[0]+(B.c[0]-A.c[0])*k,A.c[1]+(B.c[1]-A.c[1])*k];if(Math.hypot(Cc.c[0]-ic[0],Cc.c[1]-ic[1])/s<o.op)continue;
   const dx=ic[0]-A.c[0],dy=ic[1]-A.c[1];out[f]={c:ic,u:A.u,v:A.v,s:A.s+(B.s-A.s)*k,n:0,err:0,pred:1,pts:A.pts.map(P=>({f:P.f,x:P.x+dx,y:P.y+dy,c:null}))}}}
- if(o.lc)logoCap(out,EP,Q,o);
+ if(o.lc){Q.med=med;Q.bt=o.bt;Q.Bs=Bs;logoCap(out,EP,Q,o)}
  return out}
 
 // Nacht 2 Stunde 3: Logo-Kappe als Anker. Mitte der Oberseite auf die weiße Kappe mit blauem Aufdruck setzen (Suche im Umkreis lrad*s, mit Engine-Logo lv,
 // sonst lrad2*s), ganzes Gitter verschieben. Aufdruck darf den Ring um die Kappe nicht berühren (sonst blauer Nachbarsticker). Q in Auflösung 1/Q.s.
 function logoCap(out,EP,Q,o){const S=Q.s,W=Q.w,H=Q.h;const cls=(R,G,B)=>{const mx=Math.max(R,G,B),mn=Math.min(R,G,B);if(B>140&&B-R>50&&B-G>15&&R<170)return 1;if(mx>150&&mx-mn<0.3*mx)return 2;return 0};
  for(const k in out){const f=+k,t=out[k],e=EP&&EP[f];if(t.pred||!Q.F[f])continue;const hasL=e&&(e.lv||0)>=o.lvmin;const s=t.s/S,px=Q.F[f];
-  const R=Math.ceil((hasL?o.lrad:o.lrad2)*s),rw=o.lrw*s,rp=o.lrp*s,x0=Math.round(t.c[0]/S),y0=Math.round(t.c[1]/S),M=Math.ceil(R+rw+1),Wd=2*M+1,K=new Int8Array(Wd*Wd).fill(-1);
+  for(const wide of o.lgr&&!(t.n>=o.lgn)?[0,1]:[0]){
+  const R=Math.ceil(wide?o.lgr*s:(hasL?o.lrad:o.lrad2)*s),rw=o.lrw*s,rp=o.lrp*s,x0=Math.round(t.c[0]/S),y0=Math.round(t.c[1]/S),M=Math.ceil(R+rw+1),Wd=2*M+1,K=new Int8Array(Wd*Wd).fill(-1);
   for(let y=-M;y<=M;y++)for(let x=-M;x<=M;x++){const X=x0+x,Y=y0+y;if(X<0||Y<0||X>=W||Y>=H)continue;const i=(Y*W+X)*3;K[(y+M)*Wd+x+M]=cls(px[i],px[i+1],px[i+2])}
   const st=Math.max(1,Math.round(2/S)),rc=Math.ceil(rw);let best=null;
   for(let cy=-R;cy<=R;cy+=st)for(let cx=-R;cx<=R;cx+=st){if(cx*cx+cy*cy>R*R)continue;let np=0,nw=0,no=0,n=0,ni=0,nwi=0,nr=0,npr=0;
    for(let y=-rc;y<=rc;y+=st)for(let x=-rc;x<=rc;x+=st){const d=x*x+y*y;if(d>rw*rw)continue;const c=K[(cy+y+M)*Wd+cx+x+M];if(c<0)continue;n++;
     if(d<=rp*rp){ni++;if(c===2)nwi++}else{nr++;if(c===1)npr++}if(c===1&&d<=rp*rp)np++;else if(c===2)nw++;else no++}
    if(!n||!ni||nwi/ni<o.lwi||(nr&&npr/nr>o.lrmax))continue;const sc=o.lwp*np/n+nw/n-o.lwc*no/n;if(!best||sc>best.sc)best={sc,cx,cy,p:np/n,w:nw/n}}
-  if(!best||best.p<(hasL?o.lminp:o.lminp2)||best.w<o.lminw)continue;
+  if(!best||best.p<(wide?o.lgp:hasL?o.lminp:o.lminp2)||best.w<(wide?o.lgw:o.lminw)){if(!wide&&o.ltx&&!(e&&e.cells&&e.cells[4]>=1)&&!(o.ltb&&(Q.Bs[f]||[]).some(q=>Math.hypot(q.x-t.c[0],q.y-t.c[1])<o.ltb*t.s))&&texCap(t,f,Q,o,s,x0,y0))break;continue}
+  if(wide){if(Math.hypot(best.cx,best.cy)<o.lgmin*s)continue;const md=Q.med;if(md){let nb=0,nn=0;const rr=Math.ceil(0.3*s);for(let y=-rr;y<=rr;y++)for(let x=-rr;x<=rr;x++){const X=x0+best.cx+x,Y=y0+best.cy+y;if(X<0||Y<0||X>=W||Y>=H)continue;const i=(Y*W+X)*3;nn++;if(Math.abs(px[i]-md[i])<Q.bt&&Math.abs(px[i+1]-md[i+1])<Q.bt&&Math.abs(px[i+2]-md[i+2])<Q.bt)nb++}if(nn&&nb/nn>0.5)continue}}
   let sx=0,sy=0,sn=0;const rq=Math.ceil(rp);for(let y=-rq;y<=rq;y++)for(let x=-rq;x<=rq;x++){if(x*x+y*y>rp*rp)continue;if(K[(best.cy+y+M)*Wd+best.cx+x+M]===1){sx+=best.cx+x;sy+=best.cy+y;sn++}}
-  const nx=(x0+(sn?sx/sn:best.cx))*S,ny=(y0+(sn?sy/sn:best.cy))*S,dx=nx-t.c[0],dy=ny-t.c[1];t.c=[nx,ny];t.pts=t.pts.map(p=>Object.assign({},p,{x:p.x+dx,y:p.y+dy}));t.cap=1}
+  const nx=(x0+(sn?sx/sn:best.cx))*S,ny=(y0+(sn?sy/sn:best.cy))*S,dx=nx-t.c[0],dy=ny-t.c[1];t.c=[nx,ny];t.pts=t.pts.map(p=>Object.assign({},p,{x:p.x+dx,y:p.y+dy}));t.cap=wide?2:1;break}}
  return out}
+// Nacht 2 Stunde 4: blasser Aufdruck (s1): Kappe = weiße Scheibe (r 0.28 Sticker) mit Helligkeits-Textur innen (Median - 10%-Quantil, /3 >= ltx),
+// weiße Sticker sind glatt. Suche im Umkreis ltr Sticker, Mitte = Schwerpunkt der Stellen mit Textur >= ltk*Maximum. Nicht auf ruhendem Hintergrund.
+function texCap(t,f,Q,o,s,x0,y0){const S=Q.s,W=Q.w,H=Q.h,px=Q.F[f],md=Q.med;const R=Math.ceil(o.ltr*s),ri=0.28*s,rc=Math.ceil(ri);const sc=[];let mx=0;
+ for(let cy=-R;cy<=R;cy++)for(let cx=-R;cx<=R;cx++){if(cx*cx+cy*cy>R*R)continue;const Ls=[];let nw=0,nb=0;
+  for(let y=-rc;y<=rc;y++)for(let x=-rc;x<=rc;x++){if(x*x+y*y>ri*ri)continue;const X=x0+cx+x,Y=y0+cy+y;if(X<0||Y<0||X>=W||Y>=H)continue;const i=(Y*W+X)*3,r=px[i],g=px[i+1],b=px[i+2];
+   const m=Math.max(r,g,b),n=Math.min(r,g,b);if(m>150&&m-n<0.3*m)nw++;Ls.push(r+g+b);if(md&&Math.abs(r-md[i])<Q.bt&&Math.abs(g-md[i+1])<Q.bt&&Math.abs(b-md[i+2])<Q.bt)nb++}
+  if(Ls.length<4||nw/Ls.length<o.ltw||nb/Ls.length>0.5)continue;Ls.sort((a,b)=>a-b);const lo=Ls[Math.floor(Ls.length*0.1)];if(lo/3<o.ltl)continue;const v=(Ls[Ls.length>>1]-lo)/3;if(v<o.ltx)continue;sc.push([cx,cy,v]);if(v>mx)mx=v}
+ if(!sc.length)return false;if(o.lt0&&sc.some(q=>Math.hypot(q[0],q[1])<=o.lt0))return true;let sx=0,sy=0,sn=0;for(const [cx,cy,v] of sc)if(v>=o.ltk*mx){sx+=cx;sy+=cy;sn++}
+ if(Math.hypot(sx/sn,sy/sn)<o.ltm*s)return true;
+ const nx=(x0+sx/sn)*S,ny=(y0+sy/sn)*S,dx=nx-t.c[0],dy=ny-t.c[1];t.c=[nx,ny];t.pts=t.pts.map(p=>Object.assign({},p,{x:p.x+dx,y:p.y+dy}));t.cap=3;return true}
 // Viertelauflösung RGB eines Frames für fuse
 function quarter(px,w,h,S){S=S||4;const W=Math.floor(w/S),H=Math.floor(h/S),q=new Uint8Array(W*H*3);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((y*S)*w+x*S)*4,j=(y*W+x)*3;q[j]=px[i];q[j+1]=px[i+1];q[j+2]=px[i+2]}return {q,W,H}}
 g.G3={palette,blobs,cands,viterbi,track,points,fuse,logoCap,quarter,opt:O,fopt:FO};
