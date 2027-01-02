@@ -1953,7 +1953,7 @@ const t0=performance.now();const loop=n=>{const t=(n-t0)/1000;draw(Math.min(t,DU
 
 <div id="ew" hidden><div class="card" id="ewc"></div></div>
 <div id="eb"><span>Ziehen: Platz wählen · Tippen: anpassen</span><button id="dn">Fertig</button></div>
-<div id="sh" hidden><div class="card" id="shc"><div class="k">Disziplin</div><div class="chips" id="pzs"></div><div class="chips" style="margin-top:6px"><button class="chip" id="sxsh">Smartcube</button></div><div class="k" style="margin-top:14px">Sessions</div><div id="sl"></div><div class="chips"><button class="chip" id="ns">Neue Session</button><button class="chip" id="cps">Wettkampf (Ao5)</button><button class="chip" id="dls">Daily / Weekly</button><button class="chip" id="sclr">Zeiten dieser Session löschen</button><button class="chip" id="scs2">Smartcube</button><button class="chip" id="shx">Schließen</button></div></div></div>
+<div id="sh" hidden><div class="card" id="shc"><div class="k">Disziplin</div><div class="chips" id="pzs"></div><div class="chips" style="margin-top:6px"><button class="chip" id="sxsh">Smartcube</button></div><div class="k" style="margin-top:14px">Sessions</div><div id="sl"></div><div class="chips"><button class="chip" id="ns">Neue Session</button><button class="chip" id="cps">Wettkampf (Ao5)</button><button class="chip" id="dls">Daily / Weekly</button><button class="chip" id="sclr">Zeiten dieser Session löschen</button><button class="chip" id="shx">Schließen</button></div></div></div>
 <nav class="card" id="nav">
  <button class="on" data-go="timer" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 13V9M9 3h6"/></svg></button>
  <button data-go="list" aria-label="Zeiten"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
@@ -2490,7 +2490,8 @@ $('#dsh2').onclick=()=>{$('#ds').hidden=true;shareCard(di)};
 $('#shx').onclick=()=>{$('#shv').hidden=true};
 $('#shs').onclick=()=>{const a=document.createElement('a');a.href=$('#shi').src;a.download='nobtime-solve.png';document.body.appendChild(a);a.click();a.remove()};
 let lf='all',lso='new';
-function lsRender(){const n=solves.length;if(!n){$('#ls').innerHTML='<span class="k">Noch keine Zeiten. Starte auf dem Timer.</span>';$('#lsum').innerHTML='';$('#lsh').innerHTML='';return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-emgo]');if(!b)return;const n=document.querySelector('#nav [data-go="'+b.dataset.emgo+'"]');n&&n.click()});
+function lsRender(){const n=solves.length;if(!n){$('#ls').innerHTML=`<div class="card emst"><b>${T('Noch keine Zeiten','No times yet')}</b><span>${T('Mach deinen ersten Solve auf dem Timer. Hier siehst du dann alle Zeiten, Schnitte und Scrambles.','Do your first solve on the timer. You will see all your times, averages and scrambles here.')}</span><button class="cmbig" data-emgo="timer">${T('Zum Timer','Go to timer')}</button></div>`;$('#lsum').innerHTML='';$('#lsh').innerHTML='';return}
 let bst=Infinity,sum=0,cnt=0;for(let i=0;i<n;i++){const e=E(solves[i]);if(isFinite(e)){if(e<bst)bst=e;sum+=e;cnt++}}
 lsCtl();$('#lsum').innerHTML=`<div class="lst"><div><b>${F(bst)}</b><span>${T('Beste','Best')}</span></div><div><b>${F(cnt?sum/cnt:null)}</b><span>${T('Mittel','Mean')}</span></div><div><b>${F(ao(12))}</b><span>Ao12</span></div><div><b>${n}</b><span>${T('Zeiten','Solves')}</span></div></div>`;
 let idx=[];if(lf=='pb'){let b=Infinity;for(let i=0;i<n;i++){const e=E(solves[i]);if(e<b){b=e;idx.push(i)}}}else for(let i=0;i<n;i++){const q=solves[i];if(lf=='all'||(lf=='sub'&&E(q)<=cfg.goal*1000)||(lf=='pen'&&q.p)||(lf=='rec'&&q.rc)||(lf=='note'&&(q.nt||q.tg)))idx.push(i)}
@@ -3697,7 +3698,7 @@ async function onlOut(){try{await api('POST','/api/logout',{})}catch(e){}TK=null
 /* ===== v41 UI ===== */
 let CH={room:'global',rooms:[],last:{},tm:0,tr:0,top:'b'};const LR=L('nt.lr',{});
 const hhmm=t=>{const d=new Date(t);return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')};
-function cmHeadR(){const e=$('#cmr');if(!e)return;e.innerHTML=signedIn()?`${ME&&ME.adm?`<button class="pill cmadm${CM.tab=='ad'?' on':''}" data-cm="tab" data-v="ad">Admin</button>`:''}<button class="chav2" data-cm="tab" data-v="me" aria-label="Profile">${avSvg(PF,32)}</button>`:`<button class="pill" data-cm="o-lg">${T('Login','Log in')}</button><button class="pill on" data-cm="o-su">${T('Sign up','Sign up')}</button>`}
+function cmHeadR(){const e=$('#cmr');if(!e)return;e.innerHTML=signedIn()?`${ME&&ME.adm?`<button class="pill cmadm${CM.tab=='ad'?' on':''}" data-cm="tab" data-v="ad">Admin</button>`:''}<button class="chav2" data-cm="tab" data-v="me" aria-label="Profile">${avSvg(PF,32)}</button>`:`<button class="pill" data-cm="o-lg">${T('Anmelden','Log in')}</button><button class="pill on" data-cm="o-su">${T('Registrieren','Sign up')}</button>`}
 function cmConnect(){return`<div class="fdc"><div class="pfn" style="font-size:17px">${T('Online-Community','Online community')}</div><div class="cmm">${T('Chat, Gruppen, Freundschaften und Sync brauchen einen Server. Trage die Adresse deines NOBTIME-Servers ein.','Chat, groups, friendships and sync need a server. Enter the address of your NOBTIME server.')}</div><input class="cmi" id="apiu" placeholder="https://nobtime-api.your-name.workers.dev" value="${esc(cfg.api||'')}" autocapitalize="off" spellcheck="false" style="margin:8px 0"><button class="cmbig" data-cm="o-url">${T('Verbinden','Connect')}</button></div>`}
 function cmAuthOn(){const v=CM.v||(CM.v={}),m=CM.au,inp=(id,ph,ty,val)=>`<input class="cmi" id="${id}" type="${ty||'text'}" placeholder="${ph}" value="${esc(val||'')}" autocomplete="${ty=='password'?'current-password':'username'}" autocapitalize="off" spellcheck="false">`;let b='';
 if(m=='in')b=`<h3>${T('Anmelden','Log in')}</h3>${inp('au',T('Username','Username'),'text',v.au)}${inp('ap',T('Passwort','Password'),'password')}<button class="cmbig" data-cm="o-signin">${T('Anmelden','Log in')}</button><button class="cmlnk" data-cm="o-fp">${T('Passwort vergessen?','Forgot password?')}</button><button class="cmlnk" data-cm="o-su">${T('Neues Konto erstellen','Create a new account')}</button>`;
@@ -3902,7 +3903,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v294';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v295';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -6910,7 +6911,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v294'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v295'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -6939,6 +6940,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Feinschliff','Polish'),T('Die App wirkt ruhiger und einheitlicher: Set-Namen im Trainer in der normalen Schrift, besser lesbare kleine Texte in Liquid Glass, größere Tipp-Flächen bei kleinen Knöpfen, schnellere Fenster und eine richtige Leer-Ansicht in der Zeitenliste. Ein doppelter Smartcube-Knopf im Session-Menü ist weg.','The app feels calmer and more consistent: set names in the trainer use the normal font, small texts are easier to read in Liquid Glass, small buttons have bigger tap areas, windows open faster and the times list has a proper empty view. A duplicate Smartcube button in the session menu is gone.')],
  [T('Hand-Pads im Theme-Look','Hand pads in your theme'),T('Die zwei Hand-Pads im Stackmat-Modus (Querformat) sehen jetzt aus wie dein Theme: gläsern bei Liquid Glass, leuchtend bei Neon Arcade und so weiter.','The two hand pads in Stackmat mode (landscape) now match your theme: glassy in Liquid Glass, glowing in Neon Arcade and so on.')],
  [T('Weihnachts-Themes entfernt','Christmas themes removed'),T('Die Weihnachtszeit ist vorbei: Nordlicht, Winterwald, Winterdorf, Kaminzimmer und Polarnacht sind raus. Wer eins davon aktiv hatte, bekommt automatisch sein vorheriges Theme zurück.','The holidays are over: Aurora, Winter forest, Winter village, Fireside and Polar night are gone. If you were using one, you get your previous theme back automatically.')],
  [T('Eigener Hintergrund mit Theme','Own background with a theme'),T('Ein eigenes Video oder Bild als Hintergrund wird jetzt auch angezeigt, wenn ein Theme aktiv ist.','Your own video or picture background now shows up even when a theme is active.')],
@@ -8475,4 +8477,23 @@ setInterval(()=>{try{if(PR)btn()}catch(e){}},1000);
 try{const f=localStorage.getItem('nt.prsm');if(f&&!PR){cfg.inp=f;S('nt.c',cfg);localStorage.removeItem('nt.prsm');setTimeout(()=>{try{smSync()}catch(e){}},500)}}catch(e){}
 })();
 </script>
+<style>/* v295: Feinschliff – einheitlich, ruhiger, größere Tipp-Flächen; Themes behalten ihren Look */
+.emst{display:flex;flex-direction:column;gap:8px;padding:18px}.emst b{font-size:18px}.emst span{color:var(--mut);font-size:14px;line-height:1.45}.emst .cmbig{margin-top:6px}
+/* Trainer: Set-Namen in der normalen Schrift (Algorithmen bleiben in fester Breite) */
+.lvr .lvt b{font-family:inherit;font-weight:650;letter-spacing:0}
+/* Überschriften der Ansichten gleich groß */
+#v-set>h2{font-size:22px}
+/* Chips: gleiche Höhe überall */
+:where(.chips) :where(.chip){min-height:34px}
+/* Tipp-Fläche mindestens 44 px, ohne die Optik zu ändern */
+:where(.chip,#ses,#p2,#pd,#px,#tn,.pill){position:relative}
+:where(.chip,#ses,#p2,#pd,#px,#tn,.pill)::after{content:'';position:absolute;left:0;right:0;top:50%;height:max(100%,42px);transform:translateY(-50%)}
+/* kurze, ruhige Übergänge bei Fenstern */
+#nx{transition:opacity .18s ease!important}#nx .nxc{transition:transform .22s cubic-bezier(.2,.8,.2,1)!important}
+/* Liquid Glass: kleine Texte auf hellem Glas besser lesbar */
+html body.lk-lg{--mut:rgba(255,255,255,.88)}
+html body.lk-lg :is(.k,small,.sub,.cmm,.lvt small,.lvt span,#lsum span,.anr span){text-shadow:0 1px 3px rgba(0,0,0,.38)}
+html body.lk-lg input::placeholder{color:rgba(255,255,255,.8)}
+html body.lk-lg :is(#v-timer,#v-list,#v-stats,#v-learn,#v-set,#nx,#sh) :is(small,.k,.sub,.cmm,.prow b,.lvt small,.lvt span){color:rgba(255,255,255,.92)!important}
+</style>
 </body></html>
