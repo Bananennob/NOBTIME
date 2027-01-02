@@ -1601,6 +1601,12 @@ body.smon #smat .smp.dn{transform:scale(.97);border-color:color-mix(in srgb,var(
 body.smon #smat[data-st=hold] .smp.dn{border-color:#ff4d5e;color:#ff4d5e;background:rgba(255,77,94,.14)}
 body.smon #smat[data-st=ready] .smp.dn{border-color:#2fd47a;color:#2fd47a;background:rgba(47,212,122,.16)}
 body.smon #smat[data-st=run] .smp{opacity:.55}
+/* v294: Pads übernehmen den Look des aktiven Themes (wie die Karten), Größe und Lage bleiben fest */
+html body.smon #smat .smp.card{position:absolute!important;display:grid!important;place-items:center;margin:0!important;padding:0!important;min-height:0!important;width:min(26vw,230px)!important;height:min(42vh,170px)!important;bottom:calc(var(--navh,62px) + 14px)!important;top:auto!important;overflow:hidden}
+html body.smon #smat .smp.card svg{position:relative;z-index:2}
+html body.smon #smat .smp.card.dn{transform:scale(.97)!important;border-color:color-mix(in srgb,var(--ac) 70%,transparent)!important;color:var(--ac)!important}
+html body.smon #smat[data-st=hold] .smp.card.dn{border-color:#ff4d5e!important;color:#ff4d5e!important;box-shadow:inset 0 0 0 999px rgba(255,77,94,.16),0 0 0 2px #ff4d5e!important}
+html body.smon #smat[data-st=ready] .smp.card.dn{border-color:#2fd47a!important;color:#2fd47a!important;box-shadow:inset 0 0 0 999px rgba(47,212,122,.18),0 0 0 2px #2fd47a!important}
 body.smon.run #smat .smp{opacity:.35}
 body.smon:not(.smw) #v-timer #wid>*{display:none!important}
 body.smon:has(#sh:not([hidden])) #smat,body.smon:has(.sheet:not([hidden])) #smat{display:none!important}
@@ -3896,7 +3902,7 @@ function akOpen(){if($('#akm'))return;const d=document.createElement('div');d.id
 {let n=0,tm=0;const br=$('.brand');if(br)br.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,3000);if(n>=10){n=0;akOpen()}})}
 {let kb='';document.addEventListener('keydown',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||e.key.length!=1)return;kb=(kb+e.key.toLowerCase()).slice(-8);if(kb=='nobadmin'){kb='';akOpen()}})}
 if(window.__fresh)wlApply('analyst');
-const BUILD='v293';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
+const BUILD='v294';$('#ver').textContent=T('Version ','Version ')+BUILD+T(' · Tippe auf „App aktualisieren“, falls etwas Altes angezeigt wird.',' · Tap “Update app” if something old is shown.');
 $('#upd').onclick=async()=>{$('#upd').textContent='…';try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}catch(e){}try{const k=await caches.keys();await Promise.all(k.map(x=>caches.delete(x)))}catch(e){}location.replace(location.pathname+'?u='+Date.now())};
 $('#goal').value=cfg.goal;$('#gn').value=cfg.gn;
 apply();render();setT(solves.length?F(E(solves.at(-1))):'0.00');draw();
@@ -6904,7 +6910,7 @@ setTimeout(()=>{const h=q('#shead');if(h)h.remove()},900);
 /* ===== v150: Release-Paket: Fehlerberichte, Ankuendigung, Chat-Schutz, Day One, Was ist neu ===== */
 (function(){
 const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v293'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
+const NTV=(()=>{try{return BUILD||'v174'}catch(e){return'v174'}})(); const WNV='v294'; /* Version des 'Was ist neu'-Fensters, getrennt von der App-Version */
 try{Object.assign(ERT,{nolinks:['Links sind im Chat nicht erlaubt.','Links are not allowed in chat.'],spam:['Bitte nicht dieselbe Nachricht mehrmals schicken.','Please do not send the same message again and again.'],own:['Eigene Nachrichten kannst du nicht melden.','You can not report your own messages.']});if(!ERT.slow)ERT.slow=['Langsamer, bitte kurz warten.','Slow down, please wait a moment.']}catch(e){}
 /* ---------- 1. Fehlerberichte ---------- */
 let EN=0;const seen=new Set();
@@ -6933,6 +6939,7 @@ try{if(!BDG.some(b=>b.id=='day1'))BDG.unshift({id:'day1',ic:'star',t:'d',de:'Day
 setInterval(()=>{try{if(typeof ME!='undefined'&&ME&&(ME.created||Date.now())<D1)localStorage.setItem('nt.d1','1')}catch(e){}},10000);
 /* ---------- 5. Was ist neu ---------- */
 const NEWS=[['#',T('Neu','New')],
+ [T('Hand-Pads im Theme-Look','Hand pads in your theme'),T('Die zwei Hand-Pads im Stackmat-Modus (Querformat) sehen jetzt aus wie dein Theme: gläsern bei Liquid Glass, leuchtend bei Neon Arcade und so weiter.','The two hand pads in Stackmat mode (landscape) now match your theme: glassy in Liquid Glass, glowing in Neon Arcade and so on.')],
  [T('Weihnachts-Themes entfernt','Christmas themes removed'),T('Die Weihnachtszeit ist vorbei: Nordlicht, Winterwald, Winterdorf, Kaminzimmer und Polarnacht sind raus. Wer eins davon aktiv hatte, bekommt automatisch sein vorheriges Theme zurück.','The holidays are over: Aurora, Winter forest, Winter village, Fireside and Polar night are gone. If you were using one, you get your previous theme back automatically.')],
  [T('Eigener Hintergrund mit Theme','Own background with a theme'),T('Ein eigenes Video oder Bild als Hintergrund wird jetzt auch angezeigt, wenn ein Theme aktiv ist.','Your own video or picture background now shows up even when a theme is active.')],
  [T('Solves rekonstruieren geht wieder','Reconstructing solves works again'),T('Beim Rekonstruieren eines Solves öffnete sich das falsche Fenster. Jetzt funktioniert es wieder, und Klammern wie (R U R\' U\') und Rw werden verstanden.','Reconstructing a solve opened the wrong window. It works again now, and brackets like (R U R\' U\') and Rw are understood.')],
@@ -7305,7 +7312,7 @@ const smInj=()=>{const card=document.querySelector('.inpcard');
 if(card&&!card.querySelector('.smrow'))card.insertAdjacentHTML('beforeend',`<div class="smrow"><div class="k sub">${T('Zwei Hände wie Stackmat','Two hands like a Stackmat')}</div><div class="cmm" style="margin:2px 0 8px">${T('Nur im Querformat: Leg beide Hände auf die Pads, warte bis sie grün werden, heb die Hände zum Starten. Zum Stoppen beide Hände wieder drauf.','Landscape only: put both hands on the pads, wait for green, lift to start. Put both hands back down to stop.')}</div><div class="chips"><button class="chip" data-smat="1">${T('An','On')}</button><button class="chip" data-smat="0">${T('Aus','Off')}</button></div><div class="k sub" style="margin-top:10px">${T('Widgets zwischen den Pads','Widgets between the pads')}</div><div class="chips"><button class="chip" data-smw="1">${T('Zeigen','Show')}</button><button class="chip" data-smw="0">${T('Ausblenden','Hide')}</button></div></div>`);};smInj();try{new MutationObserver(()=>{smInj();const bd=document.getElementById('inpbd'),c=document.querySelector('#v-set>.inpcard');if(bd&&c&&bd.nextElementSibling!==c)c.before(bd)}).observe(document.getElementById('v-set'),{childList:true,subtree:true})}catch(e){}
 const HAND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V14"/><path d="M8 13l-1.6-1.7a1.6 1.6 0 0 0-2.4 2.1L7.5 18A6 6 0 0 0 12 20h1a5 5 0 0 0 5-5v-1"/></svg>';
 const tm=document.getElementById('v-timer');if(!tm)return;
-const box=document.createElement('div');box.id='smat';box.innerHTML=`<button class="smp" data-p="l" aria-label="Pad links">${HAND}</button><button class="smp" data-p="r" aria-label="Pad rechts">${HAND}</button>`;tm.appendChild(box);
+const box=document.createElement('div');box.id='smat';box.innerHTML=`<button class="smp card" data-p="l" aria-label="Pad links">${HAND}</button><button class="smp card" data-p="r" aria-label="Pad rechts">${HAND}</button>`;tm.appendChild(box);
 const LQ=matchMedia('(orientation:landscape)');
 const on=()=>!!cfg.smat&&(LQ.matches||!!cfg.smpt)&&(typeof view=='undefined'||view=='timer');
 const sync=()=>{const a=on();document.body.classList.toggle('smon',a);document.body.classList.toggle('smw',cfg.smw!==false);try{const W=document.getElementById('wid');if(W){const ch=[...W.children];ch.forEach(x=>x.classList.remove('smhid'));if(a&&cfg.smw){const pad=box.querySelector('.smp'),pt=pad?pad.getBoundingClientRect().top:innerHeight*.5,seen={};const vis=ch.filter(x=>getComputedStyle(x).display!='none').sort((x,y)=>(+getComputedStyle(x).order||0)-(+getComputedStyle(y).order||0));let top=1e9;vis.forEach(x=>{const r=x.getBoundingClientRect();top=Math.min(top,r.top);const c=r.left<innerWidth/2?'l':'r';if(seen[c])x.classList.add('smhid');else seen[c]=1});if(top<1e9)document.body.style.setProperty('--smwh',Math.max(60,Math.round(pt-top-12))+'px')}}}catch(er){}document.querySelectorAll('[data-smw]').forEach(b=>b.classList.toggle('on',(b.dataset.smw=='1')==(cfg.smw!==false)));document.querySelectorAll('[data-smat]').forEach(b=>b.classList.toggle('on',(b.dataset.smat=='1')==!!cfg.smat))};
